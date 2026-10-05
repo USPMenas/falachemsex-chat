@@ -1,0 +1,70 @@
+.mark {
+  position: relative;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+}
+
+.mark .sky,
+.mark .violet {
+  position: absolute;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+}
+
+.mark .sky {
+  left: 0;
+  top: 0;
+  background: var(--sky);
+}
+
+.mark .violet {
+  right: 0;
+  bottom: 0;
+  background: var(--brand-violet);
+  opacity: 0.95;
+}
+
+.mark .sun {
+  position: absolute;
+  right: 0.05rem;
+  top: 0.05rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--brand-yellow);
+}
+
+.avatar {
+  position: relative;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex-shrink: 0;
+  border-radius: 0.6rem;
+  background: var(--navy);
+}
+
+.avatar .sky,
+.avatar .violet {
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+
+.avatar .sky {
+  left: 0.3rem;
+  top: 0.3rem;
+  background: var(--sky);
+}
+
+.avatar .violet {
+  right: 0.3rem;
+  bottom: 0.3rem;
+  background: var(--brand-violet);
+}
+
+:root[data-theme='dark'][data-contrast='high'] .avatar {
+  outline: 1px solid #fff;
+}

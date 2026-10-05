@@ -1,0 +1,210 @@
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--header-height);
+  padding: 0.5rem var(--page-pad);
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  background: var(--chrome-bg);
+  color: var(--on-chrome);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--on-chrome);
+}
+
+.iconButton:hover {
+  background: var(--on-chrome-hover);
+}
+
+.bordered {
+  border: 1px solid var(--on-chrome-line);
+}
+
+.menuButton {
+  display: none;
+}
+
+.titleGroup {
+  flex: 1;
+  min-width: 0;
+  container: title-group / inline-size;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  overflow: hidden;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 1.02rem;
+}
+
+.titleAccent {
+  color: var(--sky);
+}
+
+.badge {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: rgb(191 227 255 / 14%);
+  border: 1px solid rgb(191 227 255 / 35%);
+  color: #dcefff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.urgent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: var(--tap);
+  padding: 0 0.9rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--urgent-btn-bg);
+  color: var(--urgent-btn-ink);
+  font-weight: 800;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.urgent:hover {
+  background: var(--urgent-btn-hover);
+}
+
+.urgent {
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 85%),
+    0 4px 14px rgb(211 47 47 / 45%);
+}
+
+.urgent:active {
+  background: #9a1818;
+}
+
+.urgentShort {
+  display: none;
+}
+
+/* O selo só aparece quando cabe junto com o título (o título tem prioridade). */
+@container title-group (min-width: 18rem) {
+  .badge {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 900px) {
+  .menuButton {
+    display: inline-flex;
+  }
+}
+
+/* Com a barra lateral visível, o nome já aparece ao lado da logo: o cabeçalho não repete.
+   Abaixo de 900 px a barra vira menu e o título volta ao cabeçalho. */
+@media (min-width: 901px) {
+  .title {
+    display: none;
+  }
+
+  .badge {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 620px) {
+  .urgentLong {
+    display: none;
+  }
+
+  .urgentShort {
+    display: inline;
+  }
+
+  .urgent {
+    padding: 0 0.8rem;
+  }
+}
+
+/* Telas muito estreitas: o tema fica só no menu Aa. */
+@media (max-width: 420px) {
+  .themeButton {
+    display: none;
+  }
+
+  .header {
+    gap: 0.35rem;
+  }
+
+  .title {
+    font-size: 0.95rem;
+  }
+
+  .urgent {
+    padding: 0 0.7rem;
+  }
+
+  .actions {
+    gap: 0.3rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .urgent {
+    padding: 0 0.65rem;
+    gap: 0.3rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .header {
+    min-height: 3.25rem;
+    padding-top: max(0.3rem, env(safe-area-inset-top));
+    padding-bottom: 0.3rem;
+  }
+
+  .iconButton,
+  .urgent {
+    height: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+
+/* Celulares muito estreitos: sem espaço útil para o título (o nome está no menu ☰). */
+@media (max-width: 380px) {
+  .titleGroup {
+    display: none;
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+}

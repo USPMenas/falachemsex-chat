@@ -1,0 +1,37 @@
+.drawer {
+  position: relative;
+  z-index: 60;
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  height: 100dvh;
+}
+
+.mobile {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  max-width: 86vw;
+  transform: translateX(-104%);
+  visibility: hidden;
+  transition:
+    transform 0.25s ease,
+    visibility 0.25s;
+}
+
+.mobile.open {
+  transform: translateX(0);
+  visibility: visible;
+  /* Visível imediatamente ao abrir, para que o foco possa entrar no drawer. */
+  transition:
+    transform 0.25s ease,
+    visibility 0s;
+  box-shadow: 8px 0 40px rgb(0 0 0 / 30%);
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: var(--overlay);
+}

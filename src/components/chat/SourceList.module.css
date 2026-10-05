@@ -1,0 +1,69 @@
+.sources {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  padding: 0.7rem 1rem;
+  background: var(--surface-secondary);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.badge {
+  font-weight: 700;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.number {
+  min-width: 1.1rem;
+  padding-top: 0.1rem;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.citationTitle {
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}

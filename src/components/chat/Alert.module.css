@@ -1,0 +1,77 @@
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid;
+  line-height: 1.55;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-weight: 800;
+}
+
+.heading svg {
+  margin-top: 0.1rem;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.body p {
+  margin: 0;
+}
+
+.body ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.info {
+  background: var(--info-bg);
+  border-color: var(--info-line);
+  color: var(--text);
+}
+
+.attention {
+  background: var(--warn-bg);
+  border-color: var(--warn-line);
+  color: var(--warn-ink);
+}
+
+.urgent {
+  padding: 1rem 1.1rem;
+  background: var(--danger-bg);
+  border-color: var(--danger-line);
+  color: var(--danger-ink);
+}
+
+.call {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: var(--on-danger);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.call:hover {
+  background: var(--danger-hover);
+  color: var(--on-danger);
+}

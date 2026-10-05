@@ -1,0 +1,168 @@
+/* Design tokens do FalaChemsex Chat — valores herdados do protótipo (FalaChemsex Chat.dc.html). */
+
+:root {
+  color-scheme: light;
+
+  /* Paleta da marca (não muda com o tema) */
+  --navy: #07004d;
+  --sky: #bfe3ff;
+  --lilac: #d9ccff;
+  --sun: #ffe08a;
+  --rose: #ffd3de;
+  --brand-violet: #c9b8ff;
+  --brand-yellow: #ffd45c;
+
+  /* Superfícies e texto */
+  --background: #f5f6fb;
+  --surface: #ffffff;
+  --surface-secondary: #edeff8;
+  --text: #15123d;
+  --text-secondary: #46446c;
+  --text-tertiary: #65638a;
+  --line: #daddec;
+
+  /* Área azul-marinho (sidebar e cabeçalho) */
+  --chrome-bg: var(--navy);
+  --on-chrome: #ffffff;
+  --on-chrome-secondary: #cbc8f2;
+  --on-chrome-line: rgb(255 255 255 / 18%);
+  --on-chrome-hover: rgb(255 255 255 / 10%);
+  --on-chrome-active: rgb(255 255 255 / 14%);
+  --on-chrome-danger: #ffc9c9;
+  --chrome-focus: #ffd45c;
+
+  /* Ações */
+  --primary: #07004d;
+  --on-primary: #ffffff;
+  --link: #3a2fc4;
+  --focus: #2f6bff;
+
+  /* Mensagens e alertas */
+  --user-bubble: #e3e8ff;
+  --info-bg: #e7f2ff;
+  --info-line: #b9d9ff;
+  --warn-bg: #fff6d9;
+  --warn-line: #e9c04a;
+  --warn-ink: #553d00;
+  --danger-bg: #fdecec;
+  --danger-line: #edb4b4;
+  --danger-ink: #8e1616;
+  --danger: #c62828;
+  --danger-hover: #a91f1f;
+  --on-danger: #ffffff;
+  --overlay: rgb(7 0 77 / 55%);
+
+  /* Botão de urgência no cabeçalho */
+  --urgent-btn-bg: #d32f2f;
+  --urgent-btn-ink: #ffffff;
+  --urgent-btn-hover: #b71c1c;
+
+  /* Tipografia */
+  --font-sans:
+    'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI', system-ui, -apple-system, Roboto, Arial,
+    sans-serif;
+
+  /* Forma */
+  --radius-sm: 0.6rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.4rem;
+  --radius-pill: 999px;
+  --shadow-pop: 0 14px 40px rgb(7 0 77 / 28%);
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 35%);
+  --shadow-composer: 0 4px 18px rgb(7 0 77 / 6%);
+
+  /* Layout */
+  --sidebar-width: 18rem;
+  --reading-width: 52rem;
+  --header-height: 3.9rem;
+  --page-pad: 1.5rem;
+  --tap: 2.75rem;
+}
+
+@media (max-width: 620px) {
+  :root {
+    --page-pad: 0.875rem;
+  }
+}
+
+/* Tema escuro */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #0c0a26;
+  --surface: #15133a;
+  --surface-secondary: #1e1b4c;
+  --text: #eeedfb;
+  --text-secondary: #c2bfe4;
+  --text-tertiary: #a29fcb;
+  --line: #302c68;
+  --chrome-bg: #060040;
+  --primary: #cdbeff;
+  --on-primary: #07004d;
+  --link: #b8c6ff;
+  --user-bubble: #27236b;
+  --info-bg: #152249;
+  --info-line: #2c4580;
+  --warn-bg: #2e2610;
+  --warn-line: #8a6d1a;
+  --warn-ink: #ffe6a3;
+  --danger-bg: #3a1418;
+  --danger-line: #7a2a30;
+  --danger-ink: #ffcfcf;
+  --focus: #ffd45c;
+  --overlay: rgb(0 0 0 / 62%);
+}
+
+/* Alto contraste (claro) */
+:root[data-contrast='high'] {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-secondary: #efefef;
+  --text: #000000;
+  --text-secondary: #111111;
+  --text-tertiary: #222222;
+  --line: #000000;
+  --link: #1a0dab;
+  --on-chrome-secondary: #ffffff;
+  --on-chrome-line: rgb(255 255 255 / 70%);
+  --info-line: #000000;
+  --warn-line: #000000;
+  --warn-ink: #000000;
+  --danger-line: #8e1616;
+  --danger-ink: #6b0000;
+  --focus: #0b3fd6;
+}
+
+/* Alto contraste (escuro) */
+:root[data-theme='dark'][data-contrast='high'] {
+  --background: #000000;
+  --surface: #000000;
+  --surface-secondary: #151515;
+  --text: #ffffff;
+  --text-secondary: #f4f4f4;
+  --text-tertiary: #e8e8e8;
+  --line: #ffffff;
+  --link: #d2dbff;
+  --user-bubble: #1b1760;
+  --chrome-bg: #000000;
+  --info-bg: #000000;
+  --info-line: #ffffff;
+  --warn-bg: #000000;
+  --warn-line: #ffe08a;
+  --warn-ink: #ffe6a3;
+  --danger-bg: #000000;
+  --danger-line: #ff8a8a;
+  --danger-ink: #ffd6d6;
+  --focus: #ffd45c;
+}
+
+/* Tamanho do texto (escala do protótipo) */
+:root[data-font='1'] {
+  font-size: 112.5%;
+}
+:root[data-font='2'] {
+  font-size: 125%;
+}
+:root[data-font='3'] {
+  font-size: 137.5%;
+}

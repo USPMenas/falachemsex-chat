@@ -1,0 +1,189 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.box {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  padding: 0.3rem 0.35rem 0.3rem 1.1rem;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: var(--shadow-composer);
+  transition: border-color 0.15s;
+}
+
+.box:focus-within {
+  border-color: var(--primary);
+}
+
+.invalid,
+.invalid:focus-within {
+  border-color: var(--danger);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  max-height: 12rem;
+  padding: 0.5rem 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow-y: hidden;
+  background: transparent;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* O contorno de foco fica na caixa inteira (focus-within), mais visível que no textarea. */
+.input:focus-visible {
+  outline: none;
+}
+
+.box:has(.input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.input::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.input[readonly] {
+  opacity: 0.55;
+}
+
+.clear,
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  height: var(--tap);
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+}
+
+.clear {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.clear:hover {
+  background: var(--surface-secondary);
+}
+
+.send {
+  background: var(--primary);
+  color: var(--on-primary);
+  transition: background 0.15s;
+}
+
+.send:disabled {
+  background: var(--surface-secondary);
+  color: var(--text-tertiary);
+}
+
+.stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: var(--tap);
+  flex-shrink: 0;
+  padding: 0 1rem 0 0.85rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.stop:hover {
+  background: var(--surface-secondary);
+}
+
+.limit {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--danger-ink);
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0 0.4rem;
+}
+
+.disclaimer,
+.hint {
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.disclaimer {
+  color: var(--text-secondary);
+}
+
+.hint {
+  color: var(--text-tertiary);
+}
+
+.hint kbd {
+  font-family: inherit;
+  font-weight: 800;
+}
+
+/* Em telas de toque, o atalho de teclado não é relevante. */
+@media (max-width: 620px), (pointer: coarse) {
+  .hint {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) {
+  .disclaimer,
+  .hint {
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+
+  .input {
+    min-height: 2.25rem;
+    padding: 0.4rem 0;
+  }
+
+  .send,
+  .clear,
+  .stop {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .stop {
+    width: auto;
+  }
+}

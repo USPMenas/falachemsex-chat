@@ -1,0 +1,111 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.contact,
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+}
+
+.contact {
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.contact:hover {
+  background: var(--surface-secondary);
+  color: var(--text);
+}
+
+.primary {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.primary:hover {
+  background: var(--danger-hover);
+  color: var(--on-danger);
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label strong {
+  font-size: 1rem;
+}
+
+.description {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.primary .description {
+  color: inherit;
+  opacity: 0.95;
+}
+
+.number {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.numberLong {
+  font-size: 1.05rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.compact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Números longos ocupam a linha inteira no painel compacto. */
+.compact .wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .compact {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compact .contact,
+.compact .primary {
+  min-height: 3.25rem;
+  padding: 0.45rem 0.85rem;
+}
+
+.compact .number {
+  font-size: 1.25rem;
+}
+
+@media (max-width: 360px) {
+  .contact,
+  .primary {
+    padding: 0.55rem 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .numberLong {
+    font-size: 0.95rem;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  // Terminal padrão: Prompt de Comando. No PowerShell, a política de execução do Windows
+  // bloqueia o npm.ps1; no cmd, o npm.cmd funciona sem alterar configurações de segurança.
+  "terminal.integrated.defaultProfile.windows": "Command Prompt",
+  // Garante o Node/npm (instalado via winget) no PATH, mesmo se o VS Code foi aberto antes da instalação.
+  "terminal.integrated.env.windows": {
+    "PATH": "C:\Users\ADMIN\AppData\Local\Microsoft\WinGet\Packages\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\node-v24.19.0-win-x64;${env:PATH}"
+  }
+}

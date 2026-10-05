@@ -1,0 +1,328 @@
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { createControlledService, makeResponse, renderApp } from './renderApp';
+import { ChatServiceError } from '../services/chat/errors';
+import { STORAGE_KEYS } from '../services/storage/storageDriver';
+
+const input = () => screen.getByRole('textbox', { name: 'Sua mensagem' });
+const conversationList = () => screen.getByRole('navigation', { name: 'Conversas' });
+
+async function ask(user: ReturnType<typeof renderApp>['user'], text: string) {
+  await user.type(input(), text);
+  await user.keyboard('{Enter}');
+}
+
+describe('estado inicial', () => {
+  it('mostra só o título e a descrição, sem sugestões', () => {
+    renderApp();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Como podemos ajudar?' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Converse de forma anônima sobre substâncias/)).toBeInTheDocument();
+    expect(screen.queryByText(/Sugestões para começar/)).not.toBeInTheDocument();
+    expect(screen.getByText(/O FalaChemsex Chat pode cometer erros/)).toBeInTheDocument();
+  });
+});
+
+describe('envio de mensagens', () => {
+  it('cria uma conversa, gera o título e mostra a resposta', async () => {
+    const { user } = renderApp();
+    await ask(user, 'Misturar álcool com GHB é perigoso?');
+
+    const list = within(conversationList());
+    expect(
+      await list.findByRole('button', { name: /^Misturar álcool com GHB é perigoso/ }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      screen.getByText('Misturar álcool com GHB é perigoso?', { selector: 'p' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Sim\. Misturar álcool com GHB aumenta muito o risco/),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Linguagem: Usuário comum')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver fontes (3)' })).toBeInTheDocument();
+    expect(input()).toHaveValue('');
+  });
+
+  it('Shift+Enter insere nova linha sem enviar', async () => {
+    const { user } = renderApp();
+    await user.type(input(), 'linha 1{Shift>}{Enter}{/Shift}linha 2');
+    expect(input()).toHaveValue('linha 1\nlinha 2');
+    expect(within(conversationList()).queryAllByRole('listitem')).toHaveLength(0);
+  });
+
+  it('bloqueia mensagens acima do limite com aviso acessível', async () => {
+    const { user } = renderApp();
+    await user.click(input());
+    await user.paste('a'.repeat(2001));
+    expect(input()).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByText(/passou do limite de 2000 caracteres/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enviar mensagem' })).toBeDisabled();
+  });
+
+  it('mostra os contatos de emergência imediatamente em mensagem possivelmente urgente', async () => {
+    const { service } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'Meu amigo não está respondendo. O que faço?');
+    // A resposta ainda não chegou, mas o painel já está visível.
+    const panel = screen.getByRole('region', { name: /Se alguém corre risco agora, ligue 192/ });
+    expect(within(panel).getByRole('link', { name: /SAMU.*192/ })).toHaveAttribute(
+      'href',
+      'tel:192',
+    );
+    expect(within(panel).getByRole('link', { name: /CEATOX/ })).toHaveAttribute(
+      'href',
+      'tel:08007226001',
+    );
+    expect(screen.getByText('Consultando a base de conhecimento…')).toBeInTheDocument();
+  });
+});
+
+describe('interrupção, erro e nova tentativa', () => {
+  it('interrompe a resposta em andamento', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'Como funciona a prevenção combinada?');
+    expect(calls).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: 'Interromper resposta' }));
+    expect(calls[0]!.signal?.aborted).toBe(true);
+    expect(
+      screen.getByText(/Resposta interrompida\. Você pode perguntar novamente/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Enviar mensagem' })).toBeInTheDocument();
+  });
+
+  it('mostra erro amigável e permite tentar novamente', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'Pergunta qualquer');
+    await act(async () => calls[0]!.reject(new ChatServiceError('server')));
+
+    expect(await screen.findByText('Não foi possível responder agora')).toBeInTheDocument();
+    expect(screen.getByText(/O serviço está indisponível no momento/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.request.message).toBe('Pergunta qualquer');
+    await act(async () => calls[1]!.resolve(makeResponse('Resposta **recuperada**.')));
+    expect(await screen.findByText('recuperada')).toBeInTheDocument();
+    expect(screen.queryByText('Não foi possível responder agora')).not.toBeInTheDocument();
+  });
+});
+
+describe('perfil', () => {
+  it('navega pelo seletor com o teclado e persiste a escolha', async () => {
+    const { user } = renderApp();
+    const user1 = screen.getByRole('radio', { name: /Usuário comum/ });
+    const pro = screen.getByRole('radio', { name: /Profissional da saúde/ });
+    expect(user1).toHaveAttribute('aria-checked', 'true');
+    expect(pro).toHaveAttribute('tabindex', '-1');
+
+    user1.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(pro).toHaveAttribute('aria-checked', 'true');
+    expect(pro).toHaveFocus();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.preferences)!).profile).toBe(
+      'health-professional',
+    );
+
+    await user.keyboard('{Home}');
+    expect(user1).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('esconde o seletor depois da primeira pergunta e mantém o perfil da conversa', async () => {
+    const { user } = renderApp();
+    await user.click(screen.getByRole('radio', { name: /Profissional da saúde/ }));
+    await ask(user, 'Misturar álcool com GHB é perigoso?');
+    expect(await screen.findByText('Linguagem: Profissional da saúde')).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+
+    // Numa conversa nova o seletor volta; trocar o perfil ali não altera a conversa anterior.
+    await user.click(screen.getByRole('button', { name: 'Nova conversa' }));
+    await user.click(screen.getByRole('radio', { name: /Usuário comum/ }));
+    await user.click(
+      within(conversationList()).getByRole('button', { name: /^Misturar álcool com GHB/ }),
+    );
+    await ask(user, 'E com benzodiazepínicos?');
+    await waitFor(() =>
+      expect(screen.getAllByText('Linguagem: Profissional da saúde')).toHaveLength(2),
+    );
+    expect(screen.queryByText('Linguagem: Usuário comum')).not.toBeInTheDocument();
+  });
+});
+
+describe('gerenciamento de conversas', () => {
+  it('renomeia uma conversa pelo menu', async () => {
+    const { user } = renderApp();
+    await ask(user, 'Como reduzir riscos em uma sessão?');
+    await user.click(await screen.findByRole('button', { name: /Opções da conversa/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Renomear' }));
+    const field = screen.getByRole('textbox', { name: 'Novo nome da conversa' });
+    await user.clear(field);
+    await user.type(field, 'Minha sessão{Enter}');
+    expect(
+      within(conversationList()).getByRole('button', { name: /^Minha sessão/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('exclui uma conversa após confirmação', async () => {
+    const { user } = renderApp();
+    await ask(user, 'Como reduzir riscos em uma sessão?');
+    await user.click(await screen.findByRole('button', { name: /Opções da conversa/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Excluir' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Excluir esta conversa?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Excluir' }));
+    expect(
+      within(conversationList()).getByText(/Nenhuma conversa salva ainda/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Como podemos ajudar?' })).toBeInTheDocument();
+  });
+
+  it('apaga todas as conversas somente após confirmar', async () => {
+    const { user } = renderApp();
+    await ask(user, 'Primeira pergunta');
+    await screen.findByText(/Posso ajudar com informações/);
+    await user.click(screen.getByRole('button', { name: 'Nova conversa' }));
+    await ask(user, 'Segunda pergunta');
+    await screen.findAllByText(/Posso ajudar com informações/);
+    expect(within(conversationList()).getAllByRole('listitem')).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Apagar todas as conversas' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(within(conversationList()).getAllByRole('listitem')).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Apagar todas as conversas' }));
+    await user.click(screen.getByRole('button', { name: 'Apagar tudo' }));
+    expect(within(conversationList()).queryAllByRole('listitem')).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Apagar todas as conversas' })).toBeDisabled();
+  });
+
+  it('restaura conversas, conversa ativa e preferências após recarregar', async () => {
+    const first = renderApp();
+    await ask(first.user, 'Como funciona a prevenção combinada?');
+    await screen.findByText(/Prevenção combinada é usar mais de uma estratégia/);
+    await first.user.click(screen.getByRole('button', { name: 'Ativar tema escuro' }));
+    first.unmount();
+
+    renderApp();
+    expect(
+      within(conversationList()).getByRole('button', {
+        name: /^Como funciona a prevenção combinada/,
+      }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      screen.getByText(/Prevenção combinada é usar mais de uma estratégia/),
+    ).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+});
+
+describe('tema e acessibilidade', () => {
+  it('alterna o tema e persiste', async () => {
+    const { user } = renderApp();
+    expect(document.documentElement.dataset.theme).toBe('light');
+    await user.click(screen.getByRole('button', { name: 'Ativar tema escuro' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(screen.getByRole('button', { name: 'Ativar tema claro' })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.preferences)!).theme).toBe('dark');
+  });
+
+  it('ajusta tamanho do texto e alto contraste pelo menu Aa', async () => {
+    const { user } = renderApp();
+    await user.click(screen.getByRole('button', { name: /Acessibilidade/ }));
+    await user.click(screen.getByRole('button', { name: 'Aumentar texto' }));
+    expect(document.documentElement.dataset.font).toBe('1');
+    const contrast = screen.getByRole('switch', { name: 'Alto contraste' });
+    await user.click(contrast);
+    expect(contrast).toHaveAttribute('aria-checked', 'true');
+    expect(document.documentElement.dataset.contrast).toBe('high');
+
+    await user.click(screen.getByRole('button', { name: 'Restaurar padrão' }));
+    expect(document.documentElement.dataset.font).toBe('0');
+    expect(document.documentElement.dataset.contrast).toBe('normal');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('switch', { name: 'Alto contraste' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Acessibilidade/ })).toHaveFocus();
+  });
+});
+
+describe('diálogos', () => {
+  it('abre o diálogo de urgência com contatos e devolve o foco ao fechar', async () => {
+    const { user } = renderApp();
+    const trigger = screen.getByRole('button', { name: 'Preciso de ajuda urgente' });
+    await user.click(trigger);
+    const dialog = screen.getByRole('dialog', { name: 'Precisa de ajuda agora?' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(within(dialog).getByText(/acione imediatamente o SAMU pelo 192/)).toBeInTheDocument();
+    for (const [name, tel] of [
+      [/SAMU/, 'tel:192'],
+      [/Bombeiros/, 'tel:193'],
+      [/CEATOX/, 'tel:08007226001'],
+      [/CVV/, 'tel:188'],
+    ] as const) {
+      expect(within(dialog).getByRole('link', { name })).toHaveAttribute('href', tel);
+    }
+    expect(within(dialog).getByRole('button', { name: 'Fechar' })).toHaveFocus();
+
+    // Focus trap: Shift+Tab a partir do primeiro elemento vai para o último.
+    await user.tab({ shift: true });
+    expect(within(dialog).getByRole('link', { name: /CVV/ })).toHaveFocus();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('aviso de primeira visita abre o diálogo de privacidade e não volta depois do aceite', async () => {
+    const { user, unmount } = renderApp();
+    const notice = screen.getByRole('region', { name: 'Aviso de privacidade' });
+    await user.click(within(notice).getByRole('button', { name: 'Saiba mais' }));
+    const dialog = screen.getByRole('dialog', { name: 'Privacidade e anonimato' });
+    expect(within(dialog).getByText('Não é necessário criar conta.')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/nenhuma pergunta é enviada a um servidor/),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Entendi' }));
+    expect(screen.queryByRole('region', { name: 'Aviso de privacidade' })).not.toBeInTheDocument();
+
+    unmount();
+    renderApp();
+    expect(screen.queryByRole('region', { name: 'Aviso de privacidade' })).not.toBeInTheDocument();
+  });
+
+  it('abre o guia de uso pelo botão de ajuda e leva à privacidade', async () => {
+    const { user } = renderApp();
+    const trigger = screen.getByRole('button', { name: 'Como usar o FalaChemsex Chat' });
+    await user.click(trigger);
+    const dialog = screen.getByRole('dialog', { name: 'Como usar o FalaChemsex Chat' });
+    expect(
+      within(dialog).getByText(/não substitui avaliação ou atendimento profissional/),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/Usuário comum:/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Privacidade' }));
+    expect(screen.getByRole('dialog', { name: 'Privacidade e anonimato' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('abre a privacidade pela barra lateral', async () => {
+    const { user } = renderApp();
+    await user.click(screen.getByRole('button', { name: 'Privacidade e anonimato' }));
+    expect(screen.getByRole('dialog', { name: 'Privacidade e anonimato' })).toBeInTheDocument();
+  });
+});
+
+describe('cópia', () => {
+  it('copia a resposta e confirma', async () => {
+    const { user } = renderApp();
+    await ask(user, 'Misturar álcool com GHB é perigoso?');
+    await user.click(await screen.findByRole('button', { name: 'Copiar resposta' }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Copiado' })).toBeInTheDocument(),
+    );
+    await expect(navigator.clipboard.readText()).resolves.toContain(
+      'Urgência: ligue 192 (SAMU) se a pessoa',
+    );
+  });
+});

@@ -1,0 +1,73 @@
+.dangerNote {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--danger-bg);
+  border: 1.5px solid var(--danger-line);
+  color: var(--danger-ink);
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.infoNote {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--info-bg);
+  border: 1px solid var(--info-line);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.fineprint {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  line-height: 1.55;
+}
+
+.checklist li {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.checklist svg {
+  margin-top: 0.2rem;
+}
+
+.confirmText {
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  line-height: 1.5;
+}
+
+.steps ul {
+  margin: 0.3rem 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}

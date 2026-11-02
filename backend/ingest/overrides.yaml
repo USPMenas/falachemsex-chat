@@ -1,0 +1,29 @@
+# One-off fixes that don't fit a structure rule. Each entry drops a line (matched on its exact
+# text, after collapsing whitespace) or, with `until`, every line up to the `until` line.
+# Every override must match: an unmatched one fails the run (the source document changed).
+
+ebook:
+  - text: "Adicionar esses manuais tb:"
+    until: "Práticas sexuais"
+    reason: >-
+      draft note for the team ("add these manuals too") with the reference list it introduces;
+      pending the clinical team
+
+interacoes:
+  - text: "Para consultar possíveis interações entre substâncias específicas, utilize a ferramenta de busca disponível nesta página."
+    reason: instruction about the website's search tool, meaningless in the chat
+  - text: "HEITOR: deixar apenas a ferramenta de busca e não deixar toda a lista de interações!"
+    reason: draft note for the website team
+  - text: "Buscar recursos …. Manter como está com os materiais e adicionar:"
+    reason: draft note for the website team
+  - text: "TREINAMENTOS:"
+    until: "__END__"
+    reason: placeholder section ("Em breve…") at the end of the document
+  - text: "Também recomendo acrescentar antes das interações:"
+    reason: >-
+      reviewer note at the end of "Cafeína + Mefedrona"; the "Nota técnica" after it is moved
+      where the note asks (before the pairs)
+  - text: "Nota técnica: As informações apresentadas não substituem protocolos institucionais"
+    prefix: true
+    move_before: "Álcool"
+    reason: disclaimer for all pairs, placed before them as the reviewer note asks

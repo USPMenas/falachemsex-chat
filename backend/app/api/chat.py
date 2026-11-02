@@ -6,7 +6,7 @@ from app.api.schemas import ChatRequest, ChatResponse
 
 router = APIRouter()
 
-# Step 1 placeholder: proves the contract end to end. Replaced by the pipeline in step 5.
+# Placeholder until the answer pipeline exists: proves the API contract end to end.
 SKELETON_REPLY = (
     "Olá! O backend do FalaChemsex está em construção. "
     "Esta é uma resposta fixa de teste: sua mensagem chegou ao servidor, "

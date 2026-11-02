@@ -1,0 +1,23 @@
+# Source documents for `python -m ingest`. Files live in ../context/ (never committed).
+# Metadata marked TODO is pending the clinical team.
+
+documents:
+  - id: ebook
+    file: Ebook.docx
+    title: Ebook FalaChemsex          # TODO: official title
+    source: Equipe FalaChemsex
+    year: 2026                        # TODO: confirm
+    reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
+    audience: all
+    approved: true                    # team's call: no clinical review of the converted text
+    rules: ebook
+
+  - id: interacoes
+    file: "INTERAÇÕES ENTRE SUBSTÂNCIAS .docx"
+    title: Interações entre substâncias   # TODO: official title
+    source: Equipe FalaChemsex
+    year: 2026                        # TODO: confirm
+    reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
+    audience: all
+    approved: true
+    rules: interacoes

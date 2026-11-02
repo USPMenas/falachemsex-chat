@@ -1,0 +1,95 @@
+# Substance dictionary. Seeded from the Ebook's "Sinônimos" lines (plus the names used in the
+# Interações pair titles); edit freely, then rerun `python -m ingest`.
+#
+#   terms      tag chunks (`chunks.substances`) and detect substances in questions
+#   ambiguous  ordinary words or slang shared with other substances ("pó", "bala", "cristal", "G"):
+#              never used to tag chunks; retrieval may use them only as a weak signal
+#
+# Matching ignores case and accents, treats hyphens/slashes as spaces, and accepts a plural "s".
+
+substances:
+  alcool:
+    name: Álcool
+    terms: [álcool, etanol, bebida alcoólica, bebidas alcoólicas, cerveja, vinho, cachaça, vodka, whisky, rum, pinga, goró, coquetel]
+    ambiguous: [drink, "51", bebida]
+
+  poppers:
+    name: Poppers
+    terms: [poppers, nitrito de alquila, nitritos de alquila, nitrito de amila, nitrito de butila, nitrito de isobutila, nitrito de propila, nitrito de isopropila, amyl, ouro líquido]
+    ambiguous: [rush, ram]
+
+  cetamina:
+    name: Cetamina
+    terms: [cetamina, ketamina, keta, ket, special k, vitamina k]
+    ambiguous: [key, k, kit kat]
+
+  metanfetamina:
+    name: Metanfetamina
+    terms: [metanfetamina, meth, crystal meth, cristalzinho, mata-rato]
+    ambiguous: [cristal, crystal, tina, ice, vidro, glass, tik]
+
+  cocaina:
+    name: Cocaína
+    terms: [cocaína, crack, merla, padê, teko, carreirinha, carreirão, cloridrato de cocaína, cocaetileno]
+    ambiguous: [pó, farinha, raio, tiro, brilho, branquinha, neve, pó branco]
+
+  ghb:
+    name: GHB/GBL
+    terms: [ghb, gbl, ácido gama-hidroxibutírico, gama-butirolactona, gisele, blue nitro, liquid ecstasy]
+    ambiguous: [g, gi, di, gê, juice, fantasia]
+
+  lsd:
+    name: LSD
+    terms: [lsd, dietilamida do ácido lisérgico, microponto, blotter]
+    ambiguous: [ácido, doce, cid, selo, viagem, trip, papel, cartela]
+
+  mdma:
+    name: MDMA
+    terms: [mdma, ecstasy, midomafetamina, molly, pílula do amor]
+    ambiguous: [md, bala, balinha, êxtase, cristal]
+
+  cogumelos:
+    name: Cogumelos (psilocibina)
+    terms: [cogumelo mágico, cogumelos mágicos, cogumelo, psilocibina, psilocina, psilo, cogu, shrooms, teonanácatl, psilocybe]
+    ambiguous: []
+
+  maconha:
+    name: Maconha
+    terms: [maconha, cannabis, baseado, ganja, marijuana, weed, beck, beque, haxixe, thc, canabinoide, canabinoides sintéticos]
+    ambiguous: [erva, canha, dama, maria, verdinha, taba, chá, f1, comestível, spice, k2, k4, drogas k]
+
+  benzodiazepinicos:
+    name: Benzodiazepínicos
+    terms: [benzodiazepínico, benzo, diazepam, clonazepam, alprazolam, lorazepam, valium, rivotril, xanax, lorax, ansiolítico]
+    ambiguous: [calmante, tarja preta, remédio pra dormir, sonífero, frontal]
+
+  opioides:
+    name: Opioides
+    terms: [opioide, opiáceo, morfina, codeína, oxicodona, tramadol, fentanil, heroína, metadona]
+    ambiguous: [analgésicos potentes, remédios para dor]
+
+  mefedrona:
+    name: Mefedrona
+    terms: [mefedrona, 4-mmc, mefe, miaow, meow-meow, m-cat, catinona, catinonas sintéticas]
+    ambiguous: [drone, sal de banho]
+
+  cafeina:
+    name: Cafeína
+    terms: [cafeína, caffeine, energético]
+    ambiguous: [café, guaraná, chá-preto, chá-verde, mate]
+
+  pde5i:
+    name: Viagra e similares (inibidores da PDE5)
+    terms: [viagra, sildenafila, tadalafila, vardenafila, cialis, levitra, tadala, azulzinho, pílula da ereção, pde5i, inibidores da pde5]
+    ambiguous: []
+
+  dob:
+    name: DOB
+    terms: [dob, bromo-dob, 2,5-dimetoxi-4-bromoanfetamina, cápsula do vento]
+    # The Ebook lists these as related but not the same substance.
+    ambiguous: [2c-b, bromodragonfly, fenetilamina psicodélica, alucinógeno sintético]
+
+  lanca-perfume:
+    name: Lança-perfume / Loló
+    terms: [lança-perfume, loló, éter clorado, clorofórmio]
+    ambiguous: [cheirinho, óleo de banana, solventes aromáticos]

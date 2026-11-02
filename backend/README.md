@@ -1,15 +1,15 @@
 # FalaChemsex Chat — backend
 
-FastAPI + PostgreSQL/pgvector. Design and build order: [docs/BACKEND_PLAN.md](../docs/BACKEND_PLAN.md).
+FastAPI + PostgreSQL/pgvector.
 
-**Status:** step 1 (skeleton). `/api/v1/chat` validates the request and returns a fixed reply in the contract shape.
+**Status:** the knowledge base is ingested into Postgres. `/api/v1/chat` still returns a fixed reply.
 
 ## Run locally
 
 Requires Docker (Engine is enough, no Docker Desktop).
 
 ```bash
-cp backend/.env.example backend/.env     # once; add OPENAI_API_KEY from step 2 on
+cp backend/.env.example backend/.env     # once; then add OPENAI_API_KEY
 docker compose up -d --build             # repo root: db + api + frontend
 ```
 
@@ -30,6 +30,30 @@ Check: `curl localhost:8000/api/v1/health` returns `{"status":"ok","db":true,"ch
 
 Without Docker for the API (database still in Compose): `docker compose up -d db`, then
 `cd backend && uv sync && uv run uvicorn app.main:app --port 8000 --no-access-log`.
+
+## Ingestion
+
+The clinical team's `.docx` files go in `context/` at the repo root (never committed). Run on the
+host, with the database up (`docker compose up -d db`) and `OPENAI_API_KEY` in `backend/.env`:
+
+```bash
+cd backend
+uv run python -m ingest --dry-run    # no API calls, no database: Markdown, chunks and report only
+uv run python -m ingest              # + embeddings and load into Postgres
+uv run python -m ingest --only ebook --force
+```
+
+| Output (in `knowledge/`, gitignored) | |
+| --- | --- |
+| `<id>.md` | The converted document |
+| `<id>.chunks.jsonl` | Every chunk: id, parts, substances, `embed_text` |
+| `report.md` | Verify result, removals, heading tree, chunk sizes, substance tagging, dropped images |
+| `embeddings-cache.jsonl` | Embeddings by hash(model, dimensions, text): a rerun only pays for what changed |
+
+- The run fails, and loads nothing, if Verify finds a word that went missing or was added without a rule explaining it.
+- A document whose content (texts, metadata, embedding model) didn't change is skipped; `--force` reloads it.
+- What to edit: structure rules in `ingest/rules/`, one-off fixes in `ingest/overrides.yaml`,
+  document metadata in `ingest/documents.yaml`, substance names in `config/synonyms.yaml`.
 
 ## Tests
 

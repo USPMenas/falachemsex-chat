@@ -18,7 +18,7 @@
 
 ## Content Security Policy
 
-O build injeta (plugin em `vite.config.ts`, política em `csp.ts`):
+O build injeta (plugin em `frontend/vite.config.ts`, política em `frontend/csp.ts`):
 
 ```
 default-src 'self';

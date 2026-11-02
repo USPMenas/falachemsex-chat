@@ -1,7 +1,7 @@
 /**
  * Content Security Policy aplicada ao build de produção (via <meta>).
  * Em produção, prefira enviar a mesma política como cabeçalho HTTP, que também
- * permite `frame-ancestors` (ignorado em <meta>). Ver docs/SEGURANCA.md.
+ * permite `frame-ancestors` (ignorado em <meta>). Ver ../docs/SEGURANCA.md.
  */
 export function buildCsp(apiBaseUrl?: string): string {
   const connect = ["'self'"];

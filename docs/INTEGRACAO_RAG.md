@@ -4,11 +4,11 @@ Este documento descreve o contrato que o frontend já consome e a arquitetura pr
 
 ## 1. Como ligar o frontend à API
 
-1. Defina `VITE_API_BASE_URL` (ex.: `https://api.falachemsex.exemplo`) em `.env.local` ou no ambiente de build.
+1. Defina `VITE_API_BASE_URL` (ex.: `https://api.falachemsex.exemplo`) em `frontend/.env.local` ou no ambiente de build.
 2. `createChatService()` passa a usar `ApiChatService` em vez de `MockChatService`.
 3. O diálogo de privacidade troca automaticamente o texto “nenhuma pergunta é enviada” pelo aviso de envio à API.
 4. A CSP gerada no build inclui a origem da API em `connect-src`.
-5. Quando o RAG estiver estável, remova `src/data/mockResponses.ts` e `src/services/chat/mockChatService.ts` (marcados com `MOCK`).
+5. Quando o RAG estiver estável, remova `frontend/src/data/mockResponses.ts` e `frontend/src/services/chat/mockChatService.ts` (marcados com `MOCK`).
 
 O `ApiChatService` aceita somente HTTPS (ou `http://localhost` para desenvolvimento), envia `credentials: 'omit'` e `referrerPolicy: 'no-referrer'`.
 
@@ -34,7 +34,7 @@ Content-Type: application/json
 ```
 
 - `profile`: `"user"` (Curioso ou usuário) ou `"health-professional"`. Muda vocabulário e profundidade, **nunca** fatos, alertas ou critérios de segurança.
-- `history`: montado por `buildHistory()` (`src/services/chat/history.ts`): no máximo 10 mensagens e ~8000 caracteres, só respostas concluídas. É o ponto único para trocar truncamento por resumo no futuro.
+- `history`: montado por `buildHistory()` (`frontend/src/services/chat/history.ts`): no máximo 10 mensagens e ~8000 caracteres, só respostas concluídas. É o ponto único para trocar truncamento por resumo no futuro.
 - `conversationId` é gerado no navegador e não identifica a pessoa.
 
 ### Resposta
@@ -68,9 +68,9 @@ Content-Type: application/json
 | `safetyLevel` | sim         | `normal`, `attention` ou `urgent`. Com `urgent`, a interface garante um alerta com ligação 192 |
 | `citations`   | não         | itens sem `id`/`title` são descartados; URLs só `http(s)`                                      |
 | `reviewedAt`  | não         | data ISO `AAAA-MM-DD`, exibida como “agosto de 2026”                                           |
-| `blocks`      | não         | extensão opcional: blocos tipados (`src/types/chat.ts`). Inválidos são descartados             |
+| `blocks`      | não         | extensão opcional: blocos tipados (`frontend/src/types/chat.ts`). Inválidos são descartados             |
 
-A validação está em `src/services/chat/validation.ts`. Resposta fora do contrato vira erro `invalid-response` com mensagem amigável.
+A validação está em `frontend/src/services/chat/validation.ts`. Resposta fora do contrato vira erro `invalid-response` com mensagem amigável.
 
 ### Erros e resiliência
 
@@ -96,10 +96,10 @@ Quando o backend oferecer streaming, a sugestão é `POST /api/v1/chat/stream` c
 
 ## RAG local em desenvolvimento
 
-Atalho para testar respostas reais antes do backend existir. Código em `src/services/rag/`.
+Atalho para testar respostas reais antes do backend existir. Código em `frontend/src/services/rag/`.
 
 ```
-knowledge/*.md ─► chunking.ts (trechos por seção, ~1200 caracteres)
+frontend/knowledge/*.md ─► chunking.ts (trechos por seção, ~1200 caracteres)
                ─► embeddings (text-embedding-3-small, 512 dimensões) ─► cache IndexedDB
 pergunta (+ pergunta anterior) ─► embedding ─► vectorIndex.ts (cosseno, top 5, mínimo 0,25)
                                            ─► prompt.ts (regras, perfil, trechos [S1]…[S5])
@@ -108,7 +108,7 @@ pergunta (+ pergunta anterior) ─► embedding ─► vectorIndex.ts (cosseno, 
                                            ─► ChatResponse (fontes = documentos dos trechos citados)
 ```
 
-- **Chave:** `OPENAI_API_KEY` no `.env.local`, lida pelo `vite.config.ts`. O navegador chama `/openai-dev/embeddings` e `/openai-dev/responses`; o servidor de desenvolvimento acrescenta `Authorization` e repassa à OpenAI.
+- **Chave:** `OPENAI_API_KEY` no `frontend/.env.local`, lida pelo `frontend/vite.config.ts`. O navegador chama `/openai-dev/embeddings` e `/openai-dev/responses`; o servidor de desenvolvimento acrescenta `Authorization` e repassa à OpenAI.
 - **Segurança da resposta:** a triagem local de urgência nunca é rebaixada pelo modelo; o prompt manda responder só com base nos trechos e admitir quando não sabe.
 - **Fora da produção:** o serviço só é criado quando `import.meta.env.DEV` é verdadeiro e o proxy existe; no build, o código é eliminado. `VITE_OPENAI_API_KEY` é proibida (o servidor nem inicia).
 - **Migração para o backend:** `chunking.ts`, `vectorIndex.ts` e `prompt.ts` são funções puras e podem ser portadas quase diretamente para Python. Os embeddings passam para o banco vetorial, a chamada à OpenAI vai para o servidor e o frontend volta a usar só `VITE_API_BASE_URL`.

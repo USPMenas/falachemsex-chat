@@ -1,0 +1,64 @@
+# Local dev stack: `docker compose up -d --build`, then open http://localhost:5173
+# Everything is bound to 127.0.0.1 only.
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: falachemsex
+      POSTGRES_PASSWORD: falachemsex
+      POSTGRES_DB: falachemsex
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Runs only when the volume is empty (first start).
+      - ./backend/app/db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U falachemsex -d falachemsex"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      # Overrides the localhost URL in backend/.env: inside Compose the database is "db".
+      DATABASE_URL: postgresql://falachemsex:falachemsex@db:5432/falachemsex
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend:/app
+    command: >-
+      uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log
+      --reload --reload-dir app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    environment:
+      # Read by the browser, which runs on the host: so localhost, not "api".
+      VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app
+      # Container's own node_modules (Linux binaries), not the host's.
+      - frontend-node-modules:/app/node_modules
+    # Reinstall only when package-lock.json changes.
+    command: >-
+      sh -c 'h=$$(sha256sum package-lock.json | cut -d" " -f1);
+      [ "$$(cat node_modules/.lock-hash 2>/dev/null)" = "$$h" ] || { npm ci && echo $$h > node_modules/.lock-hash; };
+      exec npm run dev -- --host 0.0.0.0 --port 5173 --strictPort'
+    depends_on:
+      - api
+
+volumes:
+  db-data:
+  frontend-node-modules:

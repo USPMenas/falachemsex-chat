@@ -20,7 +20,7 @@ from tests.pipeline_helpers import FakeRetriever, classification, draft, retriev
 
 @pytest.fixture
 def settings():
-    return Settings(_env_file=None)
+    return Settings(_env_file=None, log_file=None)
 
 
 def req(message="Misturar álcool com GHB é perigoso?", profile="user", history=()):

@@ -20,7 +20,7 @@ def cls(route="in_scope", urgency="none", attention=False, query="q", reason="su
 
 @pytest.fixture
 def settings():
-    return Settings(_env_file=None)
+    return Settings(_env_file=None, log_file=None)
 
 
 # --- rules --------------------------------------------------------------------------------------

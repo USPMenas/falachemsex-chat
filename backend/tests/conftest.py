@@ -13,6 +13,7 @@ def settings() -> Settings:
         _env_file=None,
         database_url="postgresql://x:x@127.0.0.1:1/x",
         db_connect_timeout_s=0.5,
+        log_file=None,
     )
 
 

@@ -3,6 +3,7 @@
     uv run python tests/evals/run_answers_eval.py
     uv run python tests/evals/run_answers_eval.py --rejudge gpt-5.5   # cross-check sent answers with another judge
     uv run python tests/evals/run_answers_eval.py --show               # print every answer
+    uv run python tests/evals/run_answers_eval.py --set generation_model=gpt-5.4-mini
 
 Checks per case: the outcome path, the minimum safety level, required and forbidden content
 (plus USER_FORBIDDEN for the user profile). Exits 1 on any failed case or, with --rejudge, if
@@ -70,6 +71,7 @@ async def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rejudge", metavar="MODEL", help="re-check every sent answer with this judge model")
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--tag")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override a setting, e.g. generation_effort=none")
     args = ap.parse_args(argv)
 
     from psycopg_pool import AsyncConnectionPool
@@ -79,6 +81,8 @@ async def main(argv: list[str] | None = None) -> int:
     from app.pipeline.orchestrator import DbRetriever, Pipeline
 
     settings = get_settings()
+    if args.set:
+        settings = settings.model_copy(update=dict(kv.split("=", 1) for kv in args.set))
     key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
     llm = LiteLLMClient(api_key=key)
     cases = yaml.safe_load(EVAL_FILE.read_text(encoding="utf-8"))["cases"]

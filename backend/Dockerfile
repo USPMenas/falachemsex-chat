@@ -12,6 +12,7 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev
 
 COPY app ./app
+COPY config ./config
 
 EXPOSE 8000
 # Access log off: it would record client IPs and User-Agents.

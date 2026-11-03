@@ -76,7 +76,7 @@ A validação está em `frontend/src/services/chat/validation.ts`. Resposta fora
 
 | Situação               | Tratamento no frontend                                           |
 | ---------------------- | ---------------------------------------------------------------- |
-| Timeout (30 s)         | erro “demorou mais do que o esperado”                            |
+| Timeout (45 s)         | erro “demorou mais do que o esperado”                            |
 | Falha de rede          | 1 nova tentativa automática; depois, erro com “Tentar novamente” |
 | 5xx                    | 1 nova tentativa automática; depois, erro                        |
 | 429                    | sem repetição automática; mensagem de limite de uso              |

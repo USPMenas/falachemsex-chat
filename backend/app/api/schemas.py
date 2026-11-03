@@ -62,3 +62,5 @@ class ChatResponse(_Wire):
     citations: list[Citation] = []
     safety_level: SafetyLevel
     reviewed_at: str | None = None  # ISO YYYY-MM-DD
+    # APP_ENV=dev only: the pipeline trace, for the presentation. Omitted otherwise.
+    debug: dict | None = None

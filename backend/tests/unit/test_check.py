@@ -106,7 +106,7 @@ def test_verdict_missing_an_item_is_invalid():
 
 @pytest.fixture
 def settings():
-    return Settings(_env_file=None)
+    return Settings(_env_file=None, log_file=None)
 
 
 def run(settings, *, generation, judge, classifier=None, clock=None):

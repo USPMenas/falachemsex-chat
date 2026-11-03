@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # Models per stage (any LiteLLM model id). Effort applies to reasoning models only.
     classifier_model: str = "gpt-5.4-mini"
     classifier_effort: str | None = "none"
-    generation_model: str = "gpt-5.4"
+    generation_model: str = "gpt-5.4-mini"
     generation_effort: str | None = "low"
     judge_model: str = "gpt-5.4-mini"
     judge_effort: str | None = "low"
@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     regenerate_min_left_s: float = 18.0
 
     max_body_bytes: int = 64 * 1024
+
+    # One JSON line per request, allowlisted fields only (app/logging.py). Empty = off.
+    log_file: str | None = "logs/requests.jsonl"
 
     def model_spec(self, stage: Literal["classifier", "generation", "judge"]) -> ModelSpec:
         return ModelSpec(model=getattr(self, f"{stage}_model"), reasoning_effort=getattr(self, f"{stage}_effort") or None)

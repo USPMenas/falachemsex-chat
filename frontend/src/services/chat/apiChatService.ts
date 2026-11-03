@@ -44,7 +44,8 @@ export class ApiChatService implements ChatService {
       throw new ChatServiceError('config');
     }
     this.endpoint = new URL(CHAT_ENDPOINT, base).href;
-    this.timeoutMs = options.timeoutMs ?? 30000;
+    // Above the backend's 35 s deadline, so the backend always answers first (with a fallback if needed).
+    this.timeoutMs = options.timeoutMs ?? 45000;
     this.maxRetries = options.maxRetries ?? 1;
     this.retryDelayMs = options.retryDelayMs ?? 800;
     this.fetchImpl = options.fetchImpl ?? ((...args) => fetch(...args));

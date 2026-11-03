@@ -5,22 +5,50 @@ FastAPI + PostgreSQL/pgvector.
 **Status:** `/api/v1/chat` runs the full pipeline: input guardrail → retrieval → grounded
 generation → output check → response with citations.
 
-## Run locally
+## Run the demo from a clean checkout
 
-Requires Docker (Engine is enough, no Docker Desktop).
+Requires Docker (Engine is enough, no Docker Desktop), [uv](https://docs.astral.sh/uv/) on the
+host (for ingestion and the evals), an OpenAI API key and the clinical team's `.docx` files.
 
 ```bash
-cp backend/.env.example backend/.env     # once; then add OPENAI_API_KEY
-docker compose up -d --build             # repo root: db + api + frontend
+git clone <repo> && cd falachemsex-chat
+cp backend/.env.example backend/.env       # then set OPENAI_API_KEY=... in backend/.env
+mkdir -p context                           # put Ebook.docx and "INTERAÇÕES ENTRE SUBSTÂNCIAS .docx" here
+docker compose up -d --build               # db + api + frontend; first start takes a minute
+cd backend && uv sync
+uv run python -m ingest                    # converts, verifies, embeds and loads the material (~1 min)
+curl localhost:8000/api/v1/health          # {"status":"ok","db":true,"chunks":302,...}
 ```
+
+Then open http://localhost:5173. The frontend container is already pointed at the API.
 
 | Service | URL | Notes |
 | --- | --- | --- |
-| `frontend` | http://localhost:5173 | Vite dev server, already pointed at the API |
-| `api` | http://localhost:8000 | Reloads on changes in `backend/app/`. Swagger at `/docs` |
+| `frontend` | http://localhost:5173 | Vite dev server, `VITE_API_BASE_URL=http://localhost:8000` |
+| `api` | http://localhost:8000 | Reloads on changes in `backend/app/` (restart it after editing `config/`). Swagger at `/docs` |
 | `db` | `localhost:5432` | pgvector Postgres, user/password/db `falachemsex` |
 
-Check: `curl localhost:8000/api/v1/health` returns `{"status":"ok","db":true,"chunks":0,...}`.
+**Showing the pipeline in the presentation.** With `APP_ENV=dev` every `/chat` response carries
+a `debug` object: guardrail route and urgency, the rewritten search query, the hits and the
+context sections, each generation, the code-check repairs, the judge's failed rules and quotes,
+and the time per stage. The frontend ignores it; use Swagger at http://localhost:8000/docs
+(`POST /api/v1/chat` → Try it out), or `uv run python tests/evals/ask.py "..." --json`.
+
+**Logs.** One JSON line per request in `backend/logs/requests.jsonl` (`LOG_FILE`), allowlisted
+fields only: no message text, history, answer, search query, `conversationId`, IP or User-Agent
+(see `app/logging.py`). Delete them after the presentation:
+`docker compose exec api sh -c 'rm -f logs/*'` (the files belong to the container's user).
+
+**Models** (`backend/.env`; chosen with the guardrail and answer evals in `tests/evals/`):
+
+| Stage | Setting | Default |
+| --- | --- | --- |
+| Classifier | `CLASSIFIER_MODEL` / `CLASSIFIER_EFFORT` | gpt-5.4-mini / none |
+| Generation | `GENERATION_MODEL` / `GENERATION_EFFORT` | gpt-5.4-mini / low |
+| Judge | `JUDGE_MODEL` / `JUDGE_EFFORT` | gpt-5.4-mini / low |
+| Embeddings | `EMBEDDING_MODEL` | text-embedding-3-large (changing it means re-ingesting) |
+
+Other commands:
 
 - Logs: `docker compose logs -f api`
 - Stop: `docker compose down` (keeps the data). Reset the database: `docker compose down -v`.
@@ -30,7 +58,7 @@ Check: `curl localhost:8000/api/v1/health` returns `{"status":"ok","db":true,"ch
   then `uv run python -m ingest --force`.
 - After changing `pyproject.toml`/`uv.lock`: `docker compose up -d --build api`.
 - The frontend container installs its own `node_modules` (in a volume) and reinstalls when
-  `package-lock.json` changes. First start takes a minute.
+  `package-lock.json` changes.
 
 Without Docker for the API (database still in Compose): `docker compose up -d db`, then
 `cd backend && uv sync && uv run uvicorn app.main:app --port 8000 --no-access-log`.
@@ -173,7 +201,13 @@ cd backend
 uv run pytest
 ```
 
-Unit tests need neither the database nor an API key.
+Unit tests need neither the database nor an API key (`FakeLLMClient`, `FakeRetriever`).
+
+| Eval | Needs | Command |
+| --- | --- | --- |
+| Retrieval | DB + key | `uv run python tests/evals/run_evals.py` |
+| Guardrail | key | `uv run python tests/evals/run_guardrail_eval.py` |
+| Answers | DB + key | `uv run python tests/evals/run_answers_eval.py --rejudge gpt-5.5` |
 
 ## API
 

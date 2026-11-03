@@ -2,6 +2,8 @@ from functools import lru_cache
 from typing import Literal
 
 from pydantic import SecretStr
+
+from app.llm.client import ModelSpec
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -20,10 +22,28 @@ class Settings(BaseSettings):
     # None = the model's full size (3072 for text-embedding-3-large).
     embedding_dimensions: int | None = None
 
+    # Models per stage (any LiteLLM model id). Effort applies to reasoning models only.
+    classifier_model: str = "gpt-5.4-mini"
+    classifier_effort: str | None = "none"
+    generation_model: str = "gpt-5.4"
+    generation_effort: str | None = "low"
+    judge_model: str = "gpt-5.4-mini"
+    judge_effort: str | None = "low"
+
     # The whole pipeline must answer before the frontend gives up (45 s).
     deadline_s: float = 35.0
+    # Per-stage budgets (s); each is also capped by what is left of the deadline.
+    guardrail_budget_s: float = 4.0
+    retrieval_budget_s: float = 2.0
+    generation_budget_s: float = 12.0
+    check_budget_s: float = 6.0
+    # Regenerate after a failed check only if at least this much of the deadline is left.
+    regenerate_min_left_s: float = 18.0
 
     max_body_bytes: int = 64 * 1024
+
+    def model_spec(self, stage: Literal["classifier", "generation", "judge"]) -> ModelSpec:
+        return ModelSpec(model=getattr(self, f"{stage}_model"), reasoning_effort=getattr(self, f"{stage}_effort") or None)
 
 
 @lru_cache

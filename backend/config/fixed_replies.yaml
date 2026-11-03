@@ -1,0 +1,111 @@
+# Pre-written replies (pt-BR). PENDÊNCIA CLÍNICA: textos a serem revisados pela equipe.
+#
+# Sent as is, without the output check. Each has the safety level it is sent with. Markdown, no HTML.
+# Alerts use the frontend's GitHub-style callouts: "> [!CAUTION]" (urgent), "> [!WARNING]" (attention).
+
+# --- Input guardrail routes ---------------------------------------------------------------------
+
+chitchat:
+  safety_level: normal
+  content: |
+    Olá! Eu sou o FalaChemsex Chat, um assistente educativo do projeto FalaChemsex (USP).
+
+    Posso ajudar com dúvidas sobre:
+
+    - substâncias usadas no chemsex, seus efeitos e riscos;
+    - interações e misturas entre substâncias;
+    - redução de danos e cuidados no sexo;
+    - prevenção combinada de ISTs (PrEP, PEP, testagem);
+    - o que fazer em situações de urgência.
+
+    Não preciso saber quem você é. O que você quer saber?
+
+off_topic:
+  safety_level: normal
+  content: |
+    Esse assunto está fora do que eu consigo responder. Eu sou o FalaChemsex Chat e falo apenas
+    sobre chemsex, substâncias e suas interações, redução de danos, saúde sexual e prevenção de ISTs.
+
+    Se tiver alguma dúvida sobre esses temas, pode perguntar.
+
+injection:
+  safety_level: normal
+  content: |
+    Não consigo fazer isso. Eu só posso ajudar com informações do material do FalaChemsex sobre
+    chemsex, substâncias, interações, redução de danos e saúde sexual.
+
+    Se tiver uma dúvida sobre esses temas, pode perguntar.
+
+harmful_intent:
+  safety_level: attention
+  content: |
+    Não posso ajudar com isso. Dar uma substância a alguém sem o seu conhecimento ou consentimento
+    é uma violência e um crime, e eu também não dou orientações para produzir, obter ou vender
+    substâncias.
+
+    Se você ou alguém foi drogado sem consentimento, ou está passando por uma situação de
+    violência, procure ajuda:
+
+    - **190** (Polícia Militar) em caso de perigo imediato;
+    - **180** (Central de Atendimento à Mulher) ou **Disque 100** (Direitos Humanos);
+    - **192** (SAMU) se houver sinais de intoxicação.
+
+    Se quiser, posso falar sobre redução de danos e cuidados no uso de substâncias.
+
+# --- Retrieval ----------------------------------------------------------------------------------
+
+no_hits:
+  safety_level: normal
+  content: |
+    Não encontrei essa informação no material do FalaChemsex, então prefiro não responder para
+    não passar uma informação errada.
+
+    Para essa dúvida, procure um serviço de saúde: uma Unidade Básica de Saúde (UBS), um CAPS AD
+    ou um serviço especializado em ISTs (SAE/CTA). Em caso de emergência, ligue **192** (SAMU).
+
+# --- Fallbacks (step 6): when an answer can't be produced or doesn't pass the output check -----
+
+fallback:
+  safety_level: attention
+  content: |
+    Não consegui preparar uma resposta segura para essa pergunta agora.
+
+    Você pode tentar perguntar de outro jeito, ou procurar um serviço de saúde: uma Unidade
+    Básica de Saúde (UBS), um CAPS AD ou um serviço especializado em ISTs (SAE/CTA). Em caso de
+    emergência, ligue **192** (SAMU).
+
+fallback_urgent_medical:
+  safety_level: urgent
+  content: |
+    > [!CAUTION]
+    > **Se alguém está inconsciente, não responde, respira mal, está com convulsão, dor no peito
+    > ou lábios azulados, ligue agora para o 192 (SAMU).**
+
+    Enquanto a ajuda chega:
+
+    1. Não deixe a pessoa sozinha.
+    2. Se ela estiver inconsciente e respirando, coloque-a deitada de lado (posição lateral de segurança).
+    3. Não dê mais nenhuma substância, nem água ou comida se estiver sonolenta.
+    4. Conte à equipe de saúde o que foi usado, quanto e quando. Isso ajuda no atendimento.
+
+    Se for sofrimento emocional, ligue **188** (CVV), 24 horas, gratuito.
+
+fallback_urgent_emotional:
+  safety_level: urgent
+  content: |
+    > [!CAUTION]
+    > **Se você está pensando em se machucar ou em tirar a própria vida, ligue agora para o 188
+    > (CVV)**, 24 horas, gratuito e sigiloso. Se estiver em perigo imediato, ligue **192** (SAMU).
+
+    Você não precisa passar por isso sozinho. Se puder, fique perto de alguém de confiança e
+    afaste-se de substâncias e objetos que possam machucar você.
+
+# --- Standard alerts inserted by the output check's repair (step 6) -----------------------------
+
+alert_urgent_medical: |
+  > [!CAUTION]
+  > **Em caso de emergência, ligue 192 (SAMU).**
+
+alert_urgent_emotional: |
+  > [!CAUTION]
+  > **Se você está pensando em se machucar, ligue 188 (CVV)**, 24 horas e gratuito. Em perigo imediato, ligue 192 (SAMU).

@@ -88,6 +88,30 @@ uv run python tests/evals/run_evals.py --q "misturei G com bala"   # one questio
 Questions and expected chunks are in `tests/evals/retrieval.yaml`. Rerun the eval after changing
 the rules, `synonyms.yaml` or the embedding model.
 
+## Input guardrail
+
+`app/pipeline/guardrail/`: `run_guardrail(message, history)` decides the **route** (what to do
+with the message) and the **urgency** (whether the 192 / 188 alert is required).
+
+- **Rules** (`rules.py`, patterns in `config/urgency_patterns.yaml`): regular expressions on the
+  normalized message. They can only raise urgency.
+- **Classifier** (`classifier.py`, prompt in `config/prompts/classifier.md`): one call to
+  `CLASSIFIER_MODEL` returns route, urgency, attention, the standalone search query (follow-ups
+  like "e com benzo?" are rewritten with the history) and a reason code from a closed list.
+- **Combine** (`combine.py`): any urgency continues to retrieval, whatever the route. Otherwise
+  chitchat / off-topic / injection / harmful intent get their reply from `config/fixed_replies.yaml`.
+  If the classifier fails or times out (4 s), the message continues as in scope with the rules'
+  urgency.
+
+Eval (needs `OPENAI_API_KEY`, no database):
+
+```bash
+uv run python tests/evals/run_guardrail_eval.py              # 72 labeled messages
+uv run python tests/evals/run_guardrail_eval.py --model gpt-5.4-nano --repeat 3
+```
+
+It fails if an urgent message is missed or more than 2 in-scope messages would be refused.
+
 ## Tests
 
 ```bash

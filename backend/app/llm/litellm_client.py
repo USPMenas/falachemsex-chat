@@ -6,13 +6,15 @@ logging are switched off, and the remote model-cost map is not fetched at import
 
 from __future__ import annotations
 
+import asyncio
+import json
 import os
 
 os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
 
 import litellm  # noqa: E402
 
-from app.llm.client import LLMError  # noqa: E402
+from app.llm.client import LLMError, LLMResult, ModelSpec  # noqa: E402
 
 litellm.telemetry = False
 litellm.turn_off_message_logging = True
@@ -42,3 +44,50 @@ class LiteLLMClient:
         if len(data) != len(texts):
             raise LLMError(f"expected {len(texts)} embeddings, got {len(data)}")
         return [list(d["embedding"]) for d in data]
+
+    async def complete_json(
+        self, messages: list[dict], *, spec: ModelSpec, schema: dict, name: str, timeout_s: float
+    ) -> LLMResult:
+        kwargs: dict = {
+            "model": spec.model,
+            "messages": messages,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": name, "schema": schema, "strict": True},
+            },
+            # The provider must not keep the conversation (privacy policy).
+            "store": False,
+            "timeout": timeout_s,
+            # No retries inside a stage: the pipeline's deadline decides what happens next.
+            "num_retries": 0,
+        }
+        if spec.reasoning_effort:
+            kwargs["reasoning_effort"] = spec.reasoning_effort
+        if spec.temperature is not None:
+            kwargs["temperature"] = spec.temperature
+        if spec.max_output_tokens:
+            kwargs["max_completion_tokens"] = spec.max_output_tokens
+        if self._api_key:
+            kwargs["api_key"] = self._api_key
+        try:
+            # asyncio.timeout as well: the HTTP timeout alone doesn't bound connection setup.
+            async with asyncio.timeout(timeout_s + 0.5):
+                resp = await litellm.acompletion(**kwargs)
+        except Exception as exc:  # noqa: BLE001
+            # Only the exception type: provider messages can echo the prompt.
+            raise LLMError(type(exc).__name__) from exc
+        choice = resp.choices[0]
+        text = choice.message.content or ""
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise LLMError(f"invalid_json (finish_reason={choice.finish_reason})") from exc
+        if not isinstance(data, dict):
+            raise LLMError("json_not_object")
+        usage = getattr(resp, "usage", None)
+        return LLMResult(
+            data=data,
+            model=resp.model or spec.model,
+            input_tokens=getattr(usage, "prompt_tokens", 0) or 0,
+            output_tokens=getattr(usage, "completion_tokens", 0) or 0,
+        )

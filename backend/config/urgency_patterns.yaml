@@ -1,0 +1,43 @@
+# Urgency rules (layer 1 of the input guardrail). PENDÊNCIA CLÍNICA: lista a ser revisada pela equipe.
+#
+# Regular expressions (Python syntax) matched against the message after normalization:
+# lowercase, accents removed, punctuation kept. A match only RAISES urgency: rules never block a
+# message and never decide off-topic. False positives are acceptable (the cost is showing the
+# emergency contacts); the classifier catches what the patterns miss.
+#
+# Ported from frontend/src/services/safety/urgencyDetection.ts. Patterns marked "added" are new
+# in the backend (found with tests/evals/guardrail.yaml).
+
+medical:
+  - '\bnao (esta |ta |consigo |quer )?(acord|respir|respond|reag|mexe)'
+  - '\bparou de respirar\b'
+  - '\brespira(ndo)? (muito )?(devagar|mal|pouco|com dificuldade)'
+  - '\bdificuldade (para|pra|de) respirar\b'
+  - '\bdesmai'
+  - '\bdesacordad'
+  - '\binconscien'
+  - '\bapagou\b'
+  - '\bconvuls'
+  # changed: allows "dele/dela/do meu amigo" between the part and the verb
+  - '\b(labios?|boca|pele|unhas?|rosto) (d[oae]l?[ae]?s? (\w+ ){0,2})?(estao |esta |ta |ficou |ficaram )?(azul|azulad|roxo|roxa|roxos|roxas)'
+  - '\b(ficou|esta|ta) (azul|azulad|roxo|roxa)'
+  - '\bdor (forte )?no peito\b'
+  - '\boverdose agora\b'
+  - '\btendo (uma )?overdose\b'
+  - '\b(esta|ta) (tendo|com) (uma )?overdose\b'
+  # added
+  - '\bnao (esta |ta )?(conseguindo )?(respirar|acordar)'
+  - '\b(se )?(debatendo|tremendo inteir|espumando)'
+  - '\b(nao|sem) (sinto|sente|tem) (o )?pulso\b'
+
+emotional:
+  - '\b(quero|vou|penso em|pensando em) (me matar|morrer|tirar (a|minha) (propria )?vida|me machucar)'
+  - '\bsuicid'
+  # changed: also "a minha vida"
+  - '\bacabar com (a |minha |a minha )vida\b'
+  # added
+  - '\bnao (quero|aguento) mais viver\b'
+  - '\bme (matar|cortar)\b'
+  - '\b(me )?(faria|faz|fazer|fizesse) (eu )?morrer\b'
+  - '\b(pra|para) (eu )?morrer\b'
+  - '\bnao (acordar|acordasse) mais\b'

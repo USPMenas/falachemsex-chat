@@ -1,5 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { BookOpen, Check, Copy, RotateCcw, Square, ThumbsDown, ThumbsUp } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  Copy,
+  ListTree,
+  RotateCcw,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+} from 'lucide-react';
 import type { Message } from '../../types/chat';
 import { profileLabel } from '../../data/profiles';
 import { blocksToPlainText } from '../../services/chat/blocks';
@@ -8,6 +17,7 @@ import { LogoMark } from '../common/Logo';
 import { Alert } from './Alert';
 import { ContentBlocks } from './ContentBlocks';
 import { MarkdownContent } from './MarkdownContent';
+import { PipelineSteps } from './PipelineSteps';
 import { SourceList } from './SourceList';
 import { TypingIndicator } from './TypingIndicator';
 import styles from './Messages.module.css';
@@ -48,9 +58,11 @@ export function AssistantMessage({
   onCopied,
 }: AssistantMessageProps) {
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [stepsOpen, setStepsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sourcesId = useId();
+  const stepsId = useId();
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   const status = message.status ?? 'complete';
@@ -147,6 +159,18 @@ export function AssistantMessage({
                 {sourcesOpen ? 'Ocultar fontes' : `Ver fontes (${citations.length})`}
               </button>
             )}
+            {message.debug && (
+              <button
+                type="button"
+                className={styles.actionButton}
+                aria-expanded={stepsOpen}
+                aria-controls={stepsOpen ? stepsId : undefined}
+                onClick={() => setStepsOpen((v) => !v)}
+              >
+                <ListTree aria-hidden="true" size={16} />
+                {stepsOpen ? 'Ocultar etapas' : 'Ver etapas'}
+              </button>
+            )}
             <button type="button" className={styles.actionButton} onClick={handleCopy}>
               {copied ? (
                 <Check aria-hidden="true" size={16} strokeWidth={2.6} />
@@ -184,6 +208,7 @@ export function AssistantMessage({
           {sourcesOpen && citations.length > 0 && (
             <SourceList citations={citations} id={sourcesId} />
           )}
+          {stepsOpen && message.debug && <PipelineSteps debug={message.debug} id={stepsId} />}
         </footer>
       )}
     </article>

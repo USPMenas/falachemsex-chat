@@ -1,6 +1,7 @@
 import type { ChatResponse } from '../../types/api';
 import type { Citation, ContentBlock, ContentLink, LinkTone, SafetyLevel } from '../../types/chat';
 import { safeUrl } from '../../utils/url';
+import { parseDebug } from './debug';
 import { ChatServiceError } from './errors';
 
 const SAFETY_LEVELS: SafetyLevel[] = ['normal', 'attention', 'urgent'];
@@ -104,6 +105,7 @@ export function parseChatResponse(raw: unknown): ChatResponse {
     ? raw.citations.map(parseCitation).filter((c): c is Citation => c !== null)
     : [];
   const reviewedAt = str(raw.reviewedAt);
+  const debug = parseDebug(raw.debug);
 
   return {
     messageId,
@@ -112,5 +114,6 @@ export function parseChatResponse(raw: unknown): ChatResponse {
     safetyLevel,
     ...(reviewedAt ? { reviewedAt } : {}),
     ...(blocks.length ? { blocks } : {}),
+    ...(debug ? { debug } : {}),
   };
 }

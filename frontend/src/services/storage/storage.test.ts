@@ -197,3 +197,25 @@ describe('preferenceStorage', () => {
     expect(loadPrivacyAck(store)).toBe(true);
   });
 });
+
+describe('rastro do pipeline (debug)', () => {
+  it('nunca é salvo no navegador', () => {
+    const store = createLocalStore();
+    const conv = newConversation('Teste');
+    conv.messages.push({
+      id: 'a1',
+      role: 'assistant',
+      content: 'Resposta',
+      createdAt: conv.createdAt,
+      status: 'complete',
+      debug: { path: 'answer', reason: '', stagesMs: {}, generation: [], check: [], usage: [] },
+    });
+    saveConversations(store, { conversations: [conv], activeConversationId: conv.id });
+    const raw = localStorage.getItem(STORAGE_KEYS.conversations) ?? '';
+    expect(raw).toContain('Resposta');
+    expect(raw).not.toContain('"debug"');
+    const [loaded] = loadConversations(store).conversations;
+    expect(loaded!.messages[0]!.content).toBe('Resposta');
+    expect(loaded!.messages[0]!.debug).toBeUndefined();
+  });
+});

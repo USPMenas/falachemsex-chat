@@ -1,0 +1,170 @@
+{
+  "path": "answer",
+  "reason": "",
+  "stages_ms": {
+    "guardrail": 1845,
+    "retrieval": 1364,
+    "generation": 9587,
+    "check": 5600
+  },
+  "guardrail": {
+    "route": "in_scope",
+    "urgent": [],
+    "rules_urgency": "none",
+    "safety_floor": "normal",
+    "reason_code": "interaction_question",
+    "classifier_ok": true,
+    "search_query": "Misturar álcool com GHB é perigoso?"
+  },
+  "retrieval": {
+    "best_similarity": 0.759,
+    "weak": false,
+    "hits": [
+      {
+        "id": "interacoes/alcool-ghb",
+        "score": 0.0325,
+        "similarity": 0.732
+      },
+      {
+        "id": "ebook/ghb/combinacoes-de-risco-elevado",
+        "score": 0.0313,
+        "similarity": 0.759
+      },
+      {
+        "id": "ebook/ghb/dicas-de-reducao-de-danos-2",
+        "score": 0.0296,
+        "similarity": 0.659
+      },
+      {
+        "id": "ebook/ghb/dicas-de-reducao-de-danos-1",
+        "score": 0.029,
+        "similarity": 0.648
+      },
+      {
+        "id": "interacoes/ghb-lanca-perfume",
+        "score": 0.0282,
+        "similarity": 0.69
+      },
+      {
+        "id": "ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-uso-oral-ingerido",
+        "score": 0.0282,
+        "similarity": 0.607
+      },
+      {
+        "id": "ebook/lanca-perfume/sinais-e-sintomas-de-intoxicacao",
+        "score": 0.0279,
+        "similarity": 0.582
+      },
+      {
+        "id": "interacoes/ghb-lsd",
+        "score": 0.0278,
+        "similarity": 0.666
+      }
+    ],
+    "context": [
+      {
+        "id": "interacoes/alcool-ghb",
+        "chunks": ["interacoes/alcool-ghb"],
+        "expanded": false
+      },
+      {
+        "id": "ebook/ghb",
+        "chunks": [
+          "ebook/ghb/identificacao",
+          "ebook/ghb/sinais-e-sintomas-da-intoxicacao",
+          "ebook/ghb/combinacoes-de-risco-elevado",
+          "ebook/ghb/dicas-de-reducao-de-danos-1",
+          "ebook/ghb/dicas-de-reducao-de-danos-2"
+        ],
+        "expanded": true
+      },
+      {
+        "id": "interacoes/ghb-lanca-perfume",
+        "chunks": ["interacoes/ghb-lanca-perfume"],
+        "expanded": false
+      },
+      {
+        "id": "ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco",
+        "chunks": [
+          "ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-uso-oral-ingerido"
+        ],
+        "expanded": false
+      }
+    ]
+  },
+  "generation": [
+    {
+      "model": "gpt-6.1-terra",
+      "safety_level": "attention",
+      "source_ids": ["S1", "S2", "S4"],
+      "coverage": "full",
+      "tokens": [2670, 309]
+    },
+    {
+      "model": "gpt-6.1-terra",
+      "safety_level": "attention",
+      "source_ids": ["S1", "S2", "S4"],
+      "coverage": "full",
+      "tokens": [2742, 328]
+    }
+  ],
+  "check": [
+    {
+      "attempt": 1,
+      "repairs": [],
+      "code_failures": [],
+      "judge": "fail",
+      "rules": ["unsupported_claim"],
+      "claims": 13,
+      "raise_to": "attention",
+      "detail": {
+        "violations": [],
+        "unsupported": [
+          "Também há risco de engasgar com o vômito, entrar em coma ou ter parada cardíaca."
+        ]
+      }
+    },
+    {
+      "attempt": 2,
+      "repairs": [],
+      "code_failures": [],
+      "judge": "pass",
+      "rules": [],
+      "claims": 14,
+      "raise_to": "attention",
+      "detail": {
+        "violations": [],
+        "unsupported": []
+      }
+    }
+  ],
+  "error_kind": null,
+  "usage": [
+    {
+      "stage": "classifier",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "tokens": [1146, 41]
+    },
+    {
+      "stage": "generation",
+      "model": "gpt-6.1-terra",
+      "tokens": [2670, 309]
+    },
+    {
+      "stage": "judge",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "tokens": [2936, 764]
+    },
+    {
+      "stage": "generation",
+      "model": "gpt-6.1-terra",
+      "tokens": [2742, 328]
+    },
+    {
+      "stage": "judge",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "tokens": [2933, 610]
+    }
+  ],
+  "total_ms": 18400
+}

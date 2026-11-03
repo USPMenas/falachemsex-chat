@@ -50,6 +50,54 @@ export type ContentBlock =
   | { type: 'details'; title: string; items: string[] }
   | { type: 'links'; items: ContentLink[] };
 
+/**
+ * Rastro do pipeline do backend (só com APP_ENV=dev). Mostrado no painel "Ver etapas";
+ * fica apenas na memória, nunca é salvo no navegador.
+ */
+export interface PipelineDebug {
+  /** answer | fixed_reply | no_hits | fallback */
+  path: string;
+  reason: string;
+  errorKind?: string;
+  totalMs?: number;
+  stagesMs: Record<string, number>;
+  guardrail?: {
+    route: string;
+    urgent: string[];
+    rulesUrgency: string;
+    safetyFloor: string;
+    reasonCode: string;
+    classifierOk: boolean;
+    searchQuery: string;
+  };
+  retrieval?: {
+    bestSimilarity: number;
+    weak: boolean;
+    hits: Array<{ id: string; score: number; similarity: number }>;
+    context: Array<{ id: string; chunks: string[]; expanded: boolean }>;
+  };
+  generation: Array<{
+    model: string;
+    safetyLevel: string;
+    sourceIds: string[];
+    coverage: string;
+    tokens: [number, number];
+  }>;
+  check: Array<{
+    attempt: number;
+    repairs: string[];
+    codeFailures: string[];
+    /** pass | fail | error; ausente quando a verificação em código já reprovou. */
+    judge?: string;
+    rules: string[];
+    claims?: number;
+    raiseTo?: string;
+    violations: Array<{ rule: string; quote: string }>;
+    unsupported: string[];
+  }>;
+  usage: Array<{ stage: string; model: string; tokens: [number, number] }>;
+}
+
 export interface Message {
   id: string;
   role: ChatRole;
@@ -68,6 +116,8 @@ export interface Message {
   feedback?: 'up' | 'down' | null;
   /** Mensagem amigável exibida quando status === 'error'. */
   errorMessage?: string;
+  /** Rastro do pipeline (modo dev do backend). Não é persistido. */
+  debug?: PipelineDebug;
 }
 
 export interface Conversation {

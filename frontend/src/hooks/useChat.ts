@@ -123,6 +123,7 @@ export function useChat(options: UseChatOptions): ChatApi {
             citations: response.citations,
             safetyLevel: response.safetyLevel,
             reviewedAt: response.reviewedAt,
+            debug: response.debug,
             errorMessage: undefined,
           }),
           true,

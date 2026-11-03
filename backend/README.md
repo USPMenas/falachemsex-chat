@@ -31,8 +31,11 @@ Then open http://localhost:5173. The frontend container is already pointed at th
 **Showing the pipeline in the presentation.** With `APP_ENV=dev` every `/chat` response carries
 a `debug` object: guardrail route and urgency, the rewritten search query, the hits and the
 context sections, each generation, the code-check repairs, the judge's failed rules and quotes,
-and the time per stage. The frontend ignores it; use Swagger at http://localhost:8000/docs
-(`POST /api/v1/chat` → Try it out), or `uv run python tests/evals/ask.py "..." --json`.
+token usage and the time per stage. In the chat, each answer then gets a **Ver etapas** button
+that shows it step by step (`frontend/src/components/chat/PipelineSteps.tsx`; kept in memory
+only, never saved in the browser). The raw object is also in Swagger at
+http://localhost:8000/docs and in `uv run python tests/evals/ask.py "..." --json`. With
+`APP_ENV=prod` the object and the button disappear.
 
 **Logs.** One JSON line per request in `backend/logs/requests.jsonl` (`LOG_FILE`), allowlisted
 fields only: no message text, history, answer, search query, `conversationId`, IP or User-Agent

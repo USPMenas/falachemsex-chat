@@ -1,4 +1,4 @@
-import type { Citation, ContentBlock, SafetyLevel, UserProfile } from './chat';
+import type { Citation, ContentBlock, PipelineDebug, SafetyLevel, UserProfile } from './chat';
 
 /** Corpo de POST /api/v1/chat. */
 export interface ChatRequest {
@@ -16,6 +16,8 @@ export interface ChatResponse {
   safetyLevel: SafetyLevel;
   reviewedAt?: string;
   blocks?: ContentBlock[];
+  /** Só com APP_ENV=dev no backend: as etapas do pipeline. */
+  debug?: PipelineDebug;
 }
 
 export interface SendOptions {

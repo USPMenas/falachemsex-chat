@@ -200,7 +200,17 @@ export function loadConversations(
 }
 
 export function saveConversations(store: KeyValueStore, state: ConversationState): WriteResult {
-  const envelope: StoredEnvelope = { version: CONVERSATIONS_SCHEMA_VERSION, ...state };
+  // The dev pipeline trace (`debug`) stays in memory only.
+  const conversations = state.conversations.map((c) =>
+    c.messages.some((m) => m.debug)
+      ? { ...c, messages: c.messages.map(({ debug: _debug, ...m }) => m) }
+      : c,
+  );
+  const envelope: StoredEnvelope = {
+    version: CONVERSATIONS_SCHEMA_VERSION,
+    ...state,
+    conversations,
+  };
   return writeJson(store, STORAGE_KEYS.conversations, envelope);
 }
 

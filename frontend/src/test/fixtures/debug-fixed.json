@@ -1,0 +1,28 @@
+{
+  "path": "fixed_reply",
+  "reason": "off_topic",
+  "stages_ms": {
+    "guardrail": 1107
+  },
+  "guardrail": {
+    "route": "off_topic",
+    "urgent": [],
+    "rules_urgency": "none",
+    "safety_floor": "normal",
+    "reason_code": "unrelated_topic",
+    "classifier_ok": true,
+    "search_query": "qual a capital da França?"
+  },
+  "retrieval": {},
+  "generation": [],
+  "check": [],
+  "error_kind": null,
+  "usage": [
+    {
+      "stage": "classifier",
+      "model": "gpt-5.4-mini-2026-03-17",
+      "tokens": [1142, 38]
+    }
+  ],
+  "total_ms": 1107
+}

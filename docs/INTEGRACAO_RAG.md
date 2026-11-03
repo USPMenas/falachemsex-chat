@@ -52,7 +52,8 @@ Content-Type: application/json
       "publisher": "…",
       "url": "https://…",
       "documentId": "manual-chemsex",
-      "chunkId": "chunk-42"
+      "chunkId": "chunk-42",
+      "excerpt": "### Riscos\n\nA combinação soma os efeitos depressores…"
     }
   ],
   "safetyLevel": "urgent",
@@ -66,7 +67,7 @@ Content-Type: application/json
 | `messageId`   | sim         | string não vazia                                                                               |
 | `content`     | sim         | Markdown **sem HTML** (HTML é ignorado). Alertas: `> [!NOTE]`, `> [!WARNING]`, `> [!CAUTION]`  |
 | `safetyLevel` | sim         | `normal`, `attention` ou `urgent`. Com `urgent`, a interface garante um alerta com ligação 192 |
-| `citations`   | não         | itens sem `id`/`title` são descartados; URLs só `http(s)`                                      |
+| `citations`   | não         | itens sem `id`/`title` são descartados; URLs só `http(s)`. `excerpt` (opcional): o trecho que o modelo leu desta fonte, em Markdown, já filtrado para o perfil; aparece em “Ver trecho” |
 | `reviewedAt`  | não         | data ISO `AAAA-MM-DD`, exibida como “agosto de 2026”                                           |
 | `blocks`      | não         | extensão opcional: blocos tipados (`frontend/src/types/chat.ts`). Inválidos são descartados             |
 

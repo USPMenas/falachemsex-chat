@@ -219,3 +219,23 @@ describe('rastro do pipeline (debug)', () => {
     expect(loaded!.messages[0]!.debug).toBeUndefined();
   });
 });
+
+describe('trecho das fontes', () => {
+  it('é salvo junto com a conversa', () => {
+    const store = createLocalStore();
+    const conv = newConversation('Teste');
+    conv.messages.push({
+      id: 'a1',
+      role: 'assistant',
+      content: 'Resposta',
+      createdAt: conv.createdAt,
+      status: 'complete',
+      citations: [
+        { id: 'interacoes/alcool-ghb', title: 'Álcool + GHB', excerpt: '### Riscos\n\nTexto.' },
+      ],
+    });
+    saveConversations(store, { conversations: [conv], activeConversationId: conv.id });
+    const [loaded] = loadConversations(store).conversations;
+    expect(loaded!.messages[0]!.citations![0]!.excerpt).toBe('### Riscos\n\nTexto.');
+  });
+});

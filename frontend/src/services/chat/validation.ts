@@ -33,6 +33,8 @@ function parseCitation(raw: unknown): Citation | null {
   if (documentId) citation.documentId = documentId;
   const chunkId = str(raw.chunkId);
   if (chunkId) citation.chunkId = chunkId;
+  const excerpt = str(raw.excerpt);
+  if (excerpt) citation.excerpt = excerpt.slice(0, MAX_CONTENT);
   return citation;
 }
 

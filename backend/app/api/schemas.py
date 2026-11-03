@@ -54,6 +54,9 @@ class Citation(_Wire):
     url: str | None = None
     document_id: str | None = None
     chunk_id: str | None = None
+    # The text the model read for this source (Markdown), already filtered for the profile:
+    # the user profile never gets the clinical parts here either.
+    excerpt: str | None = None
 
 
 class ChatResponse(_Wire):

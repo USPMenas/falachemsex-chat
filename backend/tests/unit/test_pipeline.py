@@ -166,3 +166,32 @@ def test_chat_endpoint_returns_the_pipeline_answer(settings):
     assert body["citations"][0]["documentId"] == "interacoes"
     assert body["reviewedAt"] == "2026-08-01"
     assert body["safetyLevel"] in ("attention", "urgent")
+
+
+def test_citation_excerpt_is_what_the_model_read_for_the_profile():
+    """The user profile must not see, in the sources, the clinical parts filtered from its context."""
+    from app.pipeline.citations import build_citations
+    from app.pipeline.retrieval.context import ContextChunk, ContextSection, SectionRows, assemble
+    from app.pipeline.retrieval.search import Hit
+
+    parts = [
+        {"kind": "riscos", "heading": "Riscos", "text": "Depressão respiratória somada."},
+        {"kind": "manejo_clinico", "heading": "Manejo clínico agudo", "text": "Intubação se necessário."},
+    ]
+    sec = ContextSection("interacoes/alcool-ghb", "interacoes", "Interações", "Equipe", 2026, None, ["Interações", "Álcool + GHB"])
+    rows = {sec.id: SectionRows(sec, [ContextChunk("interacoes/alcool-ghb", 0, parts)])}
+    hits = [Hit("interacoes/alcool-ghb", sec.id, "interacoes", [], 0.7, 0.03)]
+
+    for profile, clinical_visible in [("user", False), ("health-professional", True)]:
+        context = assemble(hits, rows, profile)
+        [citation], _ = build_citations(["S1"], context)
+        assert "### Riscos\n\nDepressão respiratória somada." in citation.excerpt
+        assert ("Intubação" in citation.excerpt) is clinical_visible
+
+
+def test_citation_excerpt_goes_out_in_camel_case(settings):
+    llm = FakeLLMClient(scripts={"classifier": [classification()], "generation": [draft(ids=["S1"])], "judge": [verdict()]})
+    app = create_app(settings, llm=llm, retriever=FakeRetriever(retrieval(section(text="Texto do trecho."))))
+    with TestClient(app) as c:
+        body = c.post("/api/v1/chat", json={"message": "álcool com GHB?", "profile": "user"}).json()
+    assert body["citations"][0]["excerpt"] == "### Riscos\n\nTexto do trecho."

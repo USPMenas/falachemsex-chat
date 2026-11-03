@@ -167,8 +167,9 @@ Every path is an HTTP 200, and the safety level only goes up.
   inside delimited blocks as data.
 - **Output** (`generate.py`): strict JSON `{content, safetyLevel, sourceIds, coverage}`;
   `sourceIds` can only be the ids sent. `coverage: "none"` → the `no_hits` reply.
-- **Citations** (`citations.py`): one per cited section, "Document › Entry"; `reviewedAt` is the
-  oldest review date among the cited documents.
+- **Citations** (`citations.py`): one per cited section, "Document › Entry", with `excerpt`: the
+  text the model read for it, filtered for the profile (shown under "Ver fontes" → "Ver trecho").
+  `reviewedAt` is the oldest review date among the cited documents.
 
 Try one question against the real pipeline (database + `OPENAI_API_KEY`):
 

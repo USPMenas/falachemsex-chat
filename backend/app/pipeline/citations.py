@@ -24,6 +24,9 @@ def build_citations(ids: list[str], context: list[ContextSection]) -> tuple[list
                 year=sec.year,
                 document_id=sec.document_id,
                 chunk_id=sec.hit_ids[0] if sec.hit_ids else (sec.chunks[0].id if sec.chunks else None),
+                # Exactly what the model read: the section's chunks as filtered for the profile
+                # (without the section heading, which the title already gives).
+                excerpt="\n\n".join(c.markdown() for c in sec.chunks) or None,
             )
         )
         if sec.reviewed_at:

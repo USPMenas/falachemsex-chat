@@ -17,6 +17,8 @@ export interface Citation {
   url?: string;
   documentId?: string;
   chunkId?: string;
+  /** O trecho que o modelo leu desta fonte (Markdown, já filtrado para o perfil). */
+  excerpt?: string;
   /** Verdadeiro para referências de demonstração (mock). Remover quando o RAG estiver conectado. */
   illustrative?: boolean;
 }

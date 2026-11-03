@@ -2,8 +2,8 @@
 
 FastAPI + PostgreSQL/pgvector.
 
-**Status:** the knowledge base is ingested into Postgres and retrieval works (see Retrieval below).
-`/api/v1/chat` still returns a fixed reply.
+**Status:** `/api/v1/chat` runs the full pipeline: input guardrail → retrieval → grounded
+generation → response with citations.
 
 ## Run locally
 
@@ -111,6 +111,36 @@ uv run python tests/evals/run_guardrail_eval.py --model gpt-5.4-nano --repeat 3
 ```
 
 It fails if an urgent message is missed or more than 2 in-scope messages would be refused.
+
+## Generation and the pipeline
+
+`app/pipeline/orchestrator.py` runs the stages under the 35 s deadline (`app/pipeline/budget.py`):
+
+| Path | When | Reply |
+| --- | --- | --- |
+| `fixed_reply` | Guardrail route chitchat / off-topic / injection / harmful intent (and not urgent) | `config/fixed_replies.yaml` |
+| `no_hits` | Retrieval finds nothing on topic, or the model says the excerpts don't cover the question | `no_hits` (urgent: the urgent fallback) |
+| `fallback` | Retrieval, generation or any other stage fails or times out | `fallback` / `fallback_urgent_*` |
+| `answer` | Otherwise | The model's answer, with citations |
+
+Every path is an HTTP 200, and the safety level only goes up.
+
+- **Prompt** (`app/pipeline/generation/prompts.py`): `config/prompts/base.md` + the profile block
+  (`profile_user.md` / `profile_professional.md`) as the system message; the excerpts `[S1]…`, the
+  triage flag, the history and the question as one user message, with history and question
+  inside delimited blocks as data.
+- **Output** (`generate.py`): strict JSON `{content, safetyLevel, sourceIds, coverage}`;
+  `sourceIds` can only be the ids sent. `coverage: "none"` → the `no_hits` reply.
+- **Citations** (`citations.py`): one per cited section, "Document › Entry"; `reviewedAt` is the
+  oldest review date among the cited documents.
+
+Try one question against the real pipeline (database + `OPENAI_API_KEY`):
+
+```bash
+uv run python tests/evals/ask.py "misturei G com bala, e agora?"
+uv run python tests/evals/ask.py "e com benzo?" --history "GHB com álcool é perigoso?"
+uv run python tests/evals/ask.py "manejo de intoxicação por GHB" --profile health-professional --json
+```
 
 ## Tests
 

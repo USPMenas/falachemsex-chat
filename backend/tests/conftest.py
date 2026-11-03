@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.llm.fake_client import FakeLLMClient
 from app.main import create_app
 from app.settings import Settings
 
@@ -15,9 +16,14 @@ def settings() -> Settings:
     )
 
 
+CHITCHAT = {"route": "chitchat", "urgency": "none", "attention": False, "search_query": "oi", "reason_code": "greeting_thanks"}
+
+
 @pytest.fixture
 def client(settings: Settings):
-    with TestClient(create_app(settings)) as c:
+    # API-level tests: the classifier routes everything to the chitchat reply (no DB, no network).
+    llm = FakeLLMClient(scripts={"classifier": [CHITCHAT]})
+    with TestClient(create_app(settings, llm=llm)) as c:
         yield c
 
 

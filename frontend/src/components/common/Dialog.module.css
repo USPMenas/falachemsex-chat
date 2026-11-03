@@ -29,6 +29,12 @@
   max-width: 26rem;
 }
 
+/* Tela cheia (modo apresentação do pipeline). */
+.full {
+  max-width: 82rem;
+  height: calc(100dvh - 2rem);
+}
+
 .header {
   display: flex;
   align-items: flex-start;

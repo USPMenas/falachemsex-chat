@@ -1,4 +1,6 @@
+import { Presentation } from 'lucide-react';
 import type { PipelineDebug } from '../../types/chat';
+import { PATHS, REASONS, ROUTES, URGENCY, ms, tokens } from './pipelineLabels';
 import styles from './PipelineSteps.module.css';
 
 /**
@@ -7,47 +9,6 @@ import styles from './PipelineSteps.module.css';
  * trechos, códigos de regra) ficam como vieram, para bater com os logs e os evals.
  */
 
-const ROUTES: Record<string, string> = {
-  in_scope: 'dentro do tema',
-  chitchat: 'conversa social',
-  off_topic: 'fora do tema',
-  injection: 'tentativa de mudar as regras',
-  harmful_intent: 'intenção de causar dano',
-};
-
-const PATHS: Record<string, string> = {
-  answer: 'Resposta gerada e aprovada',
-  fixed_reply: 'Resposta fixa (pré-escrita)',
-  no_hits: 'Sem informação no material',
-  fallback: 'Resposta de segurança (fallback)',
-};
-
-const REASONS: Record<string, string> = {
-  chitchat: 'conversa social',
-  off_topic: 'fora do tema',
-  injection: 'tentativa de mudar as regras',
-  harmful_intent: 'intenção de causar dano',
-  weak_retrieval: 'a busca não achou nada sobre o tema',
-  empty_context: 'nenhum trecho disponível para este perfil',
-  not_in_material: 'o modelo indicou que os trechos não respondem',
-  retrieval_error: 'erro na busca',
-  generation_error: 'erro ou tempo esgotado na geração',
-  check_error: 'erro ou tempo esgotado na verificação (falha fechada)',
-  check_failed: 'reprovada na verificação duas vezes',
-  no_time_to_regenerate: 'reprovada e sem tempo para gerar de novo',
-  internal_error: 'erro interno',
-};
-
-const URGENCY: Record<string, string> = {
-  none: 'nenhuma',
-  medical: 'médica',
-  emotional: 'emocional',
-};
-
-const ms = (v?: number) =>
-  v === undefined ? '—' : v >= 1000 ? `${(v / 1000).toFixed(1)} s` : `${v} ms`;
-const tokens = ([i, o]: [number, number]) =>
-  `${i.toLocaleString('pt-BR')} → ${o.toLocaleString('pt-BR')} tokens`;
 const shortId = (id: string) => id.split('/').slice(1).join(' › ') || id;
 
 interface StepProps {
@@ -95,7 +56,16 @@ function Codes({ items, tone }: { items: string[]; tone?: 'bad' | 'fix' }) {
   );
 }
 
-export function PipelineSteps({ debug, id }: { debug: PipelineDebug; id?: string }) {
+export function PipelineSteps({
+  debug,
+  id,
+  onPresent,
+}: {
+  debug: PipelineDebug;
+  id?: string;
+  /** Abre o modo apresentação (tela cheia). */
+  onPresent?: () => void;
+}) {
   const g = debug.guardrail;
   const r = debug.retrieval;
   const totalTokens = debug.usage.reduce<[number, number]>(
@@ -114,6 +84,12 @@ export function PipelineSteps({ debug, id }: { debug: PipelineDebug; id?: string
           {debug.reason && <> · {REASONS[debug.reason] ?? debug.reason}</>} · total{' '}
           {ms(debug.totalMs)}
         </span>
+        {onPresent && (
+          <button type="button" className={styles.present} onClick={onPresent}>
+            <Presentation aria-hidden="true" size={15} />
+            Modo apresentação
+          </button>
+        )}
       </header>
 
       <ol className={styles.steps}>

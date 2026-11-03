@@ -15,7 +15,7 @@ export interface DialogProps {
   role?: 'dialog' | 'alertdialog';
   /** id do elemento que descreve o diálogo (aria-describedby). */
   describedBy?: string;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'full';
   /** Seletor do elemento que recebe o foco inicial. */
   initialFocus?: string;
   showCloseButton?: boolean;
@@ -54,7 +54,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={describedBy}
         tabIndex={-1}
-        className={`${styles.dialog} ${size === 'sm' ? styles.sm : ''}`}
+        className={`${styles.dialog} ${size === 'sm' ? styles.sm : size === 'full' ? styles.full : ''}`}
       >
         <div className={styles.header}>
           <div className={styles.titleRow}>

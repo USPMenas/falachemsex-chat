@@ -31,5 +31,10 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
         log.error("request_log_failed", extra={"error_kind": type(exc).__name__})
     if settings.app_env == "dev":
         # Dev only, never logged: the whole trace (search query, hits, checklist answers, timings).
-        response.debug = {**asdict(outcome.trace), "total_ms": total_ms}
+        response.debug = {
+            **asdict(outcome.trace),
+            "total_ms": total_ms,
+            "question": body.message,
+            "profile": body.profile,
+        }
     return response

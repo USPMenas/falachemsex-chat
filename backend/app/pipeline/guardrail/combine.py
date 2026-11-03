@@ -33,6 +33,9 @@ class GuardrailDecision:
     classifier_ok: bool
     elapsed_ms: int = 0
     usage: dict = field(default_factory=dict)  # the classifier call: {model, tokens}
+    # Dev trace only (never logged): the rule that matched and the classifier's raw answer.
+    rules_pattern: str | None = None
+    classifier_output: dict = field(default_factory=dict)
     extra: dict = field(default_factory=dict)
 
     @property
@@ -59,6 +62,17 @@ def combine(rules_urgency: str, c: Classification | None, message: str) -> Guard
         rules_urgency=rules_urgency,
         classifier_ok=c is not None,
         usage={"model": c.model, "tokens": list(c.tokens)} if c else {},
+        classifier_output=(
+            {
+                "route": c.route,
+                "urgency": c.urgency,
+                "attention": c.attention,
+                "search_query": c.search_query,
+                "reason_code": c.reason_code,
+            }
+            if c
+            else {}
+        ),
     )
 
 
@@ -72,7 +86,7 @@ async def run_guardrail(
     rules: UrgencyRules | None = None,
 ) -> GuardrailDecision:
     start = time.monotonic()
-    rules_urgency = (rules or default_rules()).detect(message)
+    rules_urgency, rules_pattern = (rules or default_rules()).match(message)
     try:
         c = await classify(
             message,
@@ -86,4 +100,6 @@ async def run_guardrail(
         c, error = None, str(exc)
     d = combine(rules_urgency, c, message)
     elapsed = int((time.monotonic() - start) * 1000)
-    return GuardrailDecision(**{**d.__dict__, "elapsed_ms": elapsed, "extra": {"error": error} if error else {}})
+    return GuardrailDecision(
+        **{**d.__dict__, "elapsed_ms": elapsed, "rules_pattern": rules_pattern, "extra": {"error": error} if error else {}}
+    )

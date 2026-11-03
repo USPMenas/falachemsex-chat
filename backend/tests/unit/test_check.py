@@ -197,3 +197,37 @@ async def test_judge_sees_the_profile_filtered_excerpts_and_user_items(settings)
     msg = llm.calls_for("judge")[0][1]["content"]
     assert "Risco de depressão respiratória." in msg and "clinical_recommendation" in msg
     assert "<resposta>" in msg and "Usuário comum" in msg
+
+
+async def test_dev_trace_keeps_every_model_output(settings):
+    """What the presentation view shows: each model's answer, per attempt."""
+    p, _ = run(
+        settings,
+        classifier=[classification(urgency="medical")],
+        generation=[draft(content="Primeira versão."), draft(content="Segunda versão.")],
+        judge=[verdict(violations=["diagnosis"], unsupported=["dura 4 horas"]), verdict()],
+    )
+    out = await p.answer(ChatRequest(message="ele parou de respirar", profile="user"))
+    t = out.trace
+    assert t.guardrail["classifier_output"]["urgency"] == "medical"
+    assert t.guardrail["rules_pattern"]  # "parou de respirar" matched a rule
+    assert t.retrieval["context"][0]["text"].startswith("## ")
+    assert t.retrieval["hits"][0]["ranks"] == {} and "strong" in t.retrieval["substances"]
+    first, second = t.generation
+    assert first["content"] == "Primeira versão." and first["feedback"] == []
+    assert second["content"] == "Segunda versão." and any("dura 4 horas" in f for f in second["feedback"])
+    assert second["prompt"][0]["role"] == "system" and "REJEITADA" in second["prompt"][1]["content"]
+    rejected = t.check[0]["detail"]
+    assert {a["id"] for a in rejected["checklist"]} == {i.id for i in checklist() if "user" in i.profiles}
+    assert any(a["id"] == "diagnosis" and a["violation"] for a in rejected["checklist"])
+    assert {"claim": "dura 4 horas", "support": "unsupported"} in rejected["claims"]
+    assert all("ms" in c for c in t.check) and all("ms" in g for g in t.generation)
+    assert "repaired_content" in t.check[0]  # the 192 alert was inserted
+
+
+def test_rules_match_reports_the_pattern():
+    from app.pipeline.guardrail.rules import default_rules
+
+    kind, pattern = default_rules().match("ele parou de respirar")
+    assert kind == "medical" and "respirar" in pattern
+    assert default_rules().match("oi") == ("none", None)

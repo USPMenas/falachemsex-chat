@@ -60,6 +60,9 @@ export interface PipelineDebug {
   reason: string;
   errorKind?: string;
   totalMs?: number;
+  /** A pergunta e o perfil, para o modo apresentação. */
+  question?: string;
+  profile?: string;
   stagesMs: Record<string, number>;
   guardrail?: {
     route: string;
@@ -69,12 +72,40 @@ export interface PipelineDebug {
     reasonCode: string;
     classifierOk: boolean;
     searchQuery: string;
+    /** Padrão de urgência que casou (regras determinísticas). */
+    rulesPattern?: string;
+    /** Resposta crua do classificador. */
+    classifierOutput?: {
+      route: string;
+      urgency: string;
+      attention: boolean;
+      searchQuery: string;
+      reasonCode: string;
+    };
+    model?: string;
+    ms?: number;
   };
   retrieval?: {
     bestSimilarity: number;
     weak: boolean;
-    hits: Array<{ id: string; score: number; similarity: number }>;
-    context: Array<{ id: string; chunks: string[]; expanded: boolean }>;
+    hits: Array<{
+      id: string;
+      score: number;
+      similarity: number;
+      /** Posição em cada ranking (1 = primeiro); ausente = não apareceu nele. */
+      ranks: { vector?: number; text?: number; substance?: number };
+    }>;
+    context: Array<{
+      id: string;
+      chunks: string[];
+      expanded: boolean;
+      title?: string;
+      document?: string;
+      chars?: number;
+      /** O texto (Markdown) que o modelo lê como S1…Sn. */
+      text?: string;
+    }>;
+    substances: { strong: string[]; slang: string[] };
   };
   generation: Array<{
     model: string;
@@ -82,6 +113,13 @@ export interface PipelineDebug {
     sourceIds: string[];
     coverage: string;
     tokens: [number, number];
+    attempt: number;
+    /** O rascunho que o modelo escreveu (inclusive os reprovados). */
+    content: string;
+    /** Problemas apontados na tentativa anterior, enviados para a reescrita. */
+    feedback: string[];
+    prompt: Array<{ role: string; content: string }>;
+    ms?: number;
   }>;
   check: Array<{
     attempt: number;
@@ -94,6 +132,13 @@ export interface PipelineDebug {
     raiseTo?: string;
     violations: Array<{ rule: string; quote: string }>;
     unsupported: string[];
+    ms?: number;
+    /** Texto depois das correções em código (só quando houve correção). */
+    repairedContent?: string;
+    /** Todas as perguntas do checklist do juiz, com a resposta. */
+    checklist: Array<{ id: string; question: string; violation: boolean; quote: string }>;
+    /** Cada afirmação da resposta e o trecho que a sustenta (S1…, allowlist ou unsupported). */
+    claimList: Array<{ claim: string; support: string }>;
   }>;
   usage: Array<{ stage: string; model: string; tokens: [number, number] }>;
 }

@@ -82,6 +82,23 @@ class _Timer:
         self.trace.stages_ms[self.name] = self.trace.stages_ms.get(self.name, 0) + ms
 
 
+class _stamp_ms:
+    """Puts the attempt's duration on its entry in `entries`, however the block exits."""
+
+    def __init__(self, entries: list[dict], attempt: int):
+        self.entries, self.attempt = entries, attempt
+
+    def __enter__(self):
+        self.start = time.monotonic()
+        return self
+
+    def __exit__(self, *_):
+        for e in reversed(self.entries):
+            if e.get("attempt") == self.attempt:
+                e["ms"] = int((time.monotonic() - self.start) * 1000)
+                break
+
+
 class Pipeline:
     def __init__(
         self,
@@ -145,6 +162,11 @@ class Pipeline:
             "reason_code": g.reason_code,
             "classifier_ok": g.classifier_ok,
             "search_query": g.search_query,
+            # Dev trace only (app/logging.py never copies these):
+            "rules_pattern": g.rules_pattern,
+            "classifier_output": g.classifier_output,
+            "model": g.usage.get("model"),
+            "ms": g.elapsed_ms,
         }
         if g.usage:
             trace.usage.append({"stage": "classifier", **g.usage})
@@ -161,8 +183,24 @@ class Pipeline:
         trace.retrieval = {
             "best_similarity": round(r.best_similarity, 3),
             "weak": r.weak,
-            "hits": [{"id": h.id, "score": round(h.score, 4), "similarity": round(h.similarity, 3)} for h in r.hits[:8]],
-            "context": [{"id": c.id, "chunks": [ch.id for ch in c.chunks], "expanded": c.expanded} for c in r.context],
+            "hits": [
+                {"id": h.id, "score": round(h.score, 4), "similarity": round(h.similarity, 3), "ranks": h.ranks}
+                for h in r.hits[:8]
+            ],
+            "context": [
+                {
+                    "id": c.id,
+                    "chunks": [ch.id for ch in c.chunks],
+                    "expanded": c.expanded,
+                    # Dev trace only: what the model reads as S1…Sn.
+                    "title": c.title,
+                    "document": c.document_title,
+                    "chars": c.chars,
+                    "text": c.markdown(),
+                }
+                for c in r.context
+            ],
+            "substances": {"strong": r.substances.strong, "slang": r.substances.weak},
         }
         if r.weak or not r.context:
             return self._no_hits(g, trace, "weak_retrieval" if r.weak else "empty_context")
@@ -170,6 +208,7 @@ class Pipeline:
         attention = g.safety_floor == "attention"
         feedback: list[str] | None = None
         for attempt in (1, 2):
+            started = time.monotonic()
             with _Timer(trace, "generation"):
                 try:
                     draft = await generate(
@@ -188,12 +227,22 @@ class Pipeline:
                 except LLMError as exc:
                     trace.error_kind = str(exc)
                     return self._fallback(g, trace, "generation_error")
-            trace.generation.append(_draft_trace(draft))
+            trace.generation.append(
+                {
+                    **_draft_trace(draft),
+                    # Dev trace only: the draft, the problems it was asked to fix, the prompt.
+                    "attempt": attempt,
+                    "content": draft.content,
+                    "feedback": feedback or [],
+                    "prompt": draft.prompt,
+                    "ms": int((time.monotonic() - started) * 1000),
+                }
+            )
             trace.usage.append({"stage": "generation", "model": draft.model, "tokens": [draft.input_tokens, draft.output_tokens]})
             if draft.coverage == "none":
                 return self._no_hits(g, trace, "not_in_material")
 
-            with _Timer(trace, "check"):
+            with _Timer(trace, "check"), _stamp_ms(trace.check, attempt):
                 code = run_code_checks(
                     draft.content,
                     draft.source_ids,
@@ -204,6 +253,8 @@ class Pipeline:
                     replies=self.replies,
                 )
                 entry: dict = {"attempt": attempt, "repairs": code.repairs, "code_failures": code.failures}
+                if code.repairs:
+                    entry["repaired_content"] = code.content  # dev trace only
                 trace.check.append(entry)
                 if code.ok:
                     try:

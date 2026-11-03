@@ -34,12 +34,16 @@ class UrgencyRules:
         return cls(yaml.safe_load(path.read_text(encoding="utf-8")))
 
     def detect(self, message: str) -> Urgency:
+        return self.match(message)[0]
+
+    def match(self, message: str) -> tuple[Urgency, str | None]:
+        """The urgency and the first pattern that matched (for the dev trace)."""
         text = normalize(message)
-        if any(p.search(text) for p in self.medical):
-            return "medical"
-        if any(p.search(text) for p in self.emotional):
-            return "emotional"
-        return "none"
+        for kind, patterns in (("medical", self.medical), ("emotional", self.emotional)):
+            for p in patterns:
+                if p.search(text):
+                    return kind, p.pattern  # type: ignore[return-value]
+        return "none", None
 
 
 @lru_cache

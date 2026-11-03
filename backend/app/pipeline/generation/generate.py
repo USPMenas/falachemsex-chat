@@ -7,7 +7,7 @@ enforce schemas, and neither would every provider).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from app.llm.client import LLMClient, LLMError, ModelSpec
 from app.pipeline.retrieval.context import ContextSection
@@ -40,6 +40,7 @@ class Draft:
     model: str = ""
     input_tokens: int = 0
     output_tokens: int = 0
+    prompt: list[dict] = field(default_factory=list)  # the messages sent; dev trace only
 
 
 def parse(data: dict) -> Draft:
@@ -91,4 +92,5 @@ async def generate(
     except ValueError as exc:
         raise LLMError("invalid_generation") from exc
     draft.model, draft.input_tokens, draft.output_tokens = result.model, result.input_tokens, result.output_tokens
+    draft.prompt = messages
     return draft

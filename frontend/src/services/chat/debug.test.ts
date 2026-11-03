@@ -24,6 +24,15 @@ describe('parseDebug', () => {
       'judge',
     ]);
     expect(d.stagesMs.generation).toBeGreaterThan(0);
+    // Saídas de cada modelo, para o modo apresentação:
+    expect(d.question).toBe(answerTrace.question);
+    expect(d.guardrail?.classifierOutput?.route).toBe('in_scope');
+    expect(d.retrieval?.context[0]?.text).toBeTruthy();
+    expect(d.retrieval?.hits[0]?.ranks).toEqual(answerTrace.retrieval.hits[0]!.ranks);
+    expect(d.generation[1]!.feedback.length).toBeGreaterThan(0);
+    expect(d.generation[1]!.prompt[0]!.role).toBe('system');
+    expect(d.check[0]!.checklist.some((a) => a.violation)).toBe(true);
+    expect(d.check[0]!.claimList.some((c) => c.support === 'unsupported')).toBe(true);
   });
 
   it('lê o rastro de uma resposta fixa (sem busca nem geração)', () => {
@@ -47,7 +56,18 @@ describe('parseDebug', () => {
     })!;
     expect(d.stagesMs).toEqual({ check: 5 });
     expect(d.generation).toEqual([
-      { model: '', safetyLevel: '', sourceIds: [], coverage: '', tokens: [0, 0] },
+      {
+        model: '',
+        safetyLevel: '',
+        sourceIds: [],
+        coverage: '',
+        tokens: [0, 0],
+        attempt: 2,
+        content: '',
+        feedback: [],
+        prompt: [],
+        ms: undefined,
+      },
     ]);
     expect(d.check[0]!.repairs).toEqual(['html_stripped']);
     expect(d.check[0]!.violations).toEqual([{ rule: 'r', quote: '' }]);

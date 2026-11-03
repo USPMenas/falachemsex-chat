@@ -33,7 +33,11 @@ a `debug` object: guardrail route and urgency, the rewritten search query, the h
 context sections, each generation, the code-check repairs, the judge's failed rules and quotes,
 token usage and the time per stage. In the chat, each answer then gets a **Ver etapas** button
 that shows it step by step (`frontend/src/components/chat/PipelineSteps.tsx`; kept in memory
-only, never saved in the browser). The raw object is also in Swagger at
+only, never saved in the browser). Its **Modo apresentação** button opens a full-screen view for
+the class: a clickable flow diagram, a timeline, and one screen per step with what each model
+actually answered (the classifier's JSON, the ranked excerpts and their text, every draft
+including rejected ones and the correction request, the judge's full checklist and each claim
+with its supporting excerpt). Navigate with ← →. The raw object is also in Swagger at
 http://localhost:8000/docs and in `uv run python tests/evals/ask.py "..." --json`. With
 `APP_ENV=prod` the object and the button disappear.
 

@@ -18,6 +18,28 @@ const pair = (v: unknown): [number, number] => {
   return [num(a) ?? 0, num(b) ?? 0];
 };
 
+function parseRanks(v: unknown): { vector?: number; text?: number; substance?: number } {
+  const o = obj(v) ?? {};
+  const out: { vector?: number; text?: number; substance?: number } = {};
+  for (const k of ['vector', 'text', 'substance'] as const) {
+    const n = num(o[k]);
+    if (n !== undefined) out[k] = n;
+  }
+  return out;
+}
+
+function parseClassifier(v: unknown) {
+  const o = obj(v);
+  if (!o || typeof o.route !== 'string') return undefined;
+  return {
+    route: o.route,
+    urgency: str(o.urgency, 'none'),
+    attention: o.attention === true,
+    searchQuery: str(o.search_query),
+    reasonCode: str(o.reason_code),
+  };
+}
+
 export function parseDebug(raw: unknown): PipelineDebug | undefined {
   const d = obj(raw);
   if (!d || typeof d.path !== 'string') return undefined;
@@ -39,6 +61,10 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
           reasonCode: str(g.reason_code),
           classifierOk: g.classifier_ok === true,
           searchQuery: str(g.search_query),
+          rulesPattern: typeof g.rules_pattern === 'string' ? g.rules_pattern : undefined,
+          classifierOutput: parseClassifier(g.classifier_output),
+          model: typeof g.model === 'string' ? g.model : undefined,
+          ms: num(g.ms),
         }
       : undefined;
 
@@ -51,19 +77,40 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
           hits: arr(r.hits).flatMap((h) => {
             const o = obj(h);
             return o && typeof o.id === 'string'
-              ? [{ id: o.id, score: num(o.score) ?? 0, similarity: num(o.similarity) ?? 0 }]
+              ? [
+                  {
+                    id: o.id,
+                    score: num(o.score) ?? 0,
+                    similarity: num(o.similarity) ?? 0,
+                    ranks: parseRanks(o.ranks),
+                  },
+                ]
               : [];
           }),
           context: arr(r.context).flatMap((c) => {
             const o = obj(c);
             return o && typeof o.id === 'string'
-              ? [{ id: o.id, chunks: strs(o.chunks), expanded: o.expanded === true }]
+              ? [
+                  {
+                    id: o.id,
+                    chunks: strs(o.chunks),
+                    expanded: o.expanded === true,
+                    title: typeof o.title === 'string' ? o.title : undefined,
+                    document: typeof o.document === 'string' ? o.document : undefined,
+                    chars: num(o.chars),
+                    text: typeof o.text === 'string' ? o.text : undefined,
+                  },
+                ]
               : [];
           }),
+          substances: {
+            strong: strs(obj(r.substances)?.strong),
+            slang: strs(obj(r.substances)?.slang),
+          },
         }
       : undefined;
 
-  const generation = arr(d.generation).flatMap((x) => {
+  const generation = arr(d.generation).flatMap((x, i) => {
     const o = obj(x);
     return o
       ? [
@@ -73,6 +120,14 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
             sourceIds: strs(o.source_ids),
             coverage: str(o.coverage),
             tokens: pair(o.tokens),
+            attempt: num(o.attempt) ?? i + 1,
+            content: str(o.content),
+            feedback: strs(o.feedback),
+            prompt: arr(o.prompt).flatMap((m) => {
+              const mo = obj(m);
+              return mo ? [{ role: str(mo.role), content: str(mo.content) }] : [];
+            }),
+            ms: num(o.ms),
           },
         ]
       : [];
@@ -96,6 +151,25 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
           return vo ? [{ rule: str(vo.rule), quote: str(vo.quote) }] : [];
         }),
         unsupported: strs(detail?.unsupported),
+        ms: num(o.ms),
+        repairedContent: typeof o.repaired_content === 'string' ? o.repaired_content : undefined,
+        checklist: arr(detail?.checklist).flatMap((a) => {
+          const ao = obj(a);
+          return ao && typeof ao.id === 'string'
+            ? [
+                {
+                  id: ao.id,
+                  question: str(ao.question),
+                  violation: ao.violation === true,
+                  quote: str(ao.quote),
+                },
+              ]
+            : [];
+        }),
+        claimList: arr(detail?.claims).flatMap((c) => {
+          const co = obj(c);
+          return co ? [{ claim: str(co.claim), support: str(co.support) }] : [];
+        }),
       },
     ];
   });
@@ -110,6 +184,8 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
     reason: str(d.reason),
     errorKind: typeof d.error_kind === 'string' ? d.error_kind : undefined,
     totalMs: num(d.total_ms),
+    question: typeof d.question === 'string' ? d.question : undefined,
+    profile: typeof d.profile === 'string' ? d.profile : undefined,
     stagesMs,
     guardrail,
     retrieval,

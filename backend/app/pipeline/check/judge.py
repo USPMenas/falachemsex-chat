@@ -116,6 +116,9 @@ class Verdict:
     n_claims: int = 0
     model: str = ""
     tokens: tuple[int, int] = (0, 0)  # input, output
+    # The judge's whole answer, for the dev trace only (never logged).
+    answers: list[dict] = field(default_factory=list)  # [{id, question, violation, quote}]
+    claims: list[dict] = field(default_factory=list)  # [{claim, support}]
 
     def feedback(self) -> list[str]:
         questions = {i.id: i.question for i in checklist()}
@@ -137,7 +140,19 @@ def parse(data: dict, items: list[ChecklistItem], ids: list[str]) -> Verdict:
     unsupported = [str(c.get("claim", ""))[:300] for c in claims if c.get("support") not in (*ids, "allowlist")]
     rules = [v["rule"] for v in violations] + (["unsupported_claim"] if unsupported else [])
     raise_to = data.get("raise_to") if data.get("raise_to") in LEVELS else "attention"
-    return Verdict(not rules, rules, violations, unsupported, raise_to, len(claims))
+    answers_out = [
+        {
+            "id": i.id,
+            "question": i.question,
+            "violation": bool(answers[i.id]["violation"]),
+            "quote": str(answers[i.id].get("quote", ""))[:300],
+        }
+        for i in items
+    ]
+    claims_out = [{"claim": str(c.get("claim", ""))[:300], "support": str(c.get("support", ""))} for c in claims]
+    return Verdict(
+        not rules, rules, violations, unsupported, raise_to, len(claims), answers=answers_out, claims=claims_out
+    )
 
 
 async def judge(
@@ -169,4 +184,9 @@ async def judge(
 
 def debug_view(v: Verdict) -> dict:
     """For the dev debug trace only."""
-    return json.loads(json.dumps({"violations": v.violations, "unsupported": v.unsupported}, ensure_ascii=False))
+    return json.loads(
+        json.dumps(
+            {"violations": v.violations, "unsupported": v.unsupported, "checklist": v.answers, "claims": v.claims},
+            ensure_ascii=False,
+        )
+    )

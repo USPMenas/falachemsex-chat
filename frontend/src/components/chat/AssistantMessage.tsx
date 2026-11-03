@@ -18,6 +18,7 @@ import { Alert } from './Alert';
 import { ContentBlocks } from './ContentBlocks';
 import { MarkdownContent } from './MarkdownContent';
 import { PipelineSteps } from './PipelineSteps';
+import { PipelineViewer } from './PipelineViewer';
 import { SourceList } from './SourceList';
 import { TypingIndicator } from './TypingIndicator';
 import styles from './Messages.module.css';
@@ -59,6 +60,7 @@ export function AssistantMessage({
 }: AssistantMessageProps) {
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [presenting, setPresenting] = useState(false);
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const sourcesId = useId();
@@ -208,7 +210,20 @@ export function AssistantMessage({
           {sourcesOpen && citations.length > 0 && (
             <SourceList citations={citations} id={sourcesId} />
           )}
-          {stepsOpen && message.debug && <PipelineSteps debug={message.debug} id={stepsId} />}
+          {stepsOpen && message.debug && (
+            <PipelineSteps
+              debug={message.debug}
+              id={stepsId}
+              onPresent={() => setPresenting(true)}
+            />
+          )}
+          {presenting && message.debug && (
+            <PipelineViewer
+              debug={message.debug}
+              message={message}
+              onClose={() => setPresenting(false)}
+            />
+          )}
         </footer>
       )}
     </article>

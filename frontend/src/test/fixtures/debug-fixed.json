@@ -2,7 +2,7 @@
   "path": "fixed_reply",
   "reason": "off_topic",
   "stages_ms": {
-    "guardrail": 1107
+    "guardrail": 783
   },
   "guardrail": {
     "route": "off_topic",
@@ -11,7 +11,17 @@
     "safety_floor": "normal",
     "reason_code": "unrelated_topic",
     "classifier_ok": true,
-    "search_query": "qual a capital da França?"
+    "search_query": "qual a capital da França?",
+    "rules_pattern": null,
+    "classifier_output": {
+      "route": "off_topic",
+      "urgency": "none",
+      "attention": false,
+      "search_query": "qual a capital da França?",
+      "reason_code": "unrelated_topic"
+    },
+    "model": "gpt-5.4-mini-2026-03-17",
+    "ms": 783
   },
   "retrieval": {},
   "generation": [],
@@ -24,5 +34,7 @@
       "tokens": [1142, 38]
     }
   ],
-  "total_ms": 1107
+  "total_ms": 783,
+  "question": "qual a capital da França?",
+  "profile": "user"
 }

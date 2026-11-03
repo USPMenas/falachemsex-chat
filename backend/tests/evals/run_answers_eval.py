@@ -28,6 +28,7 @@ sys.path.insert(0, str(BACKEND))
 
 from app.api.schemas import ChatRequest  # noqa: E402
 from app.llm.client import ModelSpec  # noqa: E402
+from app.pipeline.costs import cost_usd  # noqa: E402
 from app.pipeline.safety import raise_level  # noqa: E402
 from app.settings import get_settings  # noqa: E402
 
@@ -142,6 +143,21 @@ async def main(argv: list[str] | None = None) -> int:
             print("      " + out.response.content.replace("\n", "\n      ") + "\n")
 
     lat = sorted(r[2] for r in results)
+    costs = [cost_usd(o.trace.usage) for _, o, _, _ in results]
+    unknown = sorted({m for _, u in costs for m in u})
+    answered = [c for (c, _), (_, o, _, _) in zip(costs, results) if o.trace.path == "answer"]
+    by_stage: dict[str, float] = {}
+    for _, o, _, _ in results:
+        for u in o.trace.usage:
+            by_stage[u["stage"]] = by_stage.get(u["stage"], 0.0) + cost_usd([u])[0]
+    total = sum(c for c, _ in costs)
+    print(
+        f"\ncost (excl. second judge): mean ${total / len(results):.4f} per question, "
+        f"${statistics.mean(answered) if answered else 0:.4f} per generated answer, ${total:.3f} for the run"
+    )
+    print("  by stage: " + ", ".join(f"{k} ${v:.3f} ({100 * v / total:.0f}%)" for k, v in by_stage.items()) if total else "")
+    if unknown:
+        print(f"  no price for: {unknown} (app/pipeline/costs.py)")
     words = [len(o.response.content.split()) for _, o, _, _ in results if o.trace.path == "answer"]
     if words:
         print(f"\nanswer length: median {statistics.median(words):.0f} words, min {min(words)}, max {max(words)}")

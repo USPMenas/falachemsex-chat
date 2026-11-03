@@ -45,6 +45,7 @@ def request_record(trace: Trace, response: ChatResponse, *, profile: str, total_
             for c in trace.check
         ],
         "citations": [c.id for c in response.citations],
+        "usage": trace.usage,
         "stages_ms": trace.stages_ms,
         "total_ms": total_ms,
         "error_kind": trace.error_kind,

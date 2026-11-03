@@ -8,7 +8,7 @@ be forged, so it is passed as data inside a delimited block, never as chat turns
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -68,6 +68,8 @@ class Classification:
     attention: bool
     search_query: str
     reason_code: str
+    model: str = ""
+    tokens: tuple[int, int] = (0, 0)  # input, output
 
 
 @lru_cache
@@ -113,6 +115,7 @@ async def classify(
         build_messages(message, history), spec=spec, schema=SCHEMA, name="classifier", timeout_s=timeout_s
     )
     try:
-        return parse(result.data)
+        c = parse(result.data)
     except (KeyError, TypeError, ValueError) as exc:
         raise LLMError("invalid_classification") from exc
+    return replace(c, model=result.model, tokens=(result.input_tokens, result.output_tokens))

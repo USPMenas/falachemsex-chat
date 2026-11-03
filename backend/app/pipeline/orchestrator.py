@@ -54,6 +54,9 @@ class Trace:
     generation: list[dict] = field(default_factory=list)
     check: list[dict] = field(default_factory=list)
     error_kind: str | None = None
+    # One entry per model call that returned: {stage, model, tokens: [input, output]}.
+    # Calls that failed or timed out may also have cost tokens; they aren't counted.
+    usage: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -143,6 +146,8 @@ class Pipeline:
             "classifier_ok": g.classifier_ok,
             "search_query": g.search_query,
         }
+        if g.usage:
+            trace.usage.append({"stage": "classifier", **g.usage})
         if g.fixed_reply:
             return self._fixed(self.replies.get(g.fixed_reply), g.safety_floor, trace, "fixed_reply", g.route)
 
@@ -184,6 +189,7 @@ class Pipeline:
                     trace.error_kind = str(exc)
                     return self._fallback(g, trace, "generation_error")
             trace.generation.append(_draft_trace(draft))
+            trace.usage.append({"stage": "generation", "model": draft.model, "tokens": [draft.input_tokens, draft.output_tokens]})
             if draft.coverage == "none":
                 return self._no_hits(g, trace, "not_in_material")
 
@@ -215,6 +221,7 @@ class Pipeline:
                         trace.error_kind = str(exc)
                         entry["judge"] = "error"
                         return self._fallback(g, trace, "check_error")
+                    trace.usage.append({"stage": "judge", "model": verdict.model, "tokens": list(verdict.tokens)})
                     entry.update(
                         judge="pass" if verdict.passed else "fail",
                         rules=verdict.rules,

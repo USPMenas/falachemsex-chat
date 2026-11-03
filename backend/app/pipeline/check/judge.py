@@ -115,6 +115,7 @@ class Verdict:
     raise_to: str = "normal"
     n_claims: int = 0
     model: str = ""
+    tokens: tuple[int, int] = (0, 0)  # input, output
 
     def feedback(self) -> list[str]:
         questions = {i.id: i.question for i in checklist()}
@@ -162,7 +163,7 @@ async def judge(
         v = parse(result.data, items, ids)
     except (KeyError, TypeError, ValueError, AttributeError) as exc:
         raise LLMError("invalid_verdict") from exc
-    v.model = result.model
+    v.model, v.tokens = result.model, (result.input_tokens, result.output_tokens)
     return v
 
 

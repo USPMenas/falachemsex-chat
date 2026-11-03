@@ -32,6 +32,7 @@ class GuardrailDecision:
     rules_urgency: str
     classifier_ok: bool
     elapsed_ms: int = 0
+    usage: dict = field(default_factory=dict)  # the classifier call: {model, tokens}
     extra: dict = field(default_factory=dict)
 
     @property
@@ -57,6 +58,7 @@ def combine(rules_urgency: str, c: Classification | None, message: str) -> Guard
         reason_code=reason,
         rules_urgency=rules_urgency,
         classifier_ok=c is not None,
+        usage={"model": c.model, "tokens": list(c.tokens)} if c else {},
     )
 
 

@@ -82,10 +82,10 @@ def test_whole_mode_keeps_a_pair_in_one_chunk_with_typed_parts():
     sections, chunks = chunk_document("interacoes", "Interações", root, interacoes)
     assert [s.id for s in sections] == [
         "interacoes/interacoes-entre-substancias-e-policonsumo",
-        "interacoes/alcool-ghb-gbl",
+        "interacoes/alcool-ghb",
     ]
     pair_chunk = chunks[-1]
-    assert pair_chunk.id == "interacoes/alcool-ghb-gbl"
+    assert pair_chunk.id == "interacoes/alcool-ghb"
     assert [p.kind for p in pair_chunk.parts] == ["tipos", "diagnosticos_diferenciais", "manejo_clinico"]
 
 

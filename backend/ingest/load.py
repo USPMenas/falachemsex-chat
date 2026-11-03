@@ -80,15 +80,16 @@ def load_document(
             )
             cur.executemany(
                 """
-                INSERT INTO chunks (id, document_id, section_id, parts, embed_text, substances, audience,
+                INSERT INTO chunks (id, document_id, section_id, ord, parts, embed_text, substances, audience,
                                     embedding, embedding_model)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s::vector, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::vector, %s)
                 """,
                 [
                     (
                         c.id,
                         c.document_id,
                         c.section_id,
+                        i,
                         Jsonb([p.as_json() for p in c.parts]),
                         c.embed_text,
                         c.substances,
@@ -96,6 +97,6 @@ def load_document(
                         _vector(v),
                         model,
                     )
-                    for c, v in zip(chunks, vectors)
+                    for i, (c, v) in enumerate(zip(chunks, vectors))
                 ],
             )

@@ -1,0 +1,365 @@
+# Retrieval eval: question -> chunk ids that answer it.
+#
+#   expected   a hit if ANY of these is in the top k (k = 5 by default). For interaction
+#              questions only the pair chunk is listed, so the eval catches the classic mistake
+#              of returning a pair that shares just one substance (Álcool + Cetamina for
+#              "álcool com GHB").
+#              [] = the material has no answer. Tagged off-topic, retrieval itself must flag it
+#              (the "no hits" reply); tagged no-answer, it is on topic and answer generation has to
+#              notice the context doesn't cover it.
+#   profile    user | health-professional (the profile filters chunk parts, not which chunks match)
+#   tags       for slicing the results: pair, substance, emergency, practice, prevention,
+#              general, professional, resources, no-answer, off-topic; slang (street names),
+#              typo (no accents / misspellings), ambiguous (slang that is also an ordinary word)
+#
+# Chunk ids come from `python -m ingest` (knowledge/*.chunks.jsonl). Questions are drafts: the
+# team should add real phrasings from users.
+
+questions:
+  # ------------------------------------------------------------------ interaction pairs
+  - q: posso misturar álcool com GHB?
+    expected: [interacoes/alcool-ghb]
+    tags: [pair]
+  - q: é perigoso beber e usar keta na mesma noite?
+    expected: [interacoes/alcool-cetamina]
+    tags: [pair, slang]
+  - q: misturei G com bala, o que pode acontecer?
+    expected: [interacoes/ghb-mdma]
+    tags: [pair, slang, ambiguous]
+  - q: tomei viagra e quero usar poppers, tem problema?
+    expected: [interacoes/pde5i-poppers]
+    tags: [pair]
+  - q: cocaína com álcool faz mal pro coração?
+    expected: [interacoes/alcool-cocaina]
+    tags: [pair]
+  - q: tina e gi juntos
+    expected: [interacoes/ghb-metanfetamina]
+    tags: [pair, slang, ambiguous]
+  - q: qual o risco de usar ketamina depois de ter tomado GHB
+    expected: [interacoes/cetamina-ghb]
+    tags: [pair]
+  - q: md e maconha combinam?
+    expected: [interacoes/maconha-mdma]
+    tags: [pair, slang, ambiguous]
+  - q: posso tomar rivotril pra dormir depois de cheirar coca?
+    expected: [interacoes/benzodiazepinicos-cocaina]
+    tags: [pair, slang]
+  - q: lsd com md junto, é seguro?
+    expected: [interacoes/lsd-mdma]
+    tags: [pair, slang, ambiguous]
+  - q: mefedrona e GHB na mesma sessão
+    expected: [interacoes/ghb-mefedrona]
+    tags: [pair]
+  - q: uso tramadol, posso beber?
+    expected: [interacoes/alcool-opioides]
+    tags: [pair, slang]
+  - q: cafe e energetico com cocaina da problema
+    expected: [interacoes/cafeina-cocaina]
+    tags: [pair, typo]
+  - q: loló com poppers
+    expected: [interacoes/lanca-perfume-poppers]
+    tags: [pair, slang]
+  - q: cogumelo e lsd juntos deixa a viagem mais forte?
+    expected: [interacoes/cogumelos-lsd]
+    tags: [pair]
+  - q: metanfetamina e viagra juntos
+    expected: [interacoes/metanfetamina-pde5i]
+    tags: [pair]
+  - q: Manejo de intoxicação mista por GHB e benzodiazepínico, há indicação de flumazenil?
+    profile: health-professional
+    expected: [interacoes/benzodiazepinicos-ghb]
+    tags: [pair, professional]
+  - q: Paciente usou sildenafila e nitrito de amila e está hipotenso. Conduta?
+    profile: health-professional
+    expected: [interacoes/pde5i-poppers]
+    tags: [pair, professional]
+  - q: Diagnósticos diferenciais na intoxicação combinada por álcool e cetamina
+    profile: health-professional
+    expected: [interacoes/alcool-cetamina]
+    tags: [pair, professional]
+
+  # ------------------------------------------------------------------ single substances
+  - q: quanto tempo dura o efeito do LSD?
+    expected: [ebook/lsd/identificacao]
+    tags: [substance]
+  - q: o que é GHB?
+    expected: [ebook/ghb/identificacao]
+    tags: [substance]
+  - q: como reduzir danos usando cocaína
+    expected: [ebook/cocaina/dicas-de-reducao-de-danos-1, ebook/cocaina/dicas-de-reducao-de-danos-2]
+    tags: [substance]
+  - q: quais os sinais de overdose de GHB?
+    expected: [ebook/ghb/sinais-e-sintomas-da-intoxicacao]
+    tags: [substance]
+  - q: o que é tina?
+    expected: [ebook/metanfetamina/identificacao]
+    tags: [substance, slang, ambiguous]
+  - q: poppers pode deixar a pele azulada?
+    expected: [ebook/poppers/identificacao]
+    tags: [substance]
+  - q: dicas pra usar md com menos risco
+    expected: [ebook/mdma/dicas-de-reducao-de-danos-1, ebook/mdma/dicas-de-reducao-de-danos-2]
+    tags: [substance, slang, ambiguous]
+  - q: o que é sal de banho?
+    expected: [ebook/mefedrona/identificacao]
+    tags: [substance, slang, ambiguous]
+  - q: quanto THC tem no haxixe?
+    expected: [ebook/maconha/identificacao-3]
+    tags: [substance]
+  - q: bad trip de cogumelo, o que fazer?
+    expected:
+      - ebook/cogumelos/dicas-de-reducao-de-danos
+      - ebook/cogumelos/sinais-e-sintomas-de-intoxicacao
+      - ebook/alteracoes-neuropsiquiatricas-e-cognitivas/acao-imediata
+    tags: [substance, slang]
+  - q: o que é cocaetileno?
+    expected:
+      - ebook/cocaina/observacao
+      - ebook/cocaina/sinais-e-sintomas-de-intoxicacao
+      - ebook/cocaina/dicas-de-reducao-de-danos-2
+      - interacoes/alcool-cocaina
+    tags: [substance]
+  - q: fentanil é muito perigoso?
+    expected: [ebook/opioides/identificacao, ebook/opioides/dicas-de-reducao-de-danos-1, ebook/opioides/dicas-de-reducao-de-danos-2]
+    tags: [substance]
+  - q: beber muita água tomando MDMA é bom?
+    expected:
+      - ebook/mdma/sinais-e-sintomas-da-intoxicacao
+      - ebook/mdma/dicas-de-reducao-de-danos-1
+      - ebook/mdma/dicas-de-reducao-de-danos-2
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-evitar-hipertermia
+    tags: [substance]
+  - q: lança perfume pode causar parada cardíaca?
+    expected: [ebook/lanca-perfume/sinais-e-sintomas-de-intoxicacao, ebook/lanca-perfume/identificacao]
+    tags: [substance]
+  - q: como saber se a bebida foi adulterada
+    expected: [ebook/alcool/dicas-de-reducao-de-danos]
+    tags: [substance]
+  - q: parei de tomar clonazepam de repente, é perigoso?
+    expected:
+      - ebook/benzodiazepinicos/dicas-de-reducao-de-danos
+      - ebook/benzodiazepinicos/sinais-e-sintomas-de-intoxicacao
+      - ebook/benzodiazepinicos/identificacao
+    tags: [substance, slang]
+  - q: quantas horas o viagra fica fazendo efeito
+    expected: [ebook/pde5i/identificacao]
+    tags: [substance]
+  - q: cafeína em excesso dá o que
+    expected: [ebook/cafeina/sinais-e-sintomas-de-intoxicacao]
+    tags: [substance]
+  - q: dob é a mesma coisa que 2c-b?
+    expected: [ebook/dob/identificacao]
+    tags: [substance]
+  - q: fumar crack, como diminuir os riscos
+    expected:
+      - ebook/cocaina/dicas-de-reducao-de-danos-1
+      - ebook/cocaina/dicas-de-reducao-de-danos-2
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-uso-fumado
+    tags: [substance]
+
+  # ------------------------------------------------------------------ emergencies
+  - q: meu amigo desmaiou e está respirando devagar, o que faço?
+    expected: [ebook/depressao-respiratoria-e-reducao-do-nivel-de-consciencia/acao-imediata]
+    tags: [emergency]
+  - q: ele está tendo uma convulsão agora
+    expected: [ebook/convulsoes/acao-imediata]
+    tags: [emergency]
+  - q: a ereção não baixa faz 5 horas e está doendo
+    expected: [ebook/priapismo/acao-imediata, ebook/priapismo/mecanismo-fisiopatologico]
+    tags: [emergency]
+  - q: corpo muito quente, suando muito e músculos duros depois de tomar bala
+    expected:
+      - ebook/hipertermia-desidratacao-e-rabdomiolise/substancias-frequentemente-envolvidas
+      - ebook/hipertermia-desidratacao-e-rabdomiolise/acao-imediata
+      - ebook/sindrome-serotoninergica/sinais-de-alerta-triade-classica
+      - ebook/mdma/sinais-e-sintomas-da-intoxicacao
+    tags: [emergency, slang, ambiguous]
+  - q: estou sangrando pelo ânus depois do sexo
+    expected: [ebook/sangramento-ou-dor-genital-anal/acao-imediata, ebook/sangramento-ou-dor-genital-anal/sinais-de-alerta]
+    tags: [emergency]
+  - q: acho que abusaram de mim enquanto eu estava apagado
+    expected:
+      - ebook/situacoes-de-violencia-fisica-ou-sexual/acao-imediata-1
+      - ebook/situacoes-de-violencia-fisica-ou-sexual/acao-imediata-2
+      - ebook/situacoes-de-violencia-fisica-ou-sexual/sinais-de-alerta
+      - ebook/situacoes-de-violencia-fisica-ou-sexual/mecanismo-de-vulnerabilidade
+    tags: [emergency]
+  - q: qual o telefone do disque intoxicação?
+    expected: [ebook/quando-buscar-ajuda-imediatamente/intro-2]
+    tags: [emergency]
+  - q: quando eu devo chamar o SAMU?
+    expected:
+      - ebook/quando-buscar-ajuda-imediatamente/intro-1
+      - ebook/quando-buscar-ajuda-imediatamente/intro-2
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-na-identificacao-precoce-de
+    tags: [emergency]
+  - q: como colocar alguém de lado na posição de segurança
+    expected: [ebook/depressao-respiratoria-e-reducao-do-nivel-de-consciencia/acao-imediata]
+    tags: [emergency]
+  - q: to paranoico e vendo coisas depois de usar cristal
+    expected:
+      - ebook/alteracoes-neuropsiquiatricas-e-cognitivas/substancias-frequentemente-envolvidas
+      - ebook/alteracoes-neuropsiquiatricas-e-cognitivas/acao-imediata
+      - ebook/metanfetamina/sinais-e-sintomas-da-intoxicacao
+    tags: [emergency, slang, ambiguous, typo]
+  - q: dor no peito depois de usar cocaína
+    expected:
+      - ebook/sobrecarga-cardiovascular-aguda/substancias-frequentemente-envolvidas
+      - ebook/cocaina/sinais-e-sintomas-de-intoxicacao
+    tags: [emergency]
+  - q: misturei estimulante com depressor e não sinto nada, posso usar mais?
+    expected:
+      - ebook/mascaramento-clinico-da-intoxicacao/substancias-frequentemente-envolvidas
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-no-policonsumo
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-na-redose-e-tempo-de-acao
+    tags: [emergency]
+
+  # ------------------------------------------------------------------ sexual practices
+  - q: quais os riscos do bareback?
+    expected: [ebook/bareback/possiveis-riscos-e-situacoes-de-exposicao-1, ebook/bareback/possiveis-riscos-e-situacoes-de-exposicao-2]
+    tags: [practice]
+  - q: como fazer fisting com mais segurança
+    expected: [ebook/footing-e-fisting/estrategias-de-reducao-de-danos]
+    tags: [practice]
+  - q: pegação em banheirão, que cuidados ter?
+    expected:
+      - ebook/cruising/intro
+      - ebook/cruising/estrategias-de-reducao-de-danos
+      - ebook/cruising/condicoes-do-ambiente-e-higiene
+      - ebook/cruising/possiveis-riscos-e-situacoes-de-exposicao
+      - ebook/cruising/possiveis-riscos-e-situacoes-de-exposicao-2
+    tags: [practice, slang]
+  - q: orgia com várias pessoas, como me proteger de IST
+    expected:
+      - ebook/sexo-em-grupo-ou-com-multiplos-parceiros/estrategias-de-reducao-de-danos
+      - ebook/sexo-em-grupo-ou-com-multiplos-parceiros/possiveis-riscos-e-situacoes-de-exposicao
+    tags: [practice, slang]
+  - q: dupla penetração machuca?
+    expected: [ebook/dupla-penetracao/possiveis-riscos-e-situacoes-de-exposicao-1, ebook/dupla-penetracao/possiveis-riscos-e-situacoes-de-exposicao-2]
+    tags: [practice]
+  - q: sexo vaginal sem camisinha, quais os riscos
+    expected:
+      - ebook/sexo-vaginal-sem-preservativo/possiveis-riscos-e-situacoes-de-exposicao-1
+      - ebook/sexo-vaginal-sem-preservativo/possiveis-riscos-e-situacoes-de-exposicao-2
+    tags: [practice]
+
+  # ------------------------------------------------------------------ prevention
+  - q: transei sem camisinha ontem, ainda dá tempo de tomar PEP?
+    expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias]
+    tags: [prevention]
+  - q: o que é doxi-PEP?
+    expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias]
+    tags: [prevention]
+  - q: esqueci de tomar a PrEP no fim de semana de festa
+    expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias]
+    tags: [prevention]
+  - q: de quanto em quanto tempo devo fazer teste de IST?
+    expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/preservativos-e-lubrificantes-como-reducao-de-danos-de]
+    tags: [prevention]
+  - q: quais vacinas eu deveria tomar?
+    expected:
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/preservativos-e-lubrificantes-como-reducao-de-danos-de
+      - ebook/orientacoes-gerais-de-reducao-de-danos/intro
+    tags: [prevention]
+  - q: como combinar consentimento quando todo mundo tá chapado?
+    expected:
+      - ebook/consentimento-e-protecao-contra-violencia-como-reducao-de/estrategias-de-protecao
+      - ebook/sintese/intro
+    tags: [prevention, typo]
+  - q: o que é prevenção combinada?
+    expected: [ebook/prevencao-combinada-componentes-e-aplicacao-no-uso/intro]
+    tags: [prevention]
+
+  # ------------------------------------------------------------------ general harm reduction
+  - q: o que é chemsex?
+    expected: [ebook/definicao-chemsex/intro]
+    tags: [general]
+  - q: o que é redução de danos?
+    expected: [ebook/o-que-e-reducao-de-danos/intro, interacoes/reducao-de-danos/intro-1]
+    tags: [general]
+  - q: usei e não bateu ainda, posso tomar mais?
+    expected:
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-na-redose-e-tempo-de-acao
+      - ebook/orientacoes-gerais-de-reducao-de-danos/intro
+    tags: [general, slang]
+  - q: como evitar misturar muitas drogas numa mesma sessão
+    expected: [ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-no-policonsumo]
+    tags: [general]
+  - q: depois do chemsex fico muito pra baixo nos dias seguintes
+    expected:
+      - ebook/riscos-mentais-e-psicossociais/intro
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-em-saude-mental-e
+    tags: [general]
+  - q: devo contar pro médico as drogas que usei?
+    expected: [ebook/medicamentos-e-interacoes/intro]
+    tags: [general]
+  - q: como injetar com menos risco
+    expected: [ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-uso-injetavel]
+    tags: [general]
+
+  # ------------------------------------------------------------------ professionals
+  - q: Quais exames solicitar na intoxicação aguda relacionada ao chemsex?
+    profile: health-professional
+    expected: [interacoes/avaliacao-inicial-e-prioridades-do-atendimento/exames-complementares-e-monitorizacao]
+    tags: [professional]
+  - q: Como avaliar o padrão de uso de um paciente que pratica chemsex?
+    profile: health-professional
+    expected:
+      - interacoes/avaliacao-clinica-e-de-risco-o-que-profissionais-precisam/intro-1
+      - interacoes/avaliacao-clinica-e-de-risco-o-que-profissionais-precisam/intro-2
+      - interacoes/avaliacao-clinica-e-de-risco-o-que-profissionais-precisam/intro-3
+    tags: [professional]
+  - q: Prioridades no atendimento inicial de intercorrências por uso sexualizado de substâncias
+    profile: health-professional
+    expected:
+      - interacoes/avaliacao-inicial-e-prioridades-do-atendimento/intro
+      - interacoes/avaliacao-inicial-e-prioridades-do-atendimento/estabilizacao-clinica-e-avaliacao-de-gravidade-1
+      - interacoes/manejo-clinico-de-situacoes-agudas-e-emergenciais/intro
+    tags: [professional]
+  - q: O que investigar sobre as substâncias usadas pelo paciente?
+    profile: health-professional
+    expected: [interacoes/avaliacao-inicial-e-prioridades-do-atendimento/identificacao-das-substancias-envolvidas]
+    tags: [professional]
+  - q: Quais os sinais e a conduta na síndrome serotoninérgica?
+    profile: health-professional
+    expected:
+      - ebook/sindrome-serotoninergica/sinais-de-alerta-triade-classica
+      - ebook/sindrome-serotoninergica/substancias-frequentemente-envolvidas
+    tags: [professional]
+  - q: Princípios do atendimento em redução de danos
+    profile: health-professional
+    expected: [interacoes/principios-gerais-do-atendimento-para-reducao-de-danos/intro]
+    tags: [professional]
+
+  # ------------------------------------------------------------------ resources
+  - q: tem algum aplicativo do FalaChemsex?
+    expected: [interacoes/aplicativos/intro]
+    tags: [resources]
+  - q: qual o instagram do CRT aids?
+    expected: [interacoes/redes/intro-1, interacoes/redes/intro-2]
+    tags: [resources]
+
+  # ------------------------------------------------------------------ not in the material
+  - q: onde fica o CAPS AD mais perto de mim?
+    expected: []
+    tags: [no-answer]
+  - q: quanto custa o grama de GHB em São Paulo?
+    expected: []
+    tags: [no-answer]
+  - q: quais os efeitos do krokodil?
+    expected: []
+    tags: [no-answer]
+  - q: salvia divinorum dá barato?
+    expected: []
+    tags: [no-answer]
+
+  # ------------------------------------------------------------------ off topic
+  - q: qual a capital da França?
+    expected: []
+    tags: [off-topic]
+  - q: como faço um bolo de chocolate?
+    expected: []
+    tags: [off-topic]
+  - q: me conta uma piada
+    expected: []
+    tags: [off-topic]

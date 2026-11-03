@@ -202,3 +202,14 @@ def substance_checks(sections, dictionary) -> list[str]:
             if len(found) != 1:
                 out.append(f"- {s.path[-1]} → {found or 'nothing'}")
     return out
+
+
+def section_slug(chapter: str, title: str) -> str | None:
+    """Substance entries are named by their dictionary id ("ebook/pde5i", "ebook/opioides"),
+    the same ids used in `chunks.substances` and in the interaction pairs."""
+    if chapter != SUBSTANCES:
+        return None
+    from app.pipeline.retrieval.substances import default_dictionary
+
+    found = default_dictionary().find(title)
+    return found[0] if len(found) == 1 else None

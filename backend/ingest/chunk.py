@@ -159,8 +159,10 @@ def chunk_document(doc_id: str, doc_title: str, root: Node, rules: ModuleType, a
         used_ids.add(f"{base}-{i}")
         return f"{base}-{i}"
 
+    section_slug = getattr(rules, "section_slug", lambda chapter, title: None)
+
     def add_section(chapter: Node, title: str, units: list[_Unit], md: str, mode: str) -> None:
-        sid = unique(f"{doc_id}/{slugify(short_title(title))}")
+        sid = unique(f"{doc_id}/{section_slug(chapter.title, title) or slugify(short_title(title))}")
         path = [doc_title] + ([chapter.title] if chapter.title != title else []) + [title]
         sections.append(Section(id=sid, document_id=doc_id, path=path, text=md))
         units = [u for u in units if u.blocks]

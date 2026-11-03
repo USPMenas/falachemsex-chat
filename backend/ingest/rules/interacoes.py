@@ -131,8 +131,8 @@ def part_kind(heading: str | None) -> str:
     return slugify(heading, 40)
 
 
-# Parts the `user` profile never receives.
-CLINICAL_PARTS = ["diagnosticos_diferenciais", "manejo_clinico", "resumo_tecnico"]
+# Parts the `user` profile never receives: defined where retrieval filters them.
+from app.pipeline.retrieval.context import CLINICAL_PARTS  # noqa: E402,F401
 
 
 def substance_checks(sections, dictionary) -> list[str]:
@@ -144,3 +144,14 @@ def substance_checks(sections, dictionary) -> list[str]:
             if len(found) != 2:
                 out.append(f"- {s.path[-1]} → {found or 'nothing'}")
     return out
+
+
+def section_slug(chapter: str, title: str) -> str | None:
+    """Pairs are named by their two substance ids, alphabetically: "interacoes/alcool-ghb",
+    whatever the title's wording ("GHB/GBL", "Cogumelos (psilocibina)") or order."""
+    if chapter != PAIRS:
+        return None
+    from app.pipeline.retrieval.substances import default_dictionary
+
+    found = default_dictionary().find(title)
+    return "-".join(sorted(found)) if len(found) == 2 else None

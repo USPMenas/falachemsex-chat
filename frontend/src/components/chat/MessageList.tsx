@@ -2,6 +2,7 @@ import type { Conversation } from '../../types/chat';
 import { AssistantMessage } from './AssistantMessage';
 import { EmergencyCallout } from './EmergencyCallout';
 import { UserMessage } from './UserMessage';
+import { showImmediatePanel } from './urgency';
 import styles from './Messages.module.css';
 
 interface MessageListProps {
@@ -21,12 +22,12 @@ export function MessageList({
 }: MessageListProps) {
   return (
     <ol aria-label="Mensagens da conversa" className={styles.list}>
-      {conversation.messages.map((message) => (
+      {conversation.messages.map((message, i) => (
         <li key={message.id} className={styles.item}>
           {message.role === 'user' ? (
             <>
               <UserMessage message={message} />
-              {message.safetyLevel === 'urgent' && <EmergencyCallout />}
+              {showImmediatePanel(message, conversation.messages[i + 1]) && <EmergencyCallout />}
             </>
           ) : (
             <AssistantMessage

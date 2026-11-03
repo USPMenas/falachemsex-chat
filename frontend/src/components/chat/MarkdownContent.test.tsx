@@ -37,6 +37,8 @@ describe('MarkdownContent', () => {
     render(<MarkdownContent content={'> [!CAUTION]\n> Ligue 192 agora.'} />);
     const alert = screen.getByRole('note', { name: 'Urgência' });
     expect(alert).toHaveTextContent('Ligue 192 agora.');
+    expect(alert).toHaveTextContent('Urgência: procure ajuda agora');
+    expect(alert).not.toHaveTextContent('Urgência: Urgência');
     expect(screen.getByRole('link', { name: /Ligar para o SAMU/ })).toHaveAttribute(
       'href',
       'tel:192',

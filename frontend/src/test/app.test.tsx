@@ -75,6 +75,60 @@ describe('envio de mensagens', () => {
     );
     expect(screen.getByText('Consultando a base de conhecimento…')).toBeInTheDocument();
   });
+
+  // One emergency card per exchange: the immediate panel covers the wait, then the answer's own.
+  const PANEL = { name: /Se alguém corre risco agora, ligue 192/ };
+  const urgentNotes = () => screen.queryAllByRole('note', { name: 'Urgência' });
+  const reply = (content: string, safetyLevel: 'normal' | 'urgent') => ({
+    messageId: 'm1',
+    content,
+    citations: [],
+    safetyLevel,
+  });
+
+  it('resposta urgente com alerta próprio: só o alerta da resposta', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'Meu amigo não está respondendo. O que faço?');
+    expect(screen.getByRole('region', PANEL)).toBeInTheDocument();
+    await act(async () =>
+      calls[0]!.resolve(
+        reply('> [!CAUTION]\n> **Ligue 192 (SAMU) agora.**\n\nFique com a pessoa.', 'urgent'),
+      ),
+    );
+    await screen.findByRole('button', { name: 'Copiar resposta' });
+    expect(screen.queryByRole('region', PANEL)).not.toBeInTheDocument();
+    expect(urgentNotes()).toHaveLength(1);
+  });
+
+  it('resposta urgente sem alerta próprio: só o alerta padrão', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'Meu amigo não está respondendo. O que faço?');
+    await act(async () => calls[0]!.resolve(reply('Ligue 192 e fique com a pessoa.', 'urgent')));
+    await screen.findByRole('button', { name: 'Copiar resposta' });
+    expect(screen.queryByRole('region', PANEL)).not.toBeInTheDocument();
+    expect(urgentNotes()).toHaveLength(1);
+  });
+
+  it('servidor diz que não é urgente: o painel imediato continua, sem alerta extra', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'Meu amigo não está respondendo. O que faço?');
+    await act(async () => calls[0]!.resolve(reply('Uma resposta comum.', 'normal')));
+    await screen.findByRole('button', { name: 'Copiar resposta' });
+    expect(screen.getByRole('region', PANEL)).toBeInTheDocument();
+    expect(urgentNotes()).toHaveLength(0);
+  });
+
+  it('erro na resposta: o painel imediato continua', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'Meu amigo não está respondendo. O que faço?');
+    await act(async () => calls[0]!.reject(new Error('rede')));
+    await screen.findByText('Não foi possível responder agora', { exact: false });
+    expect(screen.getByRole('region', PANEL)).toBeInTheDocument();
+  });
 });
 
 describe('interrupção, erro e nova tentativa', () => {

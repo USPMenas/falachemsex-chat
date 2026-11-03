@@ -5,10 +5,12 @@ import { Alert } from './Alert';
 import { SafeLink } from './SafeLink';
 import styles from './MarkdownContent.module.css';
 
+// The urgent Alert already writes "Urgência: " before its title, so the title can't repeat it.
+// Neutral wording: the callout may be about 192 (SAMU) or 188 (CVV).
 const ALERT_TITLES: Record<AlertMarker, string> = {
   info: 'Informação',
   attention: 'Atenção',
-  urgent: 'Urgência',
+  urgent: 'procure ajuda agora',
 };
 
 const components: Components = {

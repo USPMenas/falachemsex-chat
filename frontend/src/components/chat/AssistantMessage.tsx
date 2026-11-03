@@ -21,6 +21,7 @@ import { PipelineSteps } from './PipelineSteps';
 import { PipelineViewer } from './PipelineViewer';
 import { SourceList } from './SourceList';
 import { TypingIndicator } from './TypingIndicator';
+import { hasOwnUrgentAlert } from './urgency';
 import styles from './Messages.module.css';
 
 interface AssistantMessageProps {
@@ -72,7 +73,7 @@ export function AssistantMessage({
   const citations = message.citations ?? [];
   const hasBody = blocks.length > 0 || message.content.trim() !== '';
   const isPro = message.profile === 'health-professional';
-  const hasUrgentBlock = blocks.some((b) => b.type === 'alert' && b.level === 'urgent');
+  const hasUrgentBlock = hasOwnUrgentAlert(message);
 
   const handleCopy = async () => {
     await copyText(blocks.length ? blocksToPlainText(blocks) : message.content);
@@ -100,7 +101,7 @@ export function AssistantMessage({
 
       {status === 'pending' && <TypingIndicator />}
 
-      {/* Urgência sinalizada pelo backend sem bloco próprio: mostramos o alerta padrão. */}
+      {/* Urgência sinalizada pelo backend sem alerta próprio (bloco ou `> [!CAUTION]`): alerta padrão. */}
       {message.safetyLevel === 'urgent' && !hasUrgentBlock && status === 'complete' && (
         <Alert level="urgent" title="se alguém corre risco agora, ligue 192">
           <p>Não espere a resposta completa. Acione o SAMU e fique com a pessoa.</p>

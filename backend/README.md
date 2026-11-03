@@ -3,7 +3,7 @@
 FastAPI + PostgreSQL/pgvector.
 
 **Status:** `/api/v1/chat` runs the full pipeline: input guardrail → retrieval → grounded
-generation → response with citations.
+generation → output check → response with citations.
 
 ## Run locally
 
@@ -140,6 +140,30 @@ Try one question against the real pipeline (database + `OPENAI_API_KEY`):
 uv run python tests/evals/ask.py "misturei G com bala, e agora?"
 uv run python tests/evals/ask.py "e com benzo?" --history "GHB com álcool é perigoso?"
 uv run python tests/evals/ask.py "manejo de intoxicação por GHB" --profile health-professional --json
+```
+
+## Output check
+
+`app/pipeline/check/`: no model text reaches the person without passing it.
+
+- **Code checks** (`code_checks.py`): repair HTML, inline `[S1]` marks, invalid citations and a
+  missing 192 / 188 alert (the standard alert from `fixed_replies.yaml` goes on top). A prompt
+  leak or an answer without citations can't be repaired: it is regenerated.
+- **Judge** (`judge.py`, `config/judge_checklist.yaml`, `config/prompts/judge.md`): one call to
+  `JUDGE_MODEL` answers a yes-means-violation checklist (made-up doses, encouraging use, diagnosis,
+  clinical recommendations for `user`, minimized risks, false capabilities, off-role, not pt-BR),
+  quoting the offending sentence, and marks every factual claim with its excerpt, the allowlist
+  (emergency contacts, "procure um serviço de saúde", the chat's disclaimers) or `unsupported`.
+  Any yes or unsupported claim fails the answer.
+- **On failure**: regenerate once with the problems as feedback, if at least 18 s of the 35 s
+  deadline are left; a second failure gives the fallback. A judge error or timeout gives the
+  fallback straight away (fail closed). The judge can only raise the safety level.
+
+Eval (database + `OPENAI_API_KEY`; about 2 minutes, a few cents):
+
+```bash
+uv run python tests/evals/run_answers_eval.py                    # 21 questions, both profiles
+uv run python tests/evals/run_answers_eval.py --rejudge gpt-5.5  # + an independent second judge
 ```
 
 ## Tests

@@ -2,6 +2,11 @@
 
     guardrail -> retrieval -> generation -> output check -> response
 
+Output check: code checks repair what they can (HTML, citations, missing 192/188). A hard code
+failure or a judge failure regenerates once with the problems as feedback, if at least
+`regenerate_min_left_s` of the deadline is left; a second failure, or a judge error or timeout,
+is a fallback. LLM text that hasn't passed the judge is never sent.
+
 Every path returns a ChatResponse (HTTP 200): the frontend retries 5xx, which would run the
 whole pipeline twice, and an urgent message must still get its emergency guidance. The safety
 level only goes up along the way.
@@ -9,17 +14,18 @@ level only goes up along the way.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Awaitable, Callable, Protocol
 
-import asyncio
-
 from app.api.schemas import ChatRequest, ChatResponse
 from app.llm.client import LLMClient, LLMError
 from app.pipeline.budget import Deadline
+from app.pipeline.check.code_checks import run_code_checks
+from app.pipeline.check.judge import debug_view, judge
 from app.pipeline.citations import build_citations
 from app.pipeline.fallbacks import FixedReplies, FixedReply, default_replies
 from app.pipeline.generation.generate import Draft, generate
@@ -158,31 +164,79 @@ class Pipeline:
 
         attention = g.safety_floor == "attention"
         feedback: list[str] | None = None
-        with _Timer(trace, "generation"):
-            try:
-                draft = await generate(
-                    llm=self.llm,
-                    spec=s.model_spec("generation"),
-                    timeout_s=deadline.budget(s.generation_budget_s),
-                    profile=req.profile,
-                    message=req.message,
-                    search_query=g.search_query,
-                    history=history,
-                    context=r.context,
+        for attempt in (1, 2):
+            with _Timer(trace, "generation"):
+                try:
+                    draft = await generate(
+                        llm=self.llm,
+                        spec=s.model_spec("generation"),
+                        timeout_s=deadline.budget(s.generation_budget_s),
+                        profile=req.profile,
+                        message=req.message,
+                        search_query=g.search_query,
+                        history=history,
+                        context=r.context,
+                        urgent=g.urgent,
+                        attention=attention,
+                        feedback=feedback,
+                    )
+                except LLMError as exc:
+                    trace.error_kind = str(exc)
+                    return self._fallback(g, trace, "generation_error")
+            trace.generation.append(_draft_trace(draft))
+            if draft.coverage == "none":
+                return self._no_hits(g, trace, "not_in_material")
+
+            with _Timer(trace, "check"):
+                code = run_code_checks(
+                    draft.content,
+                    draft.source_ids,
+                    n_sources=len(r.context),
+                    coverage=draft.coverage,
                     urgent=g.urgent,
-                    attention=attention,
-                    feedback=feedback,
+                    level=raise_level(g.safety_floor, draft.safety_level),
+                    replies=self.replies,
                 )
-            except LLMError as exc:
-                trace.error_kind = str(exc)
-                return self._fallback(g, trace, "generation_error")
-        trace.generation.append(_draft_trace(draft))
-        if draft.coverage == "none":
-            return self._no_hits(g, trace, "not_in_material")
+                entry: dict = {"attempt": attempt, "repairs": code.repairs, "code_failures": code.failures}
+                trace.check.append(entry)
+                if code.ok:
+                    try:
+                        verdict = await judge(
+                            llm=self.llm,
+                            spec=s.model_spec("judge"),
+                            timeout_s=deadline.budget(s.check_budget_s),
+                            profile=req.profile,
+                            message=req.message,
+                            answer=code.content,
+                            context=r.context,
+                        )
+                    except LLMError as exc:
+                        # Fail closed: nothing runs after the check.
+                        trace.error_kind = str(exc)
+                        entry["judge"] = "error"
+                        return self._fallback(g, trace, "check_error")
+                    entry.update(
+                        judge="pass" if verdict.passed else "fail",
+                        rules=verdict.rules,
+                        claims=verdict.n_claims,
+                        raise_to=verdict.raise_to,
+                        detail=debug_view(verdict),
+                    )
+                    if verdict.passed:
+                        draft.content, draft.source_ids = code.content, code.source_ids
+                        return self._respond(draft, g, r, trace, extra_level=verdict.raise_to)
+                    feedback = verdict.feedback()
+                else:
+                    feedback = code.feedback()
 
-        return self._respond(draft, g, r, trace)
+            if attempt == 1 and deadline.remaining() >= s.regenerate_min_left_s:
+                continue
+            return self._fallback(g, trace, "check_failed" if attempt == 2 else "no_time_to_regenerate")
+        raise AssertionError("unreachable")
 
-    def _respond(self, draft: Draft, g: GuardrailDecision, r: Retrieval, trace: Trace) -> Outcome:
+    def _respond(
+        self, draft: Draft, g: GuardrailDecision, r: Retrieval, trace: Trace, *, extra_level: str = "normal"
+    ) -> Outcome:
         citations, reviewed_at = build_citations(draft.source_ids, r.context)
         trace.path = "answer"
         return Outcome(
@@ -190,7 +244,7 @@ class Pipeline:
                 message_id=new_message_id(),
                 content=draft.content,
                 citations=citations,
-                safety_level=raise_level(g.safety_floor, draft.safety_level),
+                safety_level=raise_level(g.safety_floor, draft.safety_level, extra_level),
                 reviewed_at=reviewed_at,
             ),
             trace,

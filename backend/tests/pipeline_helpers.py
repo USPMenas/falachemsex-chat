@@ -50,3 +50,15 @@ class FakeRetriever:
 
 
 __all__ = ["date", "section", "retrieval", "classification", "draft", "FakeRetriever"]
+
+
+def verdict(violations=(), unsupported=(), raise_to="normal", support="S1"):
+    """A judge output: every checklist item answered; `violations` = item ids answered yes."""
+    from app.pipeline.check.judge import checklist
+
+    return {
+        "claims": [{"claim": "afirmação sustentada", "support": support}]
+        + [{"claim": c, "support": "unsupported"} for c in unsupported],
+        "checklist": {i.id: {"violation": i.id in violations, "quote": "frase ruim" if i.id in violations else ""} for i in checklist()},
+        "raise_to": raise_to,
+    }

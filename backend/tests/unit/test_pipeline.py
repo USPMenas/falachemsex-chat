@@ -15,7 +15,7 @@ from app.pipeline.fallbacks import default_replies
 from app.pipeline.generation.prompts import system_prompt
 from app.pipeline.orchestrator import Pipeline
 from app.settings import Settings
-from tests.pipeline_helpers import FakeRetriever, classification, draft, retrieval, section
+from tests.pipeline_helpers import FakeRetriever, classification, draft, retrieval, section, verdict
 
 
 @pytest.fixture
@@ -31,8 +31,7 @@ def pipeline(settings, *, classifier=None, generation=None, judge=None, result=N
     scripts = {"classifier": classifier or [classification()]}
     if generation is not None:
         scripts["generation"] = generation
-    if judge is not None:
-        scripts["judge"] = judge
+    scripts["judge"] = judge if judge is not None else [verdict()]
     llm = FakeLLMClient(scripts=scripts)
     retriever = FakeRetriever(result if result is not None else retrieval(section()))
     return Pipeline(llm=llm, settings=settings, retriever=retriever), llm, retriever
@@ -160,7 +159,7 @@ def test_deadline_caps_stage_budgets():
 
 
 def test_chat_endpoint_returns_the_pipeline_answer(settings):
-    llm = FakeLLMClient(scripts={"classifier": [classification()], "generation": [draft(ids=["S1"])], "judge": [{}]})
+    llm = FakeLLMClient(scripts={"classifier": [classification()], "generation": [draft(ids=["S1"])], "judge": [verdict()]})
     app = create_app(settings, llm=llm, retriever=FakeRetriever(retrieval(section(reviewed=date(2026, 8, 1)))))
     with TestClient(app) as c:
         body = c.post("/api/v1/chat", json={"message": "álcool com GHB?", "profile": "user"}).json()

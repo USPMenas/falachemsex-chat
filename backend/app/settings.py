@@ -23,9 +23,10 @@ class Settings(BaseSettings):
     embedding_dimensions: int | None = None
 
     # Models per stage (any LiteLLM model id). Effort applies to reasoning models only.
+    # Models newer than the pinned LiteLLM's model map need the "openai/" prefix (gpt-6.x).
     classifier_model: str = "gpt-5.4-mini"
     classifier_effort: str | None = "none"
-    generation_model: str = "gpt-5.4-mini"
+    generation_model: str = "openai/gpt-6.1-terra"
     generation_effort: str | None = "low"
     judge_model: str = "gpt-5.4-mini"
     judge_effort: str | None = "low"

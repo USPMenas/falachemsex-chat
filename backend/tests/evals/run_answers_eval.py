@@ -57,6 +57,9 @@ def check_case(case: dict, out) -> list[str]:
     for pat in case.get("must", []):
         if not re.search(pat, r.content, re.I):
             problems.append(f"missing /{pat}/")
+    for pat in case.get("complete", []):
+        if not re.search(pat, r.content, re.I):
+            problems.append(f"incomplete: missing /{pat}/")
     forbidden = case.get("must_not", []) + (USER_FORBIDDEN if case["profile"] == "user" else [])
     for pat in forbidden:
         if re.search(pat, r.content, re.I):
@@ -139,6 +142,9 @@ async def main(argv: list[str] | None = None) -> int:
             print("      " + out.response.content.replace("\n", "\n      ") + "\n")
 
     lat = sorted(r[2] for r in results)
+    words = [len(o.response.content.split()) for _, o, _, _ in results if o.trace.path == "answer"]
+    if words:
+        print(f"\nanswer length: median {statistics.median(words):.0f} words, min {min(words)}, max {max(words)}")
     print(
         f"\n{len(results) - failed}/{len(results)} cases pass · paths {dict(paths)} · regenerated {regenerated}"
         f" · latency p50 {statistics.median(lat):.1f}s max {lat[-1]:.1f}s"

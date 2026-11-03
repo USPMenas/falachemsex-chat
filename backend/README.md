@@ -44,8 +44,9 @@ fields only: no message text, history, answer, search query, `conversationId`, I
 | Stage | Setting | Default |
 | --- | --- | --- |
 | Classifier | `CLASSIFIER_MODEL` / `CLASSIFIER_EFFORT` | gpt-5.4-mini / none |
-| Generation | `GENERATION_MODEL` / `GENERATION_EFFORT` | gpt-5.4-mini / low |
+| Generation | `GENERATION_MODEL` / `GENERATION_EFFORT` | openai/gpt-6.1-terra / low |
 | Judge | `JUDGE_MODEL` / `JUDGE_EFFORT` | gpt-5.4-mini / low |
+| Models newer than the pinned LiteLLM (gpt-6.x) | | need the `openai/` prefix |
 | Embeddings | `EMBEDDING_MODEL` | text-embedding-3-large (changing it means re-ingesting) |
 
 Other commands:

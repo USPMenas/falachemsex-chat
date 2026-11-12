@@ -139,7 +139,8 @@
   white-space: nowrap;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--text);
+  /* The pastel backgrounds stay light in the dark theme too: fixed dark ink. */
+  color: var(--navy);
 }
 
 .segment + .segment {
@@ -147,8 +148,8 @@
 }
 
 .segTime {
-  font-weight: 400;
-  color: var(--text-secondary);
+  font-weight: 500;
+  opacity: 0.8;
 }
 
 .seg_guardrail {
@@ -169,6 +170,7 @@
 
 .seg_other {
   background: var(--surface-secondary);
+  color: var(--text);
 }
 
 /* --- Etapa selecionada ---------------------------------------------------------------------- */

@@ -1,5 +1,6 @@
 import { Presentation } from 'lucide-react';
 import type { PipelineDebug } from '../../types/chat';
+import { judgeModels } from './pipelineExplain';
 import { PATHS, REASONS, ROUTES, URGENCY, ms, tokens } from './pipelineLabels';
 import styles from './PipelineSteps.module.css';
 
@@ -115,6 +116,11 @@ export function PipelineSteps({
                 )}
               </Row>
               <Row label="Busca reescrita">“{g.searchQuery}”</Row>
+              {g.model && (
+                <Row label="Classificador">
+                  <code className={styles.code}>{g.model}</code>
+                </Row>
+              )}
             </dl>
           )}
         </Step>
@@ -209,7 +215,7 @@ export function PipelineSteps({
             !debug.check.length ? 'Nada para verificar: o texto enviado é pré-escrito.' : undefined
           }
         >
-          {debug.check.map((c) => (
+          {debug.check.map((c, i) => (
             <div key={c.attempt} className={styles.attempt}>
               <p className={styles.subhead}>
                 Tentativa {c.attempt}:{' '}
@@ -226,6 +232,11 @@ export function PipelineSteps({
                 {c.raiseTo && <span className={styles.muted}> · nível sugerido {c.raiseTo}</span>}
               </p>
               <dl className={styles.rows}>
+                {judgeModels(debug)[i] && (
+                  <Row label="Juiz">
+                    <code className={styles.code}>{judgeModels(debug)[i]}</code>
+                  </Row>
+                )}
                 <Row label="Correções em código">
                   <Codes items={c.repairs} tone="fix" />
                 </Row>

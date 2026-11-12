@@ -62,6 +62,18 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
           classifierOk: g.classifier_ok === true,
           searchQuery: str(g.search_query),
           rulesPattern: typeof g.rules_pattern === 'string' ? g.rules_pattern : undefined,
+          rulesCatalog: arr(g.rules_catalog).flatMap((r) => {
+            const o = obj(r);
+            return o && typeof o.pattern === 'string'
+              ? [
+                  {
+                    urgency: str(o.urgency, 'medical'),
+                    pattern: o.pattern,
+                    example: str(o.example),
+                  },
+                ]
+              : [];
+          }),
           classifierOutput: parseClassifier(g.classifier_output),
           model: typeof g.model === 'string' ? g.model : undefined,
           ms: num(g.ms),
@@ -143,6 +155,7 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
         repairs: strs(o.repairs),
         codeFailures: strs(o.code_failures),
         judge: typeof o.judge === 'string' ? o.judge : undefined,
+        model: typeof o.model === 'string' ? o.model : undefined,
         rules: strs(o.rules),
         claims: num(o.claims),
         raiseTo: typeof o.raise_to === 'string' ? o.raise_to : undefined,

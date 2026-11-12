@@ -56,6 +56,11 @@ describe('painel "Ver etapas"', () => {
     const claim = answerTrace.check[0]!.detail.unsupported[0]!;
     expect(within(panel).getByText(`“${claim}”`, { exact: false })).toBeInTheDocument();
     expect(within(panel).getByText(/5 chamadas a modelos/)).toBeInTheDocument();
+    // Models: the classifier in the triage, the judge in each check.
+    const judge = answerTrace.usage.find((u) => u.stage === 'judge')!.model;
+    expect(within(panel).getByText('Classificador')).toBeInTheDocument();
+    expect(within(panel).getAllByText('Juiz')).toHaveLength(2);
+    expect(within(panel).getAllByText(judge).length).toBeGreaterThanOrEqual(2);
 
     await user.click(screen.getByRole('button', { name: 'Ocultar etapas' }));
     expect(screen.queryByRole('region', { name: 'Etapas do pipeline' })).not.toBeInTheDocument();

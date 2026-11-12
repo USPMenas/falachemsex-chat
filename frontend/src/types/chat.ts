@@ -76,6 +76,8 @@ export interface PipelineDebug {
     searchQuery: string;
     /** Padrão de urgência que casou (regras determinísticas). */
     rulesPattern?: string;
+    /** Todas as regras de urgência, com um exemplo em linguagem simples de cada uma. */
+    rulesCatalog: Array<{ urgency: string; pattern: string; example: string }>;
     /** Resposta crua do classificador. */
     classifierOutput?: {
       route: string;
@@ -129,6 +131,8 @@ export interface PipelineDebug {
     codeFailures: string[];
     /** pass | fail | error; ausente quando a verificação em código já reprovou. */
     judge?: string;
+    /** Modelo que fez o papel de juiz nesta tentativa. */
+    model?: string;
     rules: string[];
     claims?: number;
     raiseTo?: string;
@@ -139,7 +143,7 @@ export interface PipelineDebug {
     repairedContent?: string;
     /** Todas as perguntas do checklist do juiz, com a resposta. */
     checklist: Array<{ id: string; question: string; violation: boolean; quote: string }>;
-    /** Cada afirmação da resposta e o trecho que a sustenta (S1…, allowlist ou unsupported). */
+    /** Cada afirmação da resposta e o trecho que a sustenta (S1…, allowlist, question ou unsupported). */
     claimList: Array<{ claim: string; support: string }>;
   }>;
   usage: Array<{ stage: string; model: string; tokens: [number, number] }>;

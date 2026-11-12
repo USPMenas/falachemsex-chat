@@ -111,7 +111,14 @@ describe('modo apresentação', () => {
     expect(title()).toHaveTextContent('4. Verificação');
     expect(d.getByText('Tentativa 1: reprovada')).toBeInTheDocument();
     expect(d.getByText('Tentativa 2: aprovada')).toBeInTheDocument();
-    expect(d.getAllByText('✗ problema').length).toBeGreaterThan(0);
+    // Explicação em linguagem simples: a pergunta do juiz reprovada, com a frase.
+    expect(d.getByRole('region', { name: 'Conferência da tentativa 1' })).toBeInTheDocument();
+    // The answers light up after the short "thinking" animation.
+    expect((await d.findAllByText('Sim', {}, { timeout: 3000 })).length).toBeGreaterThan(0);
+    // The fixture predates the model per check: it still shows, read from the judge calls.
+    const judge = answerTrace.usage.find((u) => u.stage === 'judge')!.model;
+    expect(d.getAllByText(judge).length).toBeGreaterThanOrEqual(2);
+    expect(d.getAllByText(new RegExp(`juiz: ${judge}`)).length).toBe(2);
     expect(d.getAllByText('sem apoio').length).toBeGreaterThan(0);
 
     // 5. Resposta: escada do nível de segurança

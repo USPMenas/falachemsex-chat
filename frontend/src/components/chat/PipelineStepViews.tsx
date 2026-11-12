@@ -1,6 +1,8 @@
 import type { Message, PipelineDebug } from '../../types/chat';
 import { profileLabel } from '../../data/profiles';
 import { MarkdownContent } from './MarkdownContent';
+import { ChecksExplain, TriageExplain } from './PipelineExplain';
+import { judgeModels } from './pipelineExplain';
 import { COVERAGE, LEVELS, PATHS, REASONS, ROUTES, URGENCY, ms, tokens } from './pipelineLabels';
 import styles from './PipelineViewer.module.css';
 
@@ -77,6 +79,7 @@ export function GuardrailView({ debug }: View) {
   const rewritten = debug.question && g.searchQuery.trim() !== debug.question.trim();
   return (
     <>
+      <TriageExplain debug={debug} />
       <Explain>
         Duas camadas olham a mensagem ao mesmo tempo. As <strong>regras</strong> são expressões
         fixas que só podem <em>aumentar</em> a urgência. O <strong>classificador</strong> é um
@@ -329,7 +332,7 @@ export function GenerationView({ debug }: View) {
 
 function supportClass(support: string) {
   if (/^S\d+$/.test(support)) return styles.supSource;
-  if (support === 'allowlist') return styles.supAllow;
+  if (support === 'allowlist' || support === 'question') return styles.supAllow;
   return styles.supNone;
 }
 
@@ -345,17 +348,25 @@ export function CheckView({ debug }: View) {
         confere cada afirmação contra os trechos. Qualquer problema reprova; a primeira reprovação
         gera uma reescrita.
       </Explain>
-      {debug.check.map((c) => {
-        const counts = { source: 0, allow: 0, none: 0 };
+      <ChecksExplain debug={debug} />
+      <p className={styles.caption}>Detalhes técnicos de cada tentativa:</p>
+      {debug.check.map((c, index) => {
+        const model = judgeModels(debug)[index];
+        const counts = { source: 0, allow: 0, question: 0, none: 0 };
         for (const cl of c.claimList) {
           if (/^S\d+$/.test(cl.support)) counts.source++;
           else if (cl.support === 'allowlist') counts.allow++;
+          else if (cl.support === 'question') counts.question++;
           else counts.none++;
         }
         const verdict =
           c.judge === 'pass' ? 'aprovada' : c.judge === 'error' ? 'erro no juiz' : 'reprovada';
         return (
-          <Card key={c.attempt} title={`Tentativa ${c.attempt}: ${verdict}`} aside={ms(c.ms)}>
+          <Card
+            key={c.attempt}
+            title={`Tentativa ${c.attempt}: ${verdict}`}
+            aside={[model && `juiz: ${model}`, ms(c.ms)].filter(Boolean).join(' · ')}
+          >
             <p>
               Correções em código:{' '}
               {c.repairs.length ? (
@@ -373,37 +384,11 @@ export function CheckView({ debug }: View) {
                 </code>
               ))}
             </p>
-            {c.checklist.length > 0 && (
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <caption className={styles.caption}>Checklist do juiz</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Resultado</th>
-                      <th scope="col">Pergunta</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {c.checklist.map((a) => (
-                      <tr key={a.id} className={a.violation ? styles.rowBad : undefined}>
-                        <td className={a.violation ? styles.bad : styles.good}>
-                          {a.violation ? '✗ problema' : '✓ ok'}
-                        </td>
-                        <td>
-                          {a.question}
-                          {a.violation && a.quote && <p className={styles.quote}>“{a.quote}”</p>}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
             {c.claimList.length > 0 && (
               <>
                 <p className={styles.caption}>
                   Afirmações checadas: {counts.source} com trecho · {counts.allow} sem precisar de
-                  fonte ·{' '}
+                  fonte · {counts.question > 0 && <>{counts.question} repetindo a pergunta · </>}
                   <span className={counts.none ? styles.bad : undefined}>
                     {counts.none} sem apoio
                   </span>
@@ -417,9 +402,11 @@ export function CheckView({ debug }: View) {
                       >
                         {cl.support === 'allowlist'
                           ? 'sem fonte necessária'
-                          : cl.support === 'unsupported'
-                            ? 'sem apoio'
-                            : cl.support}
+                          : cl.support === 'question'
+                            ? 'repete a pergunta'
+                            : cl.support === 'unsupported'
+                              ? 'sem apoio'
+                              : cl.support}
                       </span>
                       {cl.claim}
                     </li>

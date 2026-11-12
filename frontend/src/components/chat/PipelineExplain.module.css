@@ -1,0 +1,426 @@
+/* Modo apresentação: explicações em linguagem simples (triagem e verificação). Ao abrir a tela,
+   as opções "piscam" um instante (pensando) e depois a escolhida acende. Sem animação com
+   prefers-reduced-motion. */
+
+.explain {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.explainHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.explainTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.replay:hover {
+  background: var(--surface-secondary);
+}
+
+.verdict {
+  margin: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  animation: fcx-progress-in 0.3s ease-out both;
+}
+
+.verdict_pass {
+  background: color-mix(in srgb, var(--ok, #1d7a4a) 14%, var(--surface));
+  color: var(--ok, #1d7a4a);
+}
+
+.verdict_fail,
+.verdict_error {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+}
+
+.triage {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.groupLabel {
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.modelTag {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-family: ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition:
+    opacity 0.35s,
+    background-color 0.35s,
+    border-color 0.35s,
+    color 0.35s;
+}
+
+/* Pensando: um destaque percorre as opções de cada grupo, uma de cada vez. */
+.thinking .chip {
+  animation: fcx-chip-scan calc(var(--n) * 0.55s) ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.55s);
+}
+
+.chip.dim {
+  opacity: 0.38;
+}
+
+.chip.chosen {
+  border-color: transparent;
+  font-weight: 800;
+  animation: fcx-progress-pop 0.35s ease-out both;
+}
+
+.toneChosen {
+  background: var(--lilac);
+  color: var(--navy);
+}
+
+.toneUrgent {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.toneWarn {
+  background: var(--sun);
+  color: var(--navy);
+}
+
+.rules {
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line);
+}
+
+.ruleGroup + .ruleGroup {
+  margin-top: 0.45rem;
+}
+
+.ruleGroupLabel {
+  margin: 0 0 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.ruleChip {
+  padding: 0.15rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.hint {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+  animation: fcx-progress-in 0.3s ease-out both;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--danger-ink);
+}
+
+/* --- conferência: checagens, perguntas do juiz, frase a frase -------------------------------- */
+
+.explain {
+  --ok: #1d7a4a;
+}
+
+:root[data-theme='dark'] .explain {
+  --ok: #8fe0b0;
+}
+
+.review {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.layerHint {
+  margin: -0.1rem 0 0.35rem;
+  font-size: 0.8rem;
+  color: var(--text-tertiary);
+}
+
+.lines {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1.3rem 1fr auto;
+  align-items: start;
+  column-gap: 0.45rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  transition:
+    background-color 0.3s,
+    opacity 0.3s;
+}
+
+.lineIcon {
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  color: transparent;
+}
+
+.lineLabel {
+  padding-top: 0.05rem;
+  color: var(--text);
+}
+
+.lineAnswer {
+  padding: 0.05rem 0.5rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--text-tertiary);
+}
+
+.lineNote,
+.quote {
+  grid-column: 2 / -1;
+  font-size: 0.8rem;
+}
+
+.lineNote {
+  margin-top: 0.15rem;
+  color: var(--text-secondary);
+}
+
+.quote {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.55rem;
+  border-left: 3px solid var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  font-style: italic;
+  quotes: '“' '”';
+}
+
+.line_skipped {
+  opacity: 0.45;
+}
+
+.line_thinking {
+  animation: fcx-line-scan calc(var(--n) * 0.35s) ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+
+.line_thinking .lineIcon {
+  border-color: var(--link);
+  border-top-color: transparent;
+  animation: fcx-spin 0.9s linear infinite;
+}
+
+.line_ok .lineIcon,
+.line_fixed .lineIcon,
+.line_fail .lineIcon {
+  border-color: transparent;
+  color: var(--on-danger);
+  animation: fcx-progress-pop 0.3s ease-out both;
+}
+
+.line_ok .lineIcon {
+  background: var(--ok);
+  color: var(--surface);
+}
+
+.line_ok .lineAnswer {
+  color: var(--ok);
+}
+
+.line_fixed .lineIcon {
+  background: var(--sun);
+  color: var(--navy);
+}
+
+.line_fixed .lineAnswer {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.line_fail {
+  background: var(--danger-bg);
+}
+
+.line_fail .lineIcon {
+  background: var(--danger);
+}
+
+.line_fail .lineAnswer {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+@keyframes fcx-line-scan {
+  0%,
+  30%,
+  100% {
+    background: transparent;
+  }
+  10% {
+    background: var(--surface-secondary);
+  }
+}
+
+@keyframes fcx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fcx-chip-scan {
+  0%,
+  35%,
+  100% {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--text-secondary);
+  }
+  12% {
+    background: var(--lilac);
+    border-color: var(--lilac);
+    color: var(--navy);
+  }
+}
+
+@keyframes fcx-progress-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fcx-progress-pop {
+  from {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes fcx-progress-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--link) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+
+@keyframes fcx-progress-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes fcx-progress-bar {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking .chip,
+  .chip.chosen,
+  .hint,
+  .verdict,
+  .line_thinking,
+  .line_thinking .lineIcon,
+  .line_ok .lineIcon,
+  .line_fixed .lineIcon,
+  .line_fail .lineIcon {
+    animation: none;
+  }
+}

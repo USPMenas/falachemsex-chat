@@ -277,6 +277,7 @@ class Pipeline:
                         return self._fallback(g, trace, "check_error")
                     trace.usage.append({"stage": "judge", "model": verdict.model, "tokens": list(verdict.tokens)})
                     entry.update(
+                        model=verdict.model,  # dev trace: which model judged this attempt
                         judge="pass" if verdict.passed else "fail",
                         rules=verdict.rules,
                         claims=verdict.n_claims,

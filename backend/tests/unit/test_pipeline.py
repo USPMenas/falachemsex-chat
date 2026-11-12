@@ -195,3 +195,10 @@ def test_citation_excerpt_goes_out_in_camel_case(settings):
     with TestClient(app) as c:
         body = c.post("/api/v1/chat", json={"message": "álcool com GHB?", "profile": "user"}).json()
     assert body["citations"][0]["excerpt"] == "### Riscos\n\nTexto do trecho."
+
+
+async def test_check_entry_records_the_judge_model(settings):
+    p, _, _ = pipeline(settings, generation=[draft()])
+    out = await p.answer(req())
+    judge_calls = [u for u in out.trace.usage if u["stage"] == "judge"]
+    assert out.trace.check[0]["model"] == judge_calls[0]["model"] != ""

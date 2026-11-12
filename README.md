@@ -2,6 +2,18 @@
 
 Monorepo do projeto.
 
+## Rodando tudo (banco + API + frontend)
+
+Precisa de Docker e de uma chave da OpenAI. O material já processado (trechos e embeddings) vem
+no repositório e é carregado no banco na primeira vez que ele sobe.
+
+```bash
+cp backend/.env.example backend/.env   # coloque sua OPENAI_API_KEY nesse arquivo
+docker compose up --build -d
+```
+
+Depois abra http://localhost:5173. Detalhes em [backend/README.md](backend/README.md).
+
 | Pasta        | Conteúdo                                                        |
 | ------------ | --------------------------------------------------------------- |
 | `frontend/`  | Interface web (Vite + React). Ver [frontend/README.md](frontend/README.md). |

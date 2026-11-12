@@ -1,4 +1,5 @@
-# Local dev stack: `docker compose up -d --build`, then open http://localhost:5173
+# Local dev stack: `cp backend/.env.example backend/.env` (add your OPENAI_API_KEY), then
+# `docker compose up -d --build` and open http://localhost:5173.
 # Everything is bound to 127.0.0.1 only.
 
 services:
@@ -12,8 +13,12 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
-      # Runs only when the volume is empty (first start).
-      - ./backend/app/db/migrations:/docker-entrypoint-initdb.d:ro
+      # init.sh runs only when the volume is empty (first start): the migrations create the
+      # schema, then the seed loads the ingested material and its embeddings (no ingestion or
+      # embedding calls needed). Regenerate the seed with backend/db-seed/dump.sh.
+      - ./backend/app/db/migrations:/migrations:ro
+      - ./backend/db-seed:/seed:ro
+      - ./backend/db-seed/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U falachemsex -d falachemsex"]
       interval: 5s
@@ -23,8 +28,9 @@ services:
   api:
     build: ./backend
     env_file:
+      # Required: holds OPENAI_API_KEY (copy backend/.env.example). Never committed.
       - path: ./backend/.env
-        required: false
+        required: true
     environment:
       # Overrides the localhost URL in backend/.env: inside Compose the database is "db".
       DATABASE_URL: postgresql://falachemsex:falachemsex@db:5432/falachemsex

@@ -7,18 +7,24 @@ generation → output check → response with citations.
 
 ## Run the demo from a clean checkout
 
-Requires Docker (Engine is enough, no Docker Desktop), [uv](https://docs.astral.sh/uv/) on the
-host (for ingestion and the evals), an OpenAI API key and the clinical team's `.docx` files.
+Requires Docker (Engine is enough, no Docker Desktop) and an OpenAI API key. The ingested
+material comes with the repo: no `.docx` files, ingestion or embedding calls needed.
 
 ```bash
 git clone <repo> && cd falachemsex-chat
 cp backend/.env.example backend/.env       # then set OPENAI_API_KEY=... in backend/.env
-mkdir -p context                           # put Ebook.docx and "INTERAÇÕES ENTRE SUBSTÂNCIAS .docx" here
-docker compose up -d --build               # db + api + frontend; first start takes a minute
-cd backend && uv sync
-uv run python -m ingest                    # converts, verifies, embeds and loads the material (~1 min)
+docker compose up -d --build               # db + api + frontend; first start takes a minute or two
 curl localhost:8000/api/v1/health          # {"status":"ok","db":true,"chunks":302,...}
 ```
+
+On the first start (empty volume), `backend/db-seed/init.sh` creates the schema from
+`app/db/migrations/` and loads `backend/db-seed/falachemsex.sql.gz`: the documents, sections,
+chunks and their embeddings, as produced by the ingestion. **That file holds the full text of the
+clinical team's material: keep the repository private.** Without `backend/.env`, Compose stops
+with "env file ... not found".
+
+After re-running the ingestion (below), refresh the seed with `backend/db-seed/dump.sh` and commit
+it. An existing database keeps its data; to start again from the seed: `docker compose down -v`.
 
 Then open http://localhost:5173. The frontend container is already pointed at the API.
 
@@ -73,8 +79,9 @@ Without Docker for the API (database still in Compose): `docker compose up -d db
 
 ## Ingestion
 
-The clinical team's `.docx` files go in `context/` at the repo root (never committed). Run on the
-host, with the database up (`docker compose up -d db`) and `OPENAI_API_KEY` in `backend/.env`:
+Only needed to change the material (the repo already ships the result, see above). Requires
+[uv](https://docs.astral.sh/uv/) on the host. The clinical team's `.docx` files go in `context/`
+at the repo root (never committed). Run on the host, with the database up (`docker compose up -d db`) and `OPENAI_API_KEY` in `backend/.env`:
 
 ```bash
 cd backend

@@ -169,3 +169,24 @@ def test_urgent_fallbacks_have_emergency_contacts():
     assert "188" in r.fallback_for(("emotional",)).content
     assert r.fallback_for(("medical",)).safety_level == "urgent"
     assert "192" in r.alert("medical") and "188" in r.alert("emotional")
+
+
+def test_every_urgency_rule_has_a_plain_example():
+    """The presentation mode shows these examples to the clinical team."""
+    catalog = default_rules().catalog()
+    assert {r["urgency"] for r in catalog} == {"medical", "emotional"}
+    assert all(r["example"].strip() for r in catalog)
+
+
+def test_rules_accept_a_bare_pattern_too():
+    from app.pipeline.guardrail.rules import UrgencyRules
+
+    rules = UrgencyRules({"medical": [r"\bdesmai", {"pattern": r"\bconvuls", "example": "convulsão"}]})
+    assert rules.detect("ele desmaiou") == "medical" and rules.detect("convulsionando") == "medical"
+    assert [r["example"] for r in rules.catalog()] == ["", "convulsão"]
+
+
+def test_matched_pattern_is_in_the_catalog():
+    urgency, pattern = default_rules().match("meu amigo parou de respirar")
+    assert urgency == "medical"
+    assert pattern in {r["pattern"] for r in default_rules().catalog()}

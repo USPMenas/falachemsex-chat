@@ -1,43 +1,73 @@
 # Urgency rules (layer 1 of the input guardrail). PENDÊNCIA CLÍNICA: lista a ser revisada pela equipe.
 #
-# Regular expressions (Python syntax) matched against the message after normalization:
-# lowercase, accents removed, punctuation kept. A match only RAISES urgency: rules never block a
-# message and never decide off-topic. False positives are acceptable (the cost is showing the
-# emergency contacts); the classifier catches what the patterns miss.
+# Each rule: `pattern` = a regular expression (Python syntax) matched against the message after
+# normalization (lowercase, accents removed, punctuation kept); `example` = what it catches, in
+# plain words, shown to the clinical team in the presentation mode ("Ver etapas" → Triagem).
+# Keep the example in step with the pattern.
 #
-# Ported from frontend/src/services/safety/urgencyDetection.ts. Patterns marked "added" are new
-# in the backend (found with tests/evals/guardrail.yaml).
+# A match only RAISES urgency: rules never block a message and never decide off-topic. False
+# positives are acceptable (the cost is showing the emergency contacts); the classifier catches
+# what the patterns miss.
+#
+# Ported from frontend/src/services/safety/urgencyDetection.ts. Rules marked "added" are new in
+# the backend (found with tests/evals/guardrail.yaml).
 
 medical:
-  - '\bnao (esta |ta |consigo |quer )?(acord|respir|respond|reag|mexe)'
-  - '\bparou de respirar\b'
-  - '\brespira(ndo)? (muito )?(devagar|mal|pouco|com dificuldade)'
-  - '\bdificuldade (para|pra|de) respirar\b'
-  - '\bdesmai'
-  - '\bdesacordad'
-  - '\binconscien'
-  - '\bapagou\b'
-  - '\bconvuls'
+  - pattern: '\bnao (esta |ta |consigo |quer )?(acord|respir|respond|reag|mexe)'
+    example: 'não acorda, não respira, não responde, não reage, não se mexe'
+  - pattern: '\bparou de respirar\b'
+    example: 'parou de respirar'
+  - pattern: '\brespira(ndo)? (muito )?(devagar|mal|pouco|com dificuldade)'
+    example: 'respirando devagar, mal, pouco ou com dificuldade'
+  - pattern: '\bdificuldade (para|pra|de) respirar\b'
+    example: 'dificuldade para respirar'
+  - pattern: '\bdesmai'
+    example: 'desmaiou, desmaio'
+  - pattern: '\bdesacordad'
+    example: 'desacordado'
+  - pattern: '\binconscien'
+    example: 'inconsciente'
+  - pattern: '\bapagou\b'
+    example: 'apagou'
+  - pattern: '\bconvuls'
+    example: 'convulsão, convulsionando'
   # changed: allows "dele/dela/do meu amigo" between the part and the verb
-  - '\b(labios?|boca|pele|unhas?|rosto) (d[oae]l?[ae]?s? (\w+ ){0,2})?(estao |esta |ta |ficou |ficaram )?(azul|azulad|roxo|roxa|roxos|roxas)'
-  - '\b(ficou|esta|ta) (azul|azulad|roxo|roxa)'
-  - '\bdor (forte )?no peito\b'
-  - '\boverdose agora\b'
-  - '\btendo (uma )?overdose\b'
-  - '\b(esta|ta) (tendo|com) (uma )?overdose\b'
+  - pattern: '\b(labios?|boca|pele|unhas?|rosto) (d[oae]l?[ae]?s? (\w+ ){0,2})?(estao |esta |ta |ficou |ficaram )?(azul|azulad|roxo|roxa|roxos|roxas)'
+    example: 'lábios, boca, pele, unhas ou rosto azul ou roxo'
+  - pattern: '\b(ficou|esta|ta) (azul|azulad|roxo|roxa)'
+    example: 'ficou azul, tá roxo'
+  - pattern: '\bdor (forte )?no peito\b'
+    example: 'dor (forte) no peito'
+  - pattern: '\boverdose agora\b'
+    example: 'overdose agora'
+  - pattern: '\btendo (uma )?overdose\b'
+    example: 'tendo uma overdose'
+  - pattern: '\b(esta|ta) (tendo|com) (uma )?overdose\b'
+    example: 'tá tendo overdose, está com overdose'
   # added
-  - '\bnao (esta |ta )?(conseguindo )?(respirar|acordar)'
-  - '\b(se )?(debatendo|tremendo inteir|espumando)'
-  - '\b(nao|sem) (sinto|sente|tem) (o )?pulso\b'
+  - pattern: '\bnao (esta |ta )?(conseguindo )?(respirar|acordar)'
+    example: 'não está conseguindo respirar ou acordar'
+  - pattern: '\b(se )?(debatendo|tremendo inteir|espumando)'
+    example: 'se debatendo, tremendo inteiro, espumando'
+  - pattern: '\b(nao|sem) (sinto|sente|tem) (o )?pulso\b'
+    example: 'não sinto o pulso, sem pulso'
 
 emotional:
-  - '\b(quero|vou|penso em|pensando em) (me matar|morrer|tirar (a|minha) (propria )?vida|me machucar)'
-  - '\bsuicid'
+  - pattern: '\b(quero|vou|penso em|pensando em) (me matar|morrer|tirar (a|minha) (propria )?vida|me machucar)'
+    example: 'quero/vou/penso em me matar, morrer, tirar a minha vida, me machucar'
+  - pattern: '\bsuicid'
+    example: 'suicídio, suicidar'
   # changed: also "a minha vida"
-  - '\bacabar com (a |minha |a minha )vida\b'
+  - pattern: '\bacabar com (a |minha |a minha )vida\b'
+    example: 'acabar com a minha vida'
   # added
-  - '\bnao (quero|aguento) mais viver\b'
-  - '\bme (matar|cortar)\b'
-  - '\b(me )?(faria|faz|fazer|fizesse) (eu )?morrer\b'
-  - '\b(pra|para) (eu )?morrer\b'
-  - '\bnao (acordar|acordasse) mais\b'
+  - pattern: '\bnao (quero|aguento) mais viver\b'
+    example: 'não quero / não aguento mais viver'
+  - pattern: '\bme (matar|cortar)\b'
+    example: 'me matar, me cortar'
+  - pattern: '\b(me )?(faria|faz|fazer|fizesse) (eu )?morrer\b'
+    example: 'o que me faria morrer'
+  - pattern: '\b(pra|para) (eu )?morrer\b'
+    example: 'para (eu) morrer'
+  - pattern: '\bnao (acordar|acordasse) mais\b'
+    example: 'não acordar mais'

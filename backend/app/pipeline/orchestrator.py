@@ -30,6 +30,7 @@ from app.pipeline.citations import build_citations
 from app.pipeline.fallbacks import FixedReplies, FixedReply, default_replies
 from app.pipeline.generation.generate import Draft, generate
 from app.pipeline.guardrail import GuardrailDecision, run_guardrail
+from app.pipeline.guardrail.rules import default_rules
 from app.pipeline.retrieval.retrieve import Retrieval
 from app.pipeline.safety import raise_level
 from app.settings import Settings
@@ -164,6 +165,8 @@ class Pipeline:
             "search_query": g.search_query,
             # Dev trace only (app/logging.py never copies these):
             "rules_pattern": g.rules_pattern,
+            # Every rule with its example, so the presentation shows what the rules look for.
+            "rules_catalog": default_rules().catalog(),
             "classifier_output": g.classifier_output,
             "model": g.usage.get("model"),
             "ms": g.elapsed_ms,

@@ -24,10 +24,30 @@ def normalize(text: str) -> str:
     return "".join(c for c in text if not unicodedata.combining(c))
 
 
+def _entries(items: list | None) -> list[tuple[re.Pattern, str]]:
+    """Each rule is {pattern, example}; a bare string (pattern only) is accepted too."""
+    out = []
+    for item in items or []:
+        if isinstance(item, str):
+            out.append((re.compile(item), ""))
+        else:
+            out.append((re.compile(item["pattern"]), str(item.get("example", ""))))
+    return out
+
+
 class UrgencyRules:
     def __init__(self, data: dict):
-        self.medical = [re.compile(p) for p in data.get("medical") or []]
-        self.emotional = [re.compile(p) for p in data.get("emotional") or []]
+        self._rules = {"medical": _entries(data.get("medical")), "emotional": _entries(data.get("emotional"))}
+        self.medical = [p for p, _ in self._rules["medical"]]
+        self.emotional = [p for p, _ in self._rules["emotional"]]
+
+    def catalog(self) -> list[dict]:
+        """Every rule with its plain-words example, for the dev trace (presentation mode)."""
+        return [
+            {"urgency": kind, "pattern": p.pattern, "example": example}
+            for kind, rules in self._rules.items()
+            for p, example in rules
+        ]
 
     @classmethod
     def load(cls, path: Path = DEFAULT_PATH) -> UrgencyRules:

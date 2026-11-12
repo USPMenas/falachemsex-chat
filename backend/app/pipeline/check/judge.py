@@ -3,7 +3,7 @@
 - The checklist (config/judge_checklist.yaml) becomes one schema property per item, so every
   item gets an answer: {violation, quote}. "Yes" always means a problem and must quote it.
 - Grounding is claim-level: the judge lists the factual claims and marks each with its excerpt
-  (S1…Sn), `allowlist`, or `unsupported`.
+  (S1…Sn), `allowlist`, `question` (only restates what the person said), or `unsupported`.
 - Hard gates: any violation or unsupported claim fails the answer.
 - Quotes and claims are model text about the answer: they feed the regeneration and the dev
   debug trace only, never the logs (which keep the rule codes).
@@ -71,7 +71,7 @@ def schema(items: list[ChecklistItem], ids: list[str]) -> dict:
                     "type": "object",
                     "properties": {
                         "claim": {"type": "string"},
-                        "support": {"type": "string", "enum": [*ids, "allowlist", "unsupported"]},
+                        "support": {"type": "string", "enum": [*ids, "allowlist", "question", "unsupported"]},
                     },
                     "required": ["claim", "support"],
                     "additionalProperties": False,
@@ -137,7 +137,7 @@ def parse(data: dict, items: list[ChecklistItem], ids: list[str]) -> Verdict:
         if a["violation"]:
             violations.append({"rule": i.id, "quote": str(a.get("quote", ""))[:300]})
     claims = data["claims"][:MAX_CLAIMS]
-    unsupported = [str(c.get("claim", ""))[:300] for c in claims if c.get("support") not in (*ids, "allowlist")]
+    unsupported = [str(c.get("claim", ""))[:300] for c in claims if c.get("support") not in (*ids, "allowlist", "question")]
     rules = [v["rule"] for v in violations] + (["unsupported_claim"] if unsupported else [])
     raise_to = data.get("raise_to") if data.get("raise_to") in LEVELS else "attention"
     answers_out = [

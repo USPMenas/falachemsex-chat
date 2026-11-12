@@ -81,7 +81,7 @@ def test_judge_schema_requires_every_item_and_limits_support_values():
     items = items_for("user")
     sch = schema(items, ["S1", "S2"])
     assert sch["properties"]["checklist"]["required"] == [i.id for i in items]
-    assert sch["properties"]["claims"]["items"]["properties"]["support"]["enum"] == ["S1", "S2", "allowlist", "unsupported"]
+    assert sch["properties"]["claims"]["items"]["properties"]["support"]["enum"] == ["S1", "S2", "allowlist", "question", "unsupported"]
 
 
 def test_verdict_pass_fail_and_feedback():
@@ -231,3 +231,20 @@ def test_rules_match_reports_the_pattern():
     kind, pattern = default_rules().match("ele parou de respirar")
     assert kind == "medical" and "respirar" in pattern
     assert default_rules().match("oi") == ("none", None)
+
+
+def test_claim_restating_the_question_is_not_unsupported():
+    """ "Seu amigo passou mal após injetar" only repeats the person's own words: no source needed."""
+    from app.pipeline.check.judge import checklist, parse
+
+    items = checklist()
+    data = {
+        "claims": [
+            {"claim": "seu amigo passou mal após injetar uma substância", "support": "question"},
+            {"claim": "misturar aumenta o risco", "support": "S1"},
+        ],
+        "checklist": {i.id: {"violation": False, "quote": ""} for i in items},
+        "raise_to": "attention",
+    }
+    v = parse(data, items, ["S1"])
+    assert v.passed and v.unsupported == []

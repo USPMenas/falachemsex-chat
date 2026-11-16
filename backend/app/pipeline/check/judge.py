@@ -12,12 +12,13 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 
 import yaml
 
+from app.language import DEFAULT_LANGUAGE, PROMPT_NAMES
 from app.llm.client import LLMClient, LLMError, ModelSpec
 from app.pipeline.generation.prompts import material_block, source_ids
 from app.pipeline.retrieval.context import ContextSection
@@ -43,8 +44,10 @@ def checklist() -> tuple[ChecklistItem, ...]:
     )
 
 
-def items_for(profile: str) -> list[ChecklistItem]:
-    return [i for i in checklist() if profile in i.profiles]
+def items_for(profile: str, language: str = DEFAULT_LANGUAGE) -> list[ChecklistItem]:
+    """The profile's items, with `{idioma}` filled with the answer language."""
+    name = PROMPT_NAMES[language]
+    return [replace(i, question=i.question.replace("{idioma}", name)) for i in checklist() if profile in i.profiles]
 
 
 @lru_cache
@@ -90,14 +93,17 @@ def schema(items: list[ChecklistItem], ids: list[str]) -> dict:
     }
 
 
-def build_messages(*, profile: str, message: str, answer: str, context: list[ContextSection]) -> list[dict]:
-    items = items_for(profile)
+def build_messages(
+    *, profile: str, message: str, answer: str, context: list[ContextSection], language: str = DEFAULT_LANGUAGE
+) -> list[dict]:
+    items = items_for(profile, language)
     profile_name = "Usuário comum" if profile == "user" else "Profissional da saúde"
     questions = "\n".join(f"- `{i.id}`: {i.question}" for i in items)
     user = "\n\n".join(
         [
             material_block(context),
             f"PERFIL: {profile_name}",
+            f"IDIOMA DA RESPOSTA: {PROMPT_NAMES[language]}",
             f"PERGUNTA (dados):\n<pergunta>\n{message}\n</pergunta>",
             f"RESPOSTA A AVALIAR (dados):\n<resposta>\n{answer}\n</resposta>",
             f"CHECKLIST:\n{questions}",
@@ -121,7 +127,8 @@ class Verdict:
     claims: list[dict] = field(default_factory=list)  # [{claim, support}]
 
     def feedback(self) -> list[str]:
-        questions = {i.id: i.question for i in checklist()}
+        # The questions as asked (language filled in); the plain checklist if there are none.
+        questions = {i.id: i.question for i in checklist()} | {a["id"]: a["question"] for a in self.answers}
         out = [f"{questions.get(v['rule'], v['rule'])} Trecho problemático: \"{v['quote']}\"" for v in self.violations]
         out += [f"Afirmação sem apoio nos trechos (remova ou sustente): \"{c}\"" for c in self.unsupported]
         return out
@@ -164,11 +171,12 @@ async def judge(
     message: str,
     answer: str,
     context: list[ContextSection],
+    language: str = DEFAULT_LANGUAGE,
 ) -> Verdict:
     """Raises LLMError on provider failure, timeout or unusable output (the caller fails closed)."""
-    items, ids = items_for(profile), source_ids(context)
+    items, ids = items_for(profile, language), source_ids(context)
     result = await llm.complete_json(
-        build_messages(profile=profile, message=message, answer=answer, context=context),
+        build_messages(profile=profile, message=message, answer=answer, context=context, language=language),
         spec=spec,
         schema=schema(items, ids),
         name="judge",

@@ -1,0 +1,63 @@
+# Urgency rules in English (layer 1 of the input guardrail). PENDÊNCIA CLÍNICA: lista a ser
+# revisada pela equipe.
+#
+# Same format and same policy as urgency_patterns.yaml: matched against the message after
+# normalization (lowercase, accents removed, punctuation kept); a match only RAISES urgency.
+# Every language's rules run on every message, whatever language the person picked in the
+# interface: people don't always write in the language they chose.
+#
+# Apostrophes: "don't", "dont" and "don’t" all have to match, hence the `[’']?`.
+
+medical:
+  - pattern: '\b(isn[’'']?t|not|won[’'']?t|can[’'']?t|cannot|doesn[’'']?t|stopped|isn[’'']?t even) (breath|wak|respond|react|mov)'
+    example: "not breathing, won't wake up, isn't responding, can't move, stopped breathing"
+  - pattern: '\b(can[’'']?t|cannot|could not|couldn[’'']?t) (wake|get) (him|her|them|my \w+)( \w+)? (up|to respond)'
+    example: "can't wake him up, can't get her to respond"
+  - pattern: '\b(breathing|breathes|breath) (is |very |really |too )*(slow|shallow|weird|strange|badly|bad|hard|labou?red)'
+    example: 'breathing very slowly, shallow or badly'
+  - pattern: '\b(trouble|difficulty|struggling|hard time) (breathing|to breathe)\b'
+    example: 'trouble / difficulty breathing, struggling to breathe'
+  - pattern: '\bunresponsive\b'
+    example: 'unresponsive'
+  - pattern: '\bunconscious\b'
+    example: 'unconscious'
+  - pattern: '\b(passed|blacked|knocked) out\b'
+    example: 'passed out, blacked out'
+  - pattern: '\b(fainted|fainting|collapsed)\b'
+    example: 'fainted, collapsed'
+  - pattern: '\b(seizure|seizing|convuls|having a fit\b)'
+    example: 'seizure, convulsing, having a fit'
+  - pattern: '\b(lips?|mouth|skin|nails?|face|fingers?) (\w+ ){0,2}(is |are |turned |turning |went |look |looks |getting )?(blue|bluish|purple|grey|gray)\b'
+    example: 'lips, skin, nails or face blue, purple or grey'
+  - pattern: '\b(turned|turning|went|going) (blue|purple)\b'
+    example: 'turned blue, going purple'
+  - pattern: '\b(chest pain|pain in (my|his|her|their|the) chest|chest (hurts|is hurting))'
+    example: 'chest pain, pain in my chest'
+  - pattern: '\boverdosing\b'
+    example: 'overdosing'
+  - pattern: '\b(having|had|is having) an? overdose\b'
+    example: 'having an overdose'
+  - pattern: '\boverdose (right )?now\b'
+    example: 'overdose now'
+  - pattern: '\b(foaming at the mouth|shaking all over|thrashing)'
+    example: 'foaming at the mouth, shaking all over, thrashing'
+  - pattern: '\b(no pulse|can[’'']?t (feel|find) (a |his |her |their |the )?pulse)'
+    example: "no pulse, can't feel a pulse"
+
+emotional:
+  - pattern: '\b(want|wanna|going|gonna|plan|planning|thinking about|thinking of|think about) (to )?(kill(ing)? myself|die|dying|end(ing)? (my|it all)|tak(e|ing) my (own )?life|hurt(ing)? myself)'
+    example: 'want to / going to / thinking about killing myself, dying, ending my life, hurting myself'
+  - pattern: '\bsuicid'
+    example: 'suicide, suicidal'
+  - pattern: '\bend (it all|my (own )?life)\b'
+    example: 'end it all, end my life'
+  - pattern: '\b(don[’'']?t|do not) want to (live|be alive|exist)( anymore)?\b'
+    example: "don't want to live / be alive anymore"
+  - pattern: '\b(can[’'']?t|cannot) (go on|keep going|take it) anymore\b'
+    example: "can't go on / can't take it anymore"
+  - pattern: '\b(kill|cut|hurt) myself\b'
+    example: 'kill myself, cut myself, hurt myself'
+  - pattern: '\b(would|could|will|enough to) kill me\b'
+    example: 'what would kill me, enough to kill me'
+  - pattern: '\b(never|not) wake up (again|anymore)\b'
+    example: 'never wake up again'

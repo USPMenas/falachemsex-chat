@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from app.language import DEFAULT_LANGUAGE
 from app.llm.client import LLMClient, LLMError, ModelSpec
 from app.pipeline.retrieval.context import ContextSection
 from app.pipeline.generation.prompts import build_messages, source_ids
@@ -72,6 +73,7 @@ async def generate(
     urgent: tuple[str, ...],
     attention: bool,
     feedback: list[str] | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> Draft:
     """Raises LLMError on provider failure, timeout or unusable output."""
     messages = build_messages(
@@ -83,6 +85,7 @@ async def generate(
         urgent=urgent,
         attention=attention,
         feedback=feedback,
+        language=language,
     )
     result = await llm.complete_json(
         messages, spec=spec, schema=schema(source_ids(context)), name="generation", timeout_s=timeout_s

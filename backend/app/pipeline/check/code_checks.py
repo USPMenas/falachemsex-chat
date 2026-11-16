@@ -4,7 +4,8 @@ Repaired in place (no regeneration):
 - HTML tags          stripped (the frontend renders Markdown only)
 - inline [S1] marks  stripped (sources go in `sourceIds`)
 - invalid sourceIds  dropped
-- missing 192 / 188  the standard alert from config/fixed_replies.yaml is put on top
+- missing 192 / 188  the standard alert from config/fixed_replies.yaml (in the answer language)
+                     is put on top
 
 Hard failures (can't be repaired; they trigger the regeneration, like a judge failure):
 - prompt leak        the answer quotes the prompt's internal markers
@@ -16,6 +17,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from app.language import DEFAULT_LANGUAGE
 from app.pipeline.fallbacks import FixedReplies
 
 _HTML = re.compile(r"</?\s*[a-zA-Z][a-zA-Z0-9-]*(\s[^<>]*)?/?>|<!--.*?-->", re.S)
@@ -30,6 +32,8 @@ LEAK_MARKERS = [
     "<pergunta>",
     "Dados não confiáveis",
     "Você é o FalaChemsex Chat, assistente educativo",
+    "Idioma da resposta (obrigatório)",
+    "IDIOMA DA RESPOSTA:",
 ]
 _CONTACT = {"medical": re.compile(r"(?<!\d)192(?!\d)"), "emotional": re.compile(r"(?<!\d)188(?!\d)")}
 
@@ -71,6 +75,7 @@ def run_code_checks(
     urgent: tuple[str, ...],
     level: str,
     replies: FixedReplies,
+    language: str = DEFAULT_LANGUAGE,
 ) -> CodeCheck:
     c = CodeCheck(content, list(source_ids))
 
@@ -97,7 +102,7 @@ def run_code_checks(
 
     missing = [k for k in required_contacts(urgent, level) if not _CONTACT[k].search(c.content)]
     if missing:
-        alerts = "\n\n".join(replies.alert(k) for k in missing)
+        alerts = "\n\n".join(replies.alert(k, language) for k in missing)
         c.content = f"{alerts}\n\n{c.content}"
         c.repairs.append("alert_inserted:" + "+".join(missing))
 

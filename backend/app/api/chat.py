@@ -25,7 +25,9 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
     response = outcome.response
     try:
         request_log.write(
-            settings.log_file, request_log.request_record(outcome.trace, response, profile=body.profile, total_ms=total_ms)
+            settings.log_file, request_log.request_record(
+                outcome.trace, response, profile=body.profile, language=body.language, total_ms=total_ms
+            )
         )
     except OSError as exc:  # a full disk must not cost the person their answer
         log.error("request_log_failed", extra={"error_kind": type(exc).__name__})
@@ -36,5 +38,6 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
             "total_ms": total_ms,
             "question": body.message,
             "profile": body.profile,
+            "language": body.language,
         }
     return response

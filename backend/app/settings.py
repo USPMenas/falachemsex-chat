@@ -37,7 +37,9 @@ class Settings(BaseSettings):
     guardrail_budget_s: float = 4.0
     retrieval_budget_s: float = 2.0
     generation_budget_s: float = 12.0
-    check_budget_s: float = 6.0
+    # 8 s, not 6: judging an answer in another language than the excerpts (a translation) takes
+    # longer, and at 6 s one English answer in four timed out into the fallback.
+    check_budget_s: float = 8.0
     # Regenerate after a failed check only if at least this much of the deadline is left.
     regenerate_min_left_s: float = 18.0
 

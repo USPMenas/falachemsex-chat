@@ -19,12 +19,15 @@ from app.pipeline.orchestrator import Trace
 _lock = threading.Lock()
 
 
-def request_record(trace: Trace, response: ChatResponse, *, profile: str, total_ms: int) -> dict:
+def request_record(
+    trace: Trace, response: ChatResponse, *, profile: str, total_ms: int, language: str = "pt-BR"
+) -> dict:
     g = trace.guardrail
     return {
         "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
         "request_id": uuid.uuid4().hex,
         "profile": profile,
+        "language": language,
         "route": g.get("route"),
         "reason_code": g.get("reason_code"),
         "urgent": g.get("urgent", []),

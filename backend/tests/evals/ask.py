@@ -18,10 +18,11 @@ BACKEND = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BACKEND))
 
 from app.api.schemas import ChatRequest  # noqa: E402
+from app.language import LANGUAGES  # noqa: E402
 from app.settings import get_settings  # noqa: E402
 
 
-async def ask(message: str, profile: str, history: list[dict]):
+async def ask(message: str, profile: str, history: list[dict], language: str = "pt-BR"):
     from psycopg_pool import AsyncConnectionPool
 
     from app.llm.litellm_client import LiteLLMClient
@@ -32,20 +33,21 @@ async def ask(message: str, profile: str, history: list[dict]):
     llm = LiteLLMClient(api_key=key)
     async with AsyncConnectionPool(settings.database_url, min_size=1, max_size=2, open=False) as pool:
         p = Pipeline(llm=llm, settings=settings, retriever=DbRetriever(pool, llm, settings))
-        return await p.answer(ChatRequest(message=message, profile=profile, history=history))
+        return await p.answer(ChatRequest(message=message, profile=profile, language=language, history=history))
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("message")
     ap.add_argument("--profile", default="user", choices=["user", "health-professional"])
+    ap.add_argument("--language", default="pt-BR", choices=list(LANGUAGES))
     ap.add_argument("--history", action="append", default=[], help="earlier user messages (assistant turns left empty)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     history = []
     for h in args.history:
         history += [{"role": "user", "content": h}, {"role": "assistant", "content": "(resposta anterior)"}]
-    out = asyncio.run(ask(args.message, args.profile, history))
+    out = asyncio.run(ask(args.message, args.profile, history, args.language))
     r = out.response
     if args.json:
         print(json.dumps({"response": r.model_dump(by_alias=True, exclude_none=True), "trace": asdict(out.trace)}, ensure_ascii=False, indent=2, default=str))

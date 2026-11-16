@@ -47,6 +47,7 @@ def test_unknown_fields_are_ignored(client):
         {"history": [{"role": "user", "content": "a" * 7000}] * 2},
         {"conversationId": "c" * 65},
         {"message": 123},
+        {"language": "fr"},
     ],
     ids=[
         "bad-profile",
@@ -58,6 +59,7 @@ def test_unknown_fields_are_ignored(client):
         "history-chars",
         "conversation-id",
         "message-type",
+        "bad-language",
     ],
 )
 def test_invalid_requests_get_generic_error(client, overrides):

@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from pydantic.alias_generators import to_camel
 
+from app.language import DEFAULT_LANGUAGE, Language
+
 UserProfile = Literal["user", "health-professional"]
 SafetyLevel = Literal["normal", "attention", "urgent"]
 
@@ -28,6 +30,8 @@ class ChatRequest(_Wire):
     conversation_id: Annotated[str, StringConstraints(max_length=64)] = ""
     message: Annotated[str, StringConstraints(max_length=MAX_MESSAGE_CHARS)]
     profile: UserProfile
+    # The interface language. Optional so older clients keep working (they get pt-BR).
+    language: Language = DEFAULT_LANGUAGE
     history: Annotated[list[HistoryItem], Field(max_length=MAX_HISTORY_ITEMS)] = []
 
     @field_validator("message")

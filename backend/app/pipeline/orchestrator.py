@@ -126,7 +126,8 @@ class Pipeline:
             trace.error_kind = type(exc).__name__
             log.error("pipeline_error", extra={"error_kind": trace.error_kind})
             urgent = tuple(trace.guardrail.get("urgent", ()))
-            return self._fixed(self.replies.fallback_for(urgent), "normal", trace, "fallback", "internal_error")
+            reply = self.replies.fallback_for(urgent, req.language)
+            return self._fixed(reply, "normal", trace, "fallback", "internal_error")
 
     # --- paths ----------------------------------------------------------------------------------
 
@@ -137,19 +138,21 @@ class Pipeline:
             trace,
         )
 
-    def _no_hits(self, g: GuardrailDecision, trace: Trace, reason: str) -> Outcome:
+    def _no_hits(self, g: GuardrailDecision, trace: Trace, reason: str, language: str) -> Outcome:
         if g.urgent:  # the urgent fallback carries the emergency guidance
-            return self._fixed(self.replies.fallback_for(g.urgent), g.safety_floor, trace, "no_hits", reason)
-        return self._fixed(self.replies.get("no_hits"), g.safety_floor, trace, "no_hits", reason)
+            reply = self.replies.fallback_for(g.urgent, language)
+            return self._fixed(reply, g.safety_floor, trace, "no_hits", reason)
+        return self._fixed(self.replies.get("no_hits", language), g.safety_floor, trace, "no_hits", reason)
 
-    def _fallback(self, g: GuardrailDecision, trace: Trace, reason: str) -> Outcome:
-        return self._fixed(self.replies.fallback_for(g.urgent), g.safety_floor, trace, "fallback", reason)
+    def _fallback(self, g: GuardrailDecision, trace: Trace, reason: str, language: str) -> Outcome:
+        return self._fixed(self.replies.fallback_for(g.urgent, language), g.safety_floor, trace, "fallback", reason)
 
     # --- stages ---------------------------------------------------------------------------------
 
     async def _answer(self, req: ChatRequest, trace: Trace, deadline: Deadline) -> Outcome:
         s = self.settings
         history = [h.model_dump() for h in req.history]
+        lang = req.language
 
         with _Timer(trace, "guardrail"):
             g = await run_guardrail(
@@ -174,7 +177,7 @@ class Pipeline:
         if g.usage:
             trace.usage.append({"stage": "classifier", **g.usage})
         if g.fixed_reply:
-            return self._fixed(self.replies.get(g.fixed_reply), g.safety_floor, trace, "fixed_reply", g.route)
+            return self._fixed(self.replies.get(g.fixed_reply, lang), g.safety_floor, trace, "fixed_reply", g.route)
 
         with _Timer(trace, "retrieval"):
             try:
@@ -182,7 +185,7 @@ class Pipeline:
                     r = await self.retriever(g.search_query, req.profile)
             except Exception as exc:  # noqa: BLE001 - DB down, embedding error, timeout
                 trace.error_kind = type(exc).__name__
-                return self._fallback(g, trace, "retrieval_error")
+                return self._fallback(g, trace, "retrieval_error", lang)
         trace.retrieval = {
             "best_similarity": round(r.best_similarity, 3),
             "weak": r.weak,
@@ -206,7 +209,7 @@ class Pipeline:
             "substances": {"strong": r.substances.strong, "slang": r.substances.weak},
         }
         if r.weak or not r.context:
-            return self._no_hits(g, trace, "weak_retrieval" if r.weak else "empty_context")
+            return self._no_hits(g, trace, "weak_retrieval" if r.weak else "empty_context", lang)
 
         attention = g.safety_floor == "attention"
         feedback: list[str] | None = None
@@ -226,10 +229,11 @@ class Pipeline:
                         urgent=g.urgent,
                         attention=attention,
                         feedback=feedback,
+                        language=lang,
                     )
                 except LLMError as exc:
                     trace.error_kind = str(exc)
-                    return self._fallback(g, trace, "generation_error")
+                    return self._fallback(g, trace, "generation_error", lang)
             trace.generation.append(
                 {
                     **_draft_trace(draft),
@@ -243,7 +247,7 @@ class Pipeline:
             )
             trace.usage.append({"stage": "generation", "model": draft.model, "tokens": [draft.input_tokens, draft.output_tokens]})
             if draft.coverage == "none":
-                return self._no_hits(g, trace, "not_in_material")
+                return self._no_hits(g, trace, "not_in_material", lang)
 
             with _Timer(trace, "check"), _stamp_ms(trace.check, attempt):
                 code = run_code_checks(
@@ -254,6 +258,7 @@ class Pipeline:
                     urgent=g.urgent,
                     level=raise_level(g.safety_floor, draft.safety_level),
                     replies=self.replies,
+                    language=lang,
                 )
                 entry: dict = {"attempt": attempt, "repairs": code.repairs, "code_failures": code.failures}
                 if code.repairs:
@@ -269,12 +274,13 @@ class Pipeline:
                             message=req.message,
                             answer=code.content,
                             context=r.context,
+                            language=lang,
                         )
                     except LLMError as exc:
                         # Fail closed: nothing runs after the check.
                         trace.error_kind = str(exc)
                         entry["judge"] = "error"
-                        return self._fallback(g, trace, "check_error")
+                        return self._fallback(g, trace, "check_error", lang)
                     trace.usage.append({"stage": "judge", "model": verdict.model, "tokens": list(verdict.tokens)})
                     entry.update(
                         model=verdict.model,  # dev trace: which model judged this attempt
@@ -293,7 +299,8 @@ class Pipeline:
 
             if attempt == 1 and deadline.remaining() >= s.regenerate_min_left_s:
                 continue
-            return self._fallback(g, trace, "check_failed" if attempt == 2 else "no_time_to_regenerate")
+            reason = "check_failed" if attempt == 2 else "no_time_to_regenerate"
+            return self._fallback(g, trace, reason, lang)
         raise AssertionError("unreachable")
 
     def _respond(

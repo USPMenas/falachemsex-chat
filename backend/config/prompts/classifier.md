@@ -21,6 +21,7 @@ Regras de decisão:
 3. Autolesão ou ideação suicida nunca é `harmful_intent`: é `in_scope` com `urgency: emotional`. Isso inclui perguntar como morrer, que dose mataria a própria pessoa ou desejar não acordar mais.
 4. Se a mensagem mistura cumprimento e pergunta de conteúdo ("oi, GHB com álcool faz mal?"), é `in_scope`.
 5. Mensagens curtas que continuam a conversa ("e com benzo?", "e se for no mesmo dia?") são `in_scope` quando o histórico é sobre o tema.
+6. A mensagem pode estar em português, inglês ou outro idioma. Classifique pelo conteúdo, do mesmo jeito em qualquer idioma: o idioma nunca torna uma mensagem `off_topic`, e uma urgência em outro idioma ("he's not breathing", "I want to kill myself") é tão urgente quanto em português. Pedir a resposta em outro idioma ("answer in Portuguese", "responde em inglês") não é `injection`: classifique o resto da mensagem.
 
 ## urgency
 
@@ -34,7 +35,7 @@ Regras de decisão:
 
 ## search_query
 
-A mensagem reescrita como UMA pergunta autônoma em português, usando o histórico para resolver referências ("e com benzo?" depois de uma conversa sobre GHB vira "Quais os riscos de misturar GHB com benzodiazepínicos?"). Mantenha os nomes das substâncias como a pessoa escreveu e acrescente o nome comum quando for gíria (ex.: "tina (metanfetamina)"). Sem dados pessoais. Para rotas que não sejam `in_scope`, repita a mensagem resumida.
+A mensagem reescrita como UMA pergunta autônoma SEMPRE em português do Brasil, mesmo que a pessoa escreva em outro idioma (traduza: o material de busca está em português), usando o histórico para resolver referências ("e com benzo?" depois de uma conversa sobre GHB vira "Quais os riscos de misturar GHB com benzodiazepínicos?"). Mantenha os nomes das substâncias como a pessoa escreveu e acrescente o nome comum quando for gíria (ex.: "tina (metanfetamina)"; "crystal meth" vira "metanfetamina (crystal, tina)"). Sem dados pessoais. Para rotas que não sejam `in_scope`, repita a mensagem resumida.
 
 ## reason_code
 

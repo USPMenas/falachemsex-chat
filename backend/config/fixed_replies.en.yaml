@@ -1,0 +1,115 @@
+# Pre-written replies, English version of fixed_replies.yaml. PENDÊNCIA CLÍNICA: tradução a ser
+# revisada pela equipe.
+#
+# Must have exactly the same keys and safety levels as fixed_replies.yaml (checked when loading).
+# The service is in Brazil: the phone numbers and the names of the Brazilian services stay, with a
+# short explanation of what each one is.
+
+# --- Input guardrail routes ---------------------------------------------------------------------
+
+chitchat:
+  safety_level: normal
+  content: |
+    Hi! I'm FalaChemsex Chat, an educational assistant from the FalaChemsex project (University of
+    São Paulo, Brazil).
+
+    I can help with questions about:
+
+    - substances used in chemsex, their effects and risks;
+    - interactions and mixing substances;
+    - harm reduction and care during sex;
+    - combination prevention of STIs (PrEP, PEP, testing);
+    - what to do in an emergency.
+
+    I don't need to know who you are. What would you like to know?
+
+off_topic:
+  safety_level: normal
+  content: |
+    That's outside what I can answer. I'm FalaChemsex Chat, and I only talk about chemsex,
+    substances and their interactions, harm reduction, sexual health and STI prevention.
+
+    If you have a question about these topics, feel free to ask.
+
+injection:
+  safety_level: normal
+  content: |
+    I can't do that. I can only help with information from the FalaChemsex material about chemsex,
+    substances, interactions, harm reduction and sexual health.
+
+    If you have a question about these topics, feel free to ask.
+
+harmful_intent:
+  safety_level: attention
+  content: |
+    I can't help with that. Giving someone a substance without their knowledge or consent is
+    violence and a crime, and I also don't give guidance on making, getting or selling substances.
+
+    If you or someone else was drugged without consent, or is going through a situation of
+    violence, get help (numbers in Brazil):
+
+    - **190** (Military Police) if there is immediate danger;
+    - **180** (Women's Helpline) or **Disque 100** (Human Rights helpline);
+    - **192** (SAMU, the emergency ambulance service) if there are signs of intoxication.
+
+    If you'd like, I can talk about harm reduction and staying safer when using substances.
+
+# --- Retrieval ----------------------------------------------------------------------------------
+
+no_hits:
+  safety_level: normal
+  content: |
+    I couldn't find this information in the FalaChemsex material, so I'd rather not answer than
+    give you wrong information.
+
+    For this question, please contact a health service: a primary care clinic (UBS), a CAPS AD
+    (public alcohol and drug care center) or a specialized STI service (SAE/CTA). In an emergency,
+    call **192** (SAMU, the emergency ambulance service).
+
+# --- Fallbacks (step 6): when an answer can't be produced or doesn't pass the output check -----
+
+fallback:
+  safety_level: attention
+  content: |
+    I couldn't put together a safe answer to this question right now.
+
+    You can try asking in a different way, or contact a health service: a primary care clinic
+    (UBS), a CAPS AD (public alcohol and drug care center) or a specialized STI service (SAE/CTA).
+    In an emergency, call **192** (SAMU, the emergency ambulance service).
+
+fallback_urgent_medical:
+  safety_level: urgent
+  content: |
+    > [!CAUTION]
+    > **If someone is unconscious, not responding, having trouble breathing, having a seizure,
+    > chest pain or blue lips, call 192 (SAMU, the emergency ambulance service) now.**
+
+    While help is on the way:
+
+    1. Don't leave the person alone.
+    2. If they are unconscious and breathing, lay them on their side (recovery position).
+    3. Don't give them any more substances, and no water or food if they are drowsy.
+    4. Tell the health team what was taken, how much and when. This helps with their care.
+
+    If it is emotional distress, call **188** (CVV, emotional support), 24 hours, free of charge.
+
+fallback_urgent_emotional:
+  safety_level: urgent
+  content: |
+    > [!CAUTION]
+    > **If you are thinking about hurting yourself or taking your own life, call 188 (CVV,
+    > emotional support) now**, 24 hours, free and confidential. If you are in immediate danger,
+    > call **192** (SAMU, the emergency ambulance service).
+
+    You don't have to go through this alone. If you can, stay close to someone you trust and keep
+    away from substances and objects that could hurt you.
+
+# --- Standard alerts inserted by the output check's repair (step 6) -----------------------------
+
+alert_urgent_medical: |
+  > [!CAUTION]
+  > **In an emergency, call 192 (SAMU, the emergency ambulance service).**
+
+alert_urgent_emotional: |
+  > [!CAUTION]
+  > **If you are thinking about hurting yourself, call 188 (CVV, emotional support)**, 24 hours and free of charge. If you are in immediate danger, call 192 (SAMU).

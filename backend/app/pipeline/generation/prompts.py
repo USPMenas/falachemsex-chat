@@ -1,5 +1,5 @@
-"""Answer prompt: shared base prompt + profile block (system), then the material, the history
-and the question as one user message.
+"""Answer prompt: shared base prompt + profile block + language block (system), then the
+material, the history and the question as one user message.
 
 History and question are the person's text: they go in delimited blocks as data, never as
 chat turns, so a forged history can't impersonate the assistant.
@@ -10,6 +10,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from app.language import DEFAULT_LANGUAGE, PROMPT_NAMES
 from app.pipeline.retrieval.context import ContextSection
 
 PROMPTS = Path(__file__).resolve().parents[3] / "config" / "prompts"
@@ -26,9 +27,17 @@ def _read(name: str) -> str:
     return text.strip()
 
 
+def language_block(language: str) -> str:
+    """The mandatory answer language. The translation notes (after the "---" line) only go with a
+    language other than Portuguese."""
+    always, _, translating = _read("language.md").partition("\n---\n")
+    text = always.strip() if language == DEFAULT_LANGUAGE else f"{always.strip()}\n\n{translating.strip()}"
+    return text.replace("{idioma}", PROMPT_NAMES[language])
+
+
 @lru_cache
-def system_prompt(profile: str) -> str:
-    return _read("base.md") + "\n\n" + _read(PROFILE_FILES[profile])
+def system_prompt(profile: str, language: str = DEFAULT_LANGUAGE) -> str:
+    return "\n\n".join([_read("base.md"), _read(PROFILE_FILES[profile]), language_block(language)])
 
 
 def source_ids(context: list[ContextSection]) -> list[str]:
@@ -75,6 +84,7 @@ def build_messages(
     urgent: tuple[str, ...],
     attention: bool,
     feedback: list[str] | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> list[dict]:
     blocks = [
         material_block(context),
@@ -89,7 +99,9 @@ def build_messages(
             "UMA VERSÃO ANTERIOR DA RESPOSTA FOI REJEITADA pela revisão de segurança. "
             "Escreva uma nova resposta corrigindo estes problemas:\n" + "\n".join(f"- {f}" for f in feedback)
         )
+    # Last, closest to where the model starts writing: the language is the person's choice.
+    blocks.append(f"IDIOMA DA RESPOSTA: {PROMPT_NAMES[language]}")
     return [
-        {"role": "system", "content": system_prompt(profile)},
+        {"role": "system", "content": system_prompt(profile, language)},
         {"role": "user", "content": "\n\n".join(blocks)},
     ]

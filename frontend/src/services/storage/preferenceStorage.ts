@@ -86,3 +86,17 @@ export function loadPrivacyAck(store: KeyValueStore): boolean {
 export function savePrivacyAck(store: KeyValueStore, now = new Date().toISOString()): WriteResult {
   return writeJson(store, STORAGE_KEYS.privacyAck, { acknowledgedAt: now });
 }
+
+/** Verdadeiro se a pessoa já fechou a nota de esclarecimento nesta versão do texto. */
+export function loadDisclaimerAck(store: KeyValueStore, version: string): boolean {
+  const raw = readJson(store, STORAGE_KEYS.disclaimerAck);
+  return isObject(raw) && raw.version === version;
+}
+
+export function saveDisclaimerAck(
+  store: KeyValueStore,
+  version: string,
+  now = new Date().toISOString(),
+): WriteResult {
+  return writeJson(store, STORAGE_KEYS.disclaimerAck, { version, acknowledgedAt: now });
+}

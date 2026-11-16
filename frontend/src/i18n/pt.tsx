@@ -50,6 +50,7 @@ export const pt = {
     empty: 'Nenhuma conversa salva ainda. Suas perguntas aparecerão aqui.',
     site: 'Ir para o site FalaChemsex',
     privacy: 'Privacidade e anonimato',
+    disclaimer: 'Nota de esclarecimento',
     deleteAll: 'Apagar todas as conversas',
     persistent: 'Suas conversas ficam somente neste navegador.',
     notPersistent: 'Este navegador não permite salvar: as conversas somem ao recarregar a página.',
@@ -247,6 +248,35 @@ export const pt = {
     privacy: 'Privacidade',
     emergency: 'Contatos de urgência',
     ok: 'Entendi',
+  },
+
+  disclaimer: {
+    title: 'Nota de esclarecimento',
+    paragraphs: [
+      'Esta plataforma tem caráter exclusivamente educativo e informativo, fundamentado em evidências científicas e nas políticas públicas de saúde vigentes. Seu objetivo é apoiar ações de redução de danos, prevenção e educação permanente em saúde, especialmente no contexto do chemsex — uso sexualizado de substâncias.',
+      'O conteúdo aqui apresentado destina-se a profissionais e estudantes da saúde, assim como a usuários interessados em práticas mais seguras, e não deve ser interpretado como incentivo ao uso de substâncias.',
+      'As informações fornecidas não substituem a avaliação clínica individualizada nem as orientações de profissionais de saúde.',
+      'O material apresentado não tem a intenção de esgotar todas as substâncias existentes, nem todas as possíveis combinações, sintomas ou respostas fisiológicas. São abordadas as substâncias mais comuns e os principais efeitos, com foco na orientação em saúde e no fortalecimento da prática profissional.',
+      'As informações poderão ser atualizadas periodicamente, conforme novas evidências científicas se tornem disponíveis.',
+    ],
+    emergency: (
+      <>
+        Em caso de emergência, procure imediatamente um serviço de saúde de pronto atendimento,
+        ligue SAMU <a href="tel:192">192</a> ou Resgate <a href="tel:193">193</a>.
+      </>
+    ),
+    support: (
+      <>
+        Para suporte emocional, entre em contato com o Centro de Valorização da Vida (CVV) pelo
+        telefone <a href="tel:188">188</a>.
+      </>
+    ),
+    legal: {
+      title: 'Base legal.',
+      text: 'As ações de redução de danos no Brasil são reguladas pela Portaria nº 1.028, de 1º de julho de 2005, do Ministério da Saúde. Ela define a redução de danos e prevê informação, educação e aconselhamento, assistência social e à saúde e a oferta de insumos de proteção, sempre preservando a identidade e a liberdade de decisão de quem usa substâncias.',
+      link: 'Ler a Portaria nº 1.028/2005',
+    },
+    ok: 'Li e entendi',
   },
 
   privacy: {

@@ -71,3 +71,31 @@
   gap: 0.5rem;
   margin-top: 0.2rem;
 }
+
+.bodyText {
+  line-height: 1.6;
+}
+
+/* Números de telefone dentro das notas (links tel:). */
+.dangerNote a,
+.infoNote a {
+  color: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Base legal da nota de esclarecimento. */
+.legalNote {
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--info-line);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.legalNote a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

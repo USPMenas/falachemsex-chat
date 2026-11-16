@@ -13,7 +13,13 @@ import {
 import { usePreferences } from '../../hooks/usePreferences';
 import { useConversations } from '../../hooks/useConversations';
 import { useChat } from '../../hooks/useChat';
-import { loadPrivacyAck, savePrivacyAck } from '../../services/storage/preferenceStorage';
+import {
+  loadDisclaimerAck,
+  loadPrivacyAck,
+  saveDisclaimerAck,
+  savePrivacyAck,
+} from '../../services/storage/preferenceStorage';
+import { DISCLAIMER_VERSION } from '../../data/disclaimer';
 import { LiveRegions, type LiveMessage } from '../../components/common/LiveRegions';
 import { I18nContext, messagesFor } from '../../i18n';
 
@@ -26,7 +32,10 @@ function StateProviders({ children }: { children: ReactNode }) {
   const t = messagesFor(language);
 
   /* ---------- UI: diálogos, toast, anúncios, drawer ---------- */
-  const [dialog, setDialog] = useState<DialogKind | null>(null);
+  // Primeira visita (ou texto novo): a nota de esclarecimento abre sozinha.
+  const [dialog, setDialog] = useState<DialogKind | null>(() =>
+    loadDisclaimerAck(store, DISCLAIMER_VERSION) ? null : 'disclaimer',
+  );
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [live, setLive] = useState<LiveMessage>({ polite: '', assertive: '', id: 0 });
@@ -72,6 +81,14 @@ function StateProviders({ children }: { children: ReactNode }) {
         setDrawerOpen(false);
         setDialog('help');
       },
+      openDisclaimer: () => {
+        setDrawerOpen(false);
+        setDialog('disclaimer');
+      },
+      closeDisclaimer: () => {
+        saveDisclaimerAck(store, DISCLAIMER_VERSION);
+        setDialog(null);
+      },
       confirm: (request) => {
         setDrawerOpen(false);
         setConfirmRequest(request);
@@ -90,6 +107,7 @@ function StateProviders({ children }: { children: ReactNode }) {
       acknowledgePrivacy,
     }),
     [
+      store,
       dialog,
       confirmRequest,
       toast,

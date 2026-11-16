@@ -48,6 +48,7 @@ export const en: Messages = {
     empty: 'No saved conversations yet. Your questions will appear here.',
     site: 'Go to the FalaChemsex website (in Portuguese)',
     privacy: 'Privacy and anonymity',
+    disclaimer: 'Disclaimer',
     deleteAll: 'Delete all conversations',
     persistent: 'Your conversations stay only in this browser.',
     notPersistent: 'This browser doesn’t allow saving: conversations disappear when you reload.',
@@ -243,6 +244,35 @@ export const en: Messages = {
     privacy: 'Privacy',
     emergency: 'Emergency contacts',
     ok: 'Got it',
+  },
+
+  disclaimer: {
+    title: 'Disclaimer',
+    paragraphs: [
+      'This platform is strictly educational and informative, grounded in scientific evidence and in current public health policies. Its goal is to support harm reduction, prevention and continuing health education, especially in the context of chemsex — the sexualized use of substances.',
+      'The content presented here is intended for health professionals and students, as well as for users interested in safer practices, and should not be interpreted as encouraging substance use.',
+      'The information provided does not replace individual clinical assessment or the guidance of health professionals.',
+      'This material does not aim to cover every existing substance, nor every possible combination, symptom or physiological response. It addresses the most common substances and their main effects, with a focus on health guidance and on strengthening professional practice.',
+      'The information may be updated periodically as new scientific evidence becomes available.',
+    ],
+    emergency: (
+      <>
+        In an emergency, go immediately to an urgent care health service, or call SAMU (ambulance){' '}
+        <a href="tel:192">192</a> or the Fire Department rescue <a href="tel:193">193</a>.
+      </>
+    ),
+    support: (
+      <>
+        For emotional support, contact the Centro de Valorização da Vida (CVV) at{' '}
+        <a href="tel:188">188</a>.
+      </>
+    ),
+    legal: {
+      title: 'Legal basis.',
+      text: 'Harm reduction actions in Brazil are regulated by Ministry of Health Ordinance (Portaria) No. 1,028 of July 1, 2005. It defines harm reduction and provides for information, education and counseling, social and health care, and the supply of protective materials, always preserving the identity and the freedom of choice of people who use substances.',
+      link: 'Read Portaria No. 1,028/2005 (in Portuguese)',
+    },
+    ok: 'I have read and understood',
   },
 
   privacy: {

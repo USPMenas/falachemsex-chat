@@ -4,12 +4,22 @@ import { App } from '../app/App';
 import { AppProviders } from '../app/providers/AppProviders';
 import { MockChatService } from '../services/chat/mockChatService';
 import { createLocalStore, type KeyValueStore } from '../services/storage/storageDriver';
+import { saveDisclaimerAck } from '../services/storage/preferenceStorage';
+import { DISCLAIMER_VERSION } from '../data/disclaimer';
 import type { ChatRequest, ChatResponse, ChatService, SendOptions } from '../types/api';
 
-export function renderApp(options: { chatService?: ChatService; store?: KeyValueStore } = {}) {
+export function renderApp(
+  options: {
+    chatService?: ChatService;
+    store?: KeyValueStore;
+    /** Por padrão a nota de esclarecimento já foi lida, para não cobrir a tela nos testes. */
+    showDisclaimer?: boolean;
+  } = {},
+) {
   const user = userEvent.setup();
   const chatService = options.chatService ?? new MockChatService({ latency: () => 0 });
   const store = options.store ?? createLocalStore();
+  if (!options.showDisclaimer) saveDisclaimerAck(store, DISCLAIMER_VERSION);
   const utils = render(
     <AppProviders services={{ chatService, store, revealDelayMs: 0 }}>
       <App />

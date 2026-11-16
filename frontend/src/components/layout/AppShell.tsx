@@ -1,6 +1,7 @@
 import { useChatContext, useUi } from '../../app/providers/contexts';
 import { ChatView } from '../chat/ChatView';
 import { ConfirmationDialog } from '../dialogs/ConfirmationDialog';
+import { DisclaimerDialog } from '../dialogs/DisclaimerDialog';
 import { EmergencyDialog } from '../dialogs/EmergencyDialog';
 import { HelpDialog } from '../dialogs/HelpDialog';
 import { PrivacyDialog } from '../dialogs/PrivacyDialog';
@@ -41,6 +42,7 @@ export function AppShell() {
           onOpenEmergency={ui.openEmergency}
         />
       )}
+      {ui.dialog === 'disclaimer' && <DisclaimerDialog onClose={ui.closeDisclaimer} />}
       {ui.dialog === 'confirm' && ui.confirmRequest && (
         <ConfirmationDialog request={ui.confirmRequest} onClose={ui.closeDialog} />
       )}

@@ -9,6 +9,14 @@ function collectProblems(page: Page) {
   return problems;
 }
 
+/** A nota de esclarecimento abre sozinha na primeira visita e cobre a tela até ser lida. */
+async function dismissDisclaimer(page: Page) {
+  const dialog = page.getByRole('dialog', { name: 'Nota de esclarecimento' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Li e entendi' }).click();
+  await expect(dialog).toBeHidden();
+}
+
 async function openDrawerIfMobile(page: Page) {
   const menu = page.getByRole('button', { name: 'Abrir conversas' });
   if (await menu.isVisible()) await menu.click();
@@ -17,6 +25,7 @@ async function openDrawerIfMobile(page: Page) {
 test('fluxo principal: perguntar, receber resposta, persistir e apagar', async ({ page }) => {
   const problems = collectProblems(page);
   await page.goto('/');
+  await dismissDisclaimer(page);
 
   await expect(page.getByRole('heading', { name: 'Como podemos ajudar?' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Preciso de ajuda urgente' })).toBeVisible();
@@ -32,8 +41,9 @@ test('fluxo principal: perguntar, receber resposta, persistir e apagar', async (
     timeout: 10_000,
   });
 
-  // Persistência após recarregar.
+  // Persistência após recarregar (a nota de esclarecimento não volta).
   await page.reload();
+  await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByText(/Sim\. Misturar álcool com GHB aumenta muito o risco/)).toBeVisible();
 
   await openDrawerIfMobile(page);
@@ -47,6 +57,7 @@ test('fluxo principal: perguntar, receber resposta, persistir e apagar', async (
 
 test('mensagem possivelmente urgente mostra os contatos antes da resposta', async ({ page }) => {
   await page.goto('/');
+  await dismissDisclaimer(page);
   const input = page.getByRole('textbox', { name: 'Sua mensagem' });
   await input.fill('Meu amigo não está respondendo. O que faço?');
   await input.press('Enter');
@@ -57,6 +68,7 @@ test('mensagem possivelmente urgente mostra os contatos antes da resposta', asyn
 
 test('sem rolagem horizontal e diálogo de urgência dentro da viewport', async ({ page }) => {
   await page.goto('/');
+  await dismissDisclaimer(page);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

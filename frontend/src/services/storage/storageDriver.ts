@@ -102,6 +102,8 @@ export const STORAGE_KEYS = {
   conversations: 'falachemsex:v1:conversations',
   preferences: 'falachemsex:v1:preferences',
   privacyAck: 'falachemsex:v1:privacy-ack',
+  /** Versão da nota de esclarecimento que a pessoa já leu (ver data/disclaimer.ts). */
+  disclaimerAck: 'falachemsex:v1:disclaimer-ack',
   /** No sessionStorage: os rastros do pipeline (modo dev), por id de mensagem. */
   debugTraces: 'falachemsex:v1:debug-traces',
 } as const;

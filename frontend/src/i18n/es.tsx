@@ -48,6 +48,7 @@ export const es: Messages = {
     empty: 'Todavía no hay conversaciones guardadas. Tus preguntas aparecerán aquí.',
     site: 'Ir al sitio de FalaChemsex (en portugués)',
     privacy: 'Privacidad y anonimato',
+    disclaimer: 'Nota aclaratoria',
     deleteAll: 'Borrar todas las conversaciones',
     persistent: 'Tus conversaciones quedan solo en este navegador.',
     notPersistent:
@@ -247,6 +248,36 @@ export const es: Messages = {
     privacy: 'Privacidad',
     emergency: 'Contactos de urgencia',
     ok: 'Entendido',
+  },
+
+  disclaimer: {
+    title: 'Nota aclaratoria',
+    paragraphs: [
+      'Esta plataforma tiene un carácter exclusivamente educativo e informativo, fundamentado en evidencias científicas y en las políticas públicas de salud vigentes. Su objetivo es apoyar acciones de reducción de daños, prevención y educación permanente en salud, especialmente en el contexto del chemsex — uso sexualizado de sustancias.',
+      'El contenido aquí presentado está destinado a profesionales y estudiantes de la salud, así como a usuarios interesados en prácticas más seguras, y no debe interpretarse como un incentivo al uso de sustancias.',
+      'La información proporcionada no sustituye la evaluación clínica individualizada ni las orientaciones de profesionales de la salud.',
+      'El material presentado no pretende abarcar todas las sustancias existentes, ni todas las posibles combinaciones, síntomas o respuestas fisiológicas. Se abordan las sustancias más comunes y sus principales efectos, con foco en la orientación en salud y en el fortalecimiento de la práctica profesional.',
+      'La información podrá actualizarse periódicamente, a medida que surjan nuevas evidencias científicas.',
+    ],
+    emergency: (
+      <>
+        En caso de emergencia, acuda de inmediato a un servicio de salud de urgencias, o llame al
+        SAMU (ambulancias) <a href="tel:192">192</a> o a Rescate de los bomberos{' '}
+        <a href="tel:193">193</a>.
+      </>
+    ),
+    support: (
+      <>
+        Para apoyo emocional, comuníquese con el Centro de Valorização da Vida (CVV) al{' '}
+        <a href="tel:188">188</a>.
+      </>
+    ),
+    legal: {
+      title: 'Base legal.',
+      text: 'Las acciones de reducción de daños en Brasil están reguladas por la Portaria nº 1.028, del 1 de julio de 2005, del Ministerio de Salud. Define la reducción de daños y prevé información, educación y orientación, asistencia social y de salud, y la entrega de insumos de protección, preservando siempre la identidad y la libertad de decisión de quien usa sustancias.',
+      link: 'Leer la Portaria nº 1.028/2005 (en portugués)',
+    },
+    ok: 'Leído y entendido',
   },
 
   privacy: {

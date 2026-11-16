@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { createControlledService, makeResponse, renderApp } from './renderApp';
 import { ChatServiceError } from '../services/chat/errors';
-import { STORAGE_KEYS } from '../services/storage/storageDriver';
+import { STORAGE_KEYS, createLocalStore } from '../services/storage/storageDriver';
 import { parseDebug } from '../services/chat/debug';
 import answerTrace from './fixtures/debug-answer.json';
 
@@ -366,6 +366,38 @@ describe('diálogos', () => {
     const { user } = renderApp();
     await user.click(screen.getByRole('button', { name: 'Privacidade e anonimato' }));
     expect(screen.getByRole('dialog', { name: 'Privacidade e anonimato' })).toBeInTheDocument();
+  });
+
+  it('nota de esclarecimento abre na primeira visita, não volta depois de lida e reabre pela barra lateral', async () => {
+    const { user, unmount, store } = renderApp({ showDisclaimer: true });
+    const dialog = screen.getByRole('dialog', { name: 'Nota de esclarecimento' });
+    expect(within(dialog).getByText(/caráter exclusivamente educativo/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: '192' })).toHaveAttribute('href', 'tel:192');
+    expect(within(dialog).getByRole('link', { name: '188' })).toHaveAttribute('href', 'tel:188');
+    expect(
+      within(dialog).getByRole('link', { name: /Ler a Portaria nº 1\.028\/2005/ }),
+    ).toHaveAttribute(
+      'href',
+      'https://bvsms.saude.gov.br/bvs/saudelegis/gm/2005/prt1028_01_07_2005.html',
+    );
+    await user.click(within(dialog).getByRole('button', { name: 'Li e entendi' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    unmount();
+    const second = renderApp({ store, showDisclaimer: true });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await second.user.click(screen.getByRole('button', { name: 'Nota de esclarecimento' }));
+    expect(screen.getByRole('dialog', { name: 'Nota de esclarecimento' })).toBeInTheDocument();
+  });
+
+  it('nota de esclarecimento volta a abrir quando o texto muda de versão', () => {
+    const store = createLocalStore();
+    store.setItem(
+      STORAGE_KEYS.disclaimerAck,
+      JSON.stringify({ version: 'versao-antiga', acknowledgedAt: '2026-01-01T00:00:00.000Z' }),
+    );
+    renderApp({ store, showDisclaimer: true });
+    expect(screen.getByRole('dialog', { name: 'Nota de esclarecimento' })).toBeInTheDocument();
   });
 });
 

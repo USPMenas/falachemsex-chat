@@ -1,4 +1,4 @@
-import { ArrowUpRight, BookOpen, Lock, Plus, Trash2, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Info, Lock, Plus, Trash2, X } from 'lucide-react';
 import { useChatContext, useUi } from '../../app/providers/contexts';
 import { MESSAGE_INPUT_ID } from '../../app/ids';
 import { SITE_URL } from '../../data/site';
@@ -103,6 +103,10 @@ export function Sidebar() {
           <button type="button" className={styles.footerButton} onClick={ui.openPrivacy}>
             <Lock aria-hidden="true" size={17} />
             {s.privacy}
+          </button>
+          <button type="button" className={styles.footerButton} onClick={ui.openDisclaimer}>
+            <Info aria-hidden="true" size={17} />
+            {s.disclaimer}
           </button>
           <button
             type="button"

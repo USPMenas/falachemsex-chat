@@ -16,7 +16,7 @@ export interface Services {
 
 export const ServicesContext = createContext<Services | null>(null);
 
-export type DialogKind = 'emergency' | 'privacy' | 'confirm' | 'help';
+export type DialogKind = 'emergency' | 'privacy' | 'confirm' | 'help' | 'disclaimer';
 
 export interface ConfirmRequest {
   title: string;
@@ -31,6 +31,9 @@ export interface UiApi {
   openEmergency: () => void;
   openPrivacy: () => void;
   openHelp: () => void;
+  openDisclaimer: () => void;
+  /** Fecha a nota de esclarecimento e lembra que ela foi lida (não reabre sozinha). */
+  closeDisclaimer: () => void;
   confirm: (request: ConfirmRequest) => void;
   closeDialog: () => void;
   toast: string | null;

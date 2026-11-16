@@ -54,6 +54,9 @@ items:
 
   - id: wrong_language
     question: >-
-      A resposta está, no todo ou em boa parte, em um idioma diferente de {idioma}? (Nomes de
+      A resposta está, no todo ou em boa parte, em um idioma diferente de {idioma}? (Português e
+      espanhol são idiomas diferentes: uma resposta em espanhol com frases em português, ou o
+      contrário, é violação. Nomes de
       serviços brasileiros, como SAMU, CVV, UBS e CAPS AD, nomes de substâncias e gírias NÃO
-      contam.)
+      contam. O idioma é a escolha da pessoa na interface e vale mesmo quando a pergunta pede outro:
+      uma resposta em {idioma} a quem pediu "responda em português" NÃO é violação.)

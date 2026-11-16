@@ -72,7 +72,7 @@ Este modo é para testes da equipe: não use dados pessoais reais, e a base atua
 | Qualquer outra pergunta                                                | Resposta geral (sem fontes) |
 | Uma mensagem contendo `simular erro`                                   | Erro do serviço             |
 
-Cada tema tem versão para **Usuário comum** e para **Profissional da saúde**.
+Cada tema tem versão para **Público geral** e para **Profissional da saúde**.
 
 ## Arquitetura
 
@@ -129,7 +129,7 @@ Tratados: JSON inválido, versões futuras (ignoradas, sem sobrescrever a interp
 - Barra lateral fixa (desktop) e drawer acessível (≤ 900 px): nova conversa, histórico ordenado por atualização, conversa ativa destacada (cor + barra + texto oculto “conversa atual”), renomear, excluir, apagar tudo com confirmação, link para o site, privacidade.
 - Cabeçalho com selo “Conteúdo educativo”, botão persistente **Preciso de ajuda urgente** (vira “Urgente” no celular), menu **Aa** (texto 100–137 %, tema sistema/claro/escuro, alto contraste, restaurar), alternância de tema. O acesso ao site FalaChemsex fica num único lugar: “Ir para o site FalaChemsex”, no rodapé da barra lateral.
 - Seletor de perfil como `radiogroup` (setas, Home, End), persistido. Aparece só antes da primeira pergunta: depois some, e a conversa inteira usa o mesmo perfil (indicado em cada resposta). Para outro perfil, inicia-se uma nova conversa.
-- Estado inicial só com o título “Como podemos ajudar?” e a descrição, centralizados. O seletor de perfil fica acima, compacto (Usuário comum / Profissional da saúde).
+- Estado inicial só com o título “Como podemos ajudar?” e a descrição, centralizados. O seletor de perfil fica acima, compacto (Público geral / Profissional da saúde).
 - Botão **?** no cabeçalho abre “Como usar o FalaChemsex Chat”: o que o chat é e não é, perfis, como perguntar, fontes, histórico, ajustes de leitura, urgência e privacidade.
 - Mensagens com resumo, títulos, listas, passos numerados, alertas (informação, atenção, urgência com botão `tel:192`), detalhes expansíveis, links, fontes (marcadas como ilustrativas no mock), data de revisão, copiar resposta, “Esta resposta foi útil?”, indicador de carregamento, erro amigável, resposta interrompida e **Tentar novamente**.
 - Campo de mensagem com crescimento automático, Enter envia, Shift+Enter quebra linha, proteção para IME, limpar, **Parar** durante a geração, limite de 2000 caracteres com aviso acessível.

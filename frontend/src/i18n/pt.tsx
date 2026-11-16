@@ -113,7 +113,7 @@ export const pt = {
     question: 'Como você gostaria de conversar?',
     options: {
       user: {
-        label: 'Usuário comum',
+        label: 'Público geral',
         description: 'Explicações claras, diretas e sem termos complicados.',
       },
       'health-professional': {

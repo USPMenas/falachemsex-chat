@@ -1,0 +1,316 @@
+import type { Messages } from './pt';
+import { pipelineEs } from './pipeline.es';
+
+/**
+ * Textos de la interfaz en español. PENDÊNCIA CLÍNICA: tradução a ser revisada pela equipe (os
+ * avisos de urgência e de privacidade, principalmente).
+ *
+ * El servicio funciona en Brasil: los números de teléfono y los nombres de los servicios
+ * brasileños se mantienen, con una explicación corta de qué es cada uno.
+ */
+export const es: Messages = {
+  locale: 'es',
+
+  language: {
+    menuLabel: 'Idioma',
+    trigger: (name) => `Idioma: ${name}. Cambiar idioma`,
+    note: 'Los botones, los avisos y las respuestas del chat siguen el idioma elegido.',
+  },
+
+  header: {
+    openConversations: 'Abrir conversaciones',
+    badge: 'Contenido educativo',
+    urgent: 'Necesito ayuda urgente',
+    urgentShort: 'Urgente',
+    help: 'Cómo usar FalaChemsex Chat',
+    helpTitle: 'Cómo usar',
+    lightTheme: 'Activar tema claro',
+    darkTheme: 'Activar tema oscuro',
+  },
+
+  accessibility: {
+    trigger: 'Accesibilidad: tamaño del texto, tema y contraste',
+    panel: 'Opciones de accesibilidad',
+    fontSize: 'Tamaño del texto',
+    smaller: 'Reducir texto',
+    larger: 'Aumentar texto',
+    theme: 'Tema',
+    themes: { system: 'Sistema', light: 'Claro', dark: 'Oscuro' },
+    highContrast: 'Alto contraste',
+    reset: 'Restablecer',
+  },
+
+  sidebar: {
+    label: 'Conversaciones y navegación',
+    closeDrawer: 'Cerrar el menú de conversaciones',
+    newConversation: 'Nueva conversación',
+    conversations: 'Conversaciones',
+    empty: 'Todavía no hay conversaciones guardadas. Tus preguntas aparecerán aquí.',
+    site: 'Ir al sitio de FalaChemsex (en portugués)',
+    privacy: 'Privacidad y anonimato',
+    deleteAll: 'Borrar todas las conversaciones',
+    persistent: 'Tus conversaciones quedan solo en este navegador.',
+    notPersistent:
+      'Este navegador no permite guardar: las conversaciones desaparecen al recargar la página.',
+    confirmDelete: {
+      title: '¿Eliminar esta conversación?',
+      description: (title) =>
+        `La conversación “${title}” se eliminará de este navegador. No se puede deshacer.`,
+      confirm: 'Eliminar',
+    },
+    confirmDeleteAll: {
+      title: '¿Borrar todas las conversaciones?',
+      description:
+        'Se eliminará todo el historial guardado en este navegador. No se puede deshacer.',
+      confirm: 'Borrar todo',
+    },
+  },
+
+  conversation: {
+    renameLabel: 'Nuevo nombre de la conversación',
+    current: '(conversación actual)',
+    options: (title) => `Opciones de la conversación ${title}`,
+    actions: (title) => `Acciones de la conversación ${title}`,
+    rename: 'Cambiar nombre',
+    delete: 'Eliminar',
+  },
+
+  shell: {
+    skipLink: 'Saltar al campo de mensaje',
+    drawer: 'Conversaciones',
+  },
+
+  chat: {
+    emptyTitle: '¿Cómo podemos ayudarte?',
+    emptyLead:
+      'Conversa de forma anónima sobre sustancias, interacciones, reducción de daños, prevención y cuidados relacionados con el chemsex.',
+    devBanner: (folder) =>
+      `Modo de desarrollo: respuestas generadas por OpenAI a partir de la carpeta ${folder}. No uses datos personales reales.`,
+    messagesLabel: 'Mensajes de la conversación',
+    you: 'Tú: ',
+    typing: 'Consultando la base de conocimiento…',
+  },
+
+  composer: {
+    form: 'Enviar pregunta',
+    input: 'Tu mensaje',
+    placeholder: 'Pregunta sobre sustancias, interacciones, prevención o reducción de daños…',
+    clear: 'Borrar texto',
+    stop: 'Detener',
+    stopLabel: 'Detener la respuesta',
+    send: 'Enviar mensaje',
+    overLimit: (max) =>
+      `Tu mensaje superó el límite de ${max} caracteres. Acórtalo para poder enviarlo.`,
+    nearLimit: (max) => `Estás cerca del límite de ${max} caracteres.`,
+    disclaimer:
+      'FalaChemsex Chat puede cometer errores. En situaciones de riesgo, busca atención profesional.',
+    hintSend: 'envía',
+    hintNewLine: 'nueva línea',
+  },
+
+  profile: {
+    question: '¿Cómo te gustaría conversar?',
+    options: {
+      user: {
+        label: 'Público general',
+        description: 'Explicaciones claras, directas y sin términos complicados.',
+      },
+      'health-professional': {
+        label: 'Profesional de la salud',
+        description: 'Lenguaje técnico, síntesis clínica y referencias.',
+      },
+    },
+  },
+
+  privacyNotice: {
+    label: 'Aviso de privacidad',
+    text: 'No necesitas identificarte. Tus conversaciones se guardan solo en este navegador y puedes borrarlas cuando quieras.',
+    learnMore: 'Saber más',
+    ok: 'Entendido',
+  },
+
+  answer: {
+    label: 'Respuesta de FalaChemsex Chat',
+    profileChip: (profile) => `Lenguaje: ${profile}`,
+    urgentTitle: 'si alguien está en riesgo ahora, llama al 192',
+    urgentText:
+      'No esperes la respuesta completa. Llama al SAMU (el servicio de ambulancias de emergencia) y quédate con la persona.',
+    errorTitle: 'No se pudo responder ahora',
+    errorFallback: 'Inténtalo de nuevo en unos instantes.',
+    errorRisk: 'En situaciones de riesgo, busca atención profesional o llama al 192.',
+    retry: 'Intentar de nuevo',
+    stopped: 'Respuesta detenida. Puedes volver a preguntar cuando quieras.',
+    educational: 'Información educativa',
+    reviewed: (date) => `Última revisión del contenido: ${date}`,
+    noSources: 'Sin fuentes vinculadas a esta respuesta',
+    showSources: (n) => `Ver fuentes (${n})`,
+    hideSources: 'Ocultar fuentes',
+    showSteps: 'Ver etapas',
+    hideSteps: 'Ocultar etapas',
+    copy: 'Copiar respuesta',
+    copied: 'Copiado',
+    feedbackQuestion: '¿Te fue útil esta respuesta?',
+    feedbackThanks: 'Gracias por tu opinión',
+    yes: 'Sí',
+    yesLabel: 'Sí, fue útil',
+    no: 'No',
+    noLabel: 'No fue útil',
+  },
+
+  sources: {
+    title: 'Fuentes consultadas',
+    illustrative: 'Referencias ilustrativas (demostración)',
+    showExcerpt: 'Ver fragmento',
+    hideExcerpt: 'Ocultar fragmento',
+    excerpt: (title) => `Fragmento: ${title}`,
+    languageNote: 'El material de FalaChemsex está escrito en portugués.',
+  },
+
+  alerts: {
+    prefix: { info: 'Información', attention: 'Atención', urgent: 'Urgencia' },
+    markdownTitles: { info: 'Información', attention: 'Atención', urgent: 'busca ayuda ahora' },
+    call: 'Llamar al SAMU (ambulancia) · 192',
+  },
+
+  blocks: {
+    summary: 'Resumen',
+    clinicalSummary: 'Síntesis clínica',
+    step: (n) => `Paso ${n}: `,
+    readMore: 'Lee más en FalaChemsex (en portugués)',
+  },
+
+  emergency: {
+    dialogTitle: '¿Necesitas ayuda ahora?',
+    calloutTitle: 'Si alguien está en riesgo ahora, llama al 192',
+    mainMessage:
+      'Si alguien está inconsciente, con dificultad para respirar, convulsiones, dolor en el pecho, piel o labios azulados u otra señal grave, llama de inmediato al SAMU (el servicio de ambulancias de emergencia) al 192.',
+    disclaimer:
+      'FalaChemsex Chat es un servicio educativo. No es un servicio de emergencias, no acompaña las conversaciones en tiempo real y no conoce el estado de salud de nadie.',
+    calloutFine:
+      'Este chat es educativo: no acompaña la situación en tiempo real y no reemplaza la atención del SAMU.',
+    listLabel: 'Contactos de emergencia (Brasil)',
+    call: (name, description, number) => `${name}, ${description}: llamar al ${number}`,
+    contacts: {
+      samu: { name: 'SAMU', description: 'Emergencias médicas (ambulancia)' },
+      bombeiros: { name: 'Bombeiros (Bomberos)', description: 'Accidentes y rescate' },
+      ceatox: {
+        name: 'Disque Intoxicação / CEATOX',
+        description: 'Orientación sobre intoxicaciones',
+      },
+      cvv: { name: 'CVV', description: 'Apoyo emocional, 24 horas' },
+    },
+  },
+
+  help: {
+    title: 'Cómo usar FalaChemsex Chat',
+    intro:
+      'Este chatbot ofrece información educativa sobre chemsex, sustancias, interacciones, reducción de daños y prevención. No reemplaza la evaluación ni la atención profesional y no es un servicio de emergencias.',
+    chooseTitle: 'Elige cómo quieres conversar.',
+    chooseAfter: (
+      <>
+        El perfil vale para toda la conversación. Para cambiarlo, empieza una{' '}
+        <strong>Nueva conversación</strong>.
+      </>
+    ),
+    ask: (
+      <>
+        <strong>Escribe tu pregunta</strong> en el campo de abajo y presiona Enter (Shift + Enter
+        agrega una línea). No necesitas identificarte.
+      </>
+    ),
+    read: (
+      <>
+        <strong>Lee la respuesta.</strong> En cada respuesta puedes ver las fuentes consultadas,
+        copiar el texto y decir si te fue útil. Usa <strong>Detener</strong> para interrumpir una
+        respuesta en curso.
+      </>
+    ),
+    history: (
+      <>
+        <strong>Vuelve a tus conversaciones</strong> desde la barra lateral (en el celular, desde el
+        menú ☰). Allí también puedes cambiarles el nombre o eliminarlas.
+      </>
+    ),
+    adjust: (
+      <>
+        <strong>Ajusta la lectura</strong> con el botón Aa: tamaño del texto, tema claro u oscuro y
+        alto contraste. El idioma (el botón de al lado, marcado ES) cambia los textos y las
+        respuestas.
+      </>
+    ),
+    danger: (
+      <>
+        En una situación de riesgo, usa el botón <strong>Necesito ayuda urgente</strong> o llama al
+        192 (SAMU, el servicio de ambulancias de emergencia).
+      </>
+    ),
+    privacy: 'Privacidad',
+    emergency: 'Contactos de urgencia',
+    ok: 'Entendido',
+  },
+
+  privacy: {
+    title: 'Privacidad y anonimato',
+    noAccount: 'No necesitas crear una cuenta.',
+    noData: 'No pedimos nombre, correo ni ningún dato que te identifique.',
+    persistent: 'El historial se guarda solo en este navegador, en este dispositivo.',
+    notPersistent:
+      'Este navegador no permite guardar datos: el historial se perderá al cerrar o recargar la página.',
+    delete: 'Puedes eliminar una conversación o todas cuando quieras.',
+    clearing:
+      'Borrar los datos del navegador, cambiar de dispositivo o usar una ventana privada elimina el historial.',
+    sending: {
+      mock: 'En esta versión de demostración, ninguna pregunta se envía a un servidor. Las respuestas se simulan en el propio navegador.',
+      api: 'Tus preguntas, el perfil y el idioma elegidos y una parte reciente de la conversación se envían al servidor de FalaChemsex Chat y, desde él, al proveedor de modelos de lenguaje (OpenAI) para generar la respuesta.',
+      direct:
+        'Modo de desarrollo local: tus preguntas, el perfil elegido y una parte reciente de la conversación se envían directamente a la API de OpenAI para generar la respuesta.',
+    },
+    retention: {
+      mock: 'Cuando el chat se conecte al sistema de respuestas (RAG), las preguntas se enviarán a la API para su procesamiento. Esta página informará con transparencia qué datos se envían, por cuánto tiempo se guardan y con qué finalidad.',
+      api: 'El servidor no guarda las conversaciones. Solo registra datos técnicos de funcionamiento (tiempo de respuesta, nivel de seguridad, idioma, fragmentos del material consultados), sin el texto de los mensajes, sin el identificador de la conversación y sin dirección IP. La solicitud al proveedor de modelos se hace con la opción de no guardar la conversación; el proveedor sigue su propia política de uso. Los registros técnicos existen solo para la demostración del proyecto y se borrarán después de ella.',
+      direct:
+        'Este modo es solo para pruebas del equipo. Los datos siguen la política de uso de la API de OpenAI. No uses información personal real.',
+    },
+    ok: 'Entendido',
+  },
+
+  dialog: {
+    close: 'Cerrar',
+    cancel: 'Cancelar',
+  },
+
+  common: {
+    opensInNewTab: '(se abre en una pestaña nueva)',
+  },
+
+  errors: {
+    aborted: 'Respuesta detenida.',
+    timeout: 'La respuesta tardó más de lo esperado. Inténtalo de nuevo en unos instantes.',
+    network: 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.',
+    client: 'No se pudo procesar esta pregunta. Intenta reformularla y enviarla de nuevo.',
+    'rate-limit': 'Demasiadas preguntas en poco tiempo. Espera un momento e inténtalo de nuevo.',
+    server: 'El servicio no está disponible en este momento. Inténtalo de nuevo en unos instantes.',
+    'invalid-response': 'Recibimos una respuesta inesperada. Inténtalo de nuevo en unos instantes.',
+    config:
+      'El servicio de respuestas no está bien configurado (revisa la clave o la dirección configurada).',
+  },
+
+  pipeline: pipelineEs,
+
+  status: {
+    generating: 'Generando respuesta…',
+    ready: 'Respuesta lista.',
+    readyUrgent: 'Respuesta lista. Contiene orientación de urgencia.',
+    failed: 'No se pudo generar la respuesta.',
+    stopped: 'Respuesta detenida.',
+    urgent:
+      'Posible situación de urgencia. Si alguien está en riesgo ahora, llama al 192, el SAMU (servicio de ambulancias de emergencia).',
+    copied: 'Respuesta copiada.',
+    deleted: 'Conversación eliminada.',
+    deletedAll: 'Se borraron todas las conversaciones de este navegador.',
+    storageQuota:
+      'No hay espacio para guardar el historial en este navegador. Borra conversaciones antiguas.',
+    storageFailed: 'No se pudo guardar el historial en este navegador.',
+    languageChanged: 'Idioma cambiado a español.',
+  },
+};

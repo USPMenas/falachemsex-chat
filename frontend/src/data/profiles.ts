@@ -7,7 +7,7 @@ import type { UserProfile } from '../types/chat';
 export const PROFILE_OPTIONS: Array<{ value: UserProfile; label: string; description: string }> = [
   {
     value: 'user',
-    label: 'Usuário comum',
+    label: 'Público geral',
     description: 'Explicações claras, diretas e sem termos complicados.',
   },
   {

@@ -8,7 +8,7 @@ whatever the choice, since people don't always write in the language they picked
 
 from typing import Literal, get_args
 
-Language = Literal["pt-BR", "en"]
+Language = Literal["pt-BR", "en", "es"]
 LANGUAGES: tuple[str, ...] = get_args(Language)
 DEFAULT_LANGUAGE: Language = "pt-BR"
 
@@ -16,4 +16,5 @@ DEFAULT_LANGUAGE: Language = "pt-BR"
 PROMPT_NAMES: dict[str, str] = {
     "pt-BR": "português do Brasil",
     "en": "inglês (English)",
+    "es": "espanhol (español)",
 }

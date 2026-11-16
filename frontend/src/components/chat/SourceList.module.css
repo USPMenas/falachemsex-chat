@@ -27,6 +27,16 @@
   font-weight: 700;
 }
 
+/* "O material é em português" (só fora do pt-BR): mesmo recuo do cabeçalho e dos itens. */
+.languageNote {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
 .list {
   list-style: none;
   margin: 0;

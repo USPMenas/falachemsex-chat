@@ -7,7 +7,7 @@ import type { ScoredChunk } from './vectorIndex';
  * O perfil muda tom e profundidade, nunca fatos, alertas ou critérios de segurança.
  */
 const PROFILE_STYLE: Record<UserProfile, string> = {
-  user: 'A pessoa escolheu o perfil "Usuário comum": use frases curtas, linguagem simples e direta, sem termos técnicos (ou explique-os), e passos práticos.',
+  user: 'A pessoa escolheu o perfil "Público geral": use frases curtas, linguagem simples e direta, sem termos técnicos (ou explique-os), e passos práticos.',
   'health-professional':
     'A pessoa escolheu o perfil "Profissional da saúde": use linguagem técnica, síntese clínica, critérios de avaliação e encaminhamento na rede (SUS, CAPS AD, SAE/CTA, SAMU).',
 };

@@ -142,7 +142,7 @@ async def test_generation_prompt_carries_profile_material_and_history_as_data(se
 
 def test_profile_blocks_differ_only_in_the_profile_part():
     user, pro = system_prompt("user"), system_prompt("health-professional")
-    assert "Usuário comum" in user and "Profissional da saúde" in pro
+    assert "Público geral" in user and "Profissional da saúde" in pro
     base = user.split("## Perfil")[0]
     assert pro.startswith(base)  # one shared base prompt
     assert "diagnóstico diferencial" in user

@@ -40,7 +40,7 @@ describe('envio de mensagens', () => {
     expect(
       await screen.findByText(/Sim\. Misturar álcool com GHB aumenta muito o risco/),
     ).toBeInTheDocument();
-    expect(screen.getByText('Linguagem: Usuário comum')).toBeInTheDocument();
+    expect(screen.getByText('Linguagem: Público geral')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver fontes (3)' })).toBeInTheDocument();
     expect(input()).toHaveValue('');
   });
@@ -169,7 +169,7 @@ describe('interrupção, erro e nova tentativa', () => {
 describe('perfil', () => {
   it('navega pelo seletor com o teclado e persiste a escolha', async () => {
     const { user } = renderApp();
-    const user1 = screen.getByRole('radio', { name: /Usuário comum/ });
+    const user1 = screen.getByRole('radio', { name: /Público geral/ });
     const pro = screen.getByRole('radio', { name: /Profissional da saúde/ });
     expect(user1).toHaveAttribute('aria-checked', 'true');
     expect(pro).toHaveAttribute('tabindex', '-1');
@@ -195,7 +195,7 @@ describe('perfil', () => {
 
     // Numa conversa nova o seletor volta; trocar o perfil ali não altera a conversa anterior.
     await user.click(screen.getByRole('button', { name: 'Nova conversa' }));
-    await user.click(screen.getByRole('radio', { name: /Usuário comum/ }));
+    await user.click(screen.getByRole('radio', { name: /Público geral/ }));
     await user.click(
       within(conversationList()).getByRole('button', { name: /^Misturar álcool com GHB/ }),
     );
@@ -203,7 +203,7 @@ describe('perfil', () => {
     await waitFor(() =>
       expect(screen.getAllByText('Linguagem: Profissional da saúde')).toHaveLength(2),
     );
-    expect(screen.queryByText('Linguagem: Usuário comum')).not.toBeInTheDocument();
+    expect(screen.queryByText('Linguagem: Público geral')).not.toBeInTheDocument();
   });
 });
 
@@ -355,7 +355,7 @@ describe('diálogos', () => {
     expect(
       within(dialog).getByText(/não substitui avaliação ou atendimento profissional/),
     ).toBeInTheDocument();
-    expect(within(dialog).getByText(/Usuário comum:/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Público geral:/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Privacidade' }));
     expect(screen.getByRole('dialog', { name: 'Privacidade e anonimato' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
@@ -485,5 +485,25 @@ describe('rastro do pipeline (modo dev)', () => {
     await user.click(screen.getByRole('button', { name: 'Apagar todas as conversas' }));
     await user.click(screen.getByRole('button', { name: 'Apagar tudo' }));
     expect(sessionStorage.getItem(STORAGE_KEYS.debugTraces)).toBeNull();
+  });
+});
+
+describe('espanhol', () => {
+  it('troca a interface para espanhol e envia o idioma', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await user.click(screen.getByRole('button', { name: /^Idioma/ }));
+    await user.click(screen.getByRole('button', { name: 'Español' }));
+    expect(document.documentElement.lang).toBe('es');
+    expect(
+      screen.getByRole('heading', { level: 1, name: '¿Cómo podemos ayudarte?' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Público general' })).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Tu mensaje' }), 'mi amigo no despierta');
+    await user.keyboard('{Enter}');
+    expect(calls[0]!.request.language).toBe('es');
+    expect(
+      screen.getByRole('heading', { name: 'Si alguien está en riesgo ahora, llama al 192' }),
+    ).toBeInTheDocument();
   });
 });

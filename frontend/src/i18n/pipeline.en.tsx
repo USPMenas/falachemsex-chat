@@ -35,7 +35,7 @@ export const pipelineEn: PipelineMessages = {
   urgency: { none: 'none', medical: 'medical', emotional: 'emotional' },
   levels: { normal: 'normal', attention: 'attention', urgent: 'urgent' },
   coverage: { full: 'full', partial: 'partial', none: 'none' },
-  languages: { 'pt-BR': 'Portuguese', en: 'English' },
+  languages: { 'pt-BR': 'Portuguese', en: 'English', es: 'Spanish' },
   tokens: 'tokens',
 
   steps: {

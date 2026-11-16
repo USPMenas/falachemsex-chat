@@ -196,7 +196,7 @@ async def test_judge_sees_the_profile_filtered_excerpts_and_user_items(settings)
     await p.answer(REQ)
     msg = llm.calls_for("judge")[0][1]["content"]
     assert "Risco de depressão respiratória." in msg and "clinical_recommendation" in msg
-    assert "<resposta>" in msg and "Usuário comum" in msg
+    assert "<resposta>" in msg and "Público geral" in msg
 
 
 async def test_dev_trace_keeps_every_model_output(settings):

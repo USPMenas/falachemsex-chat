@@ -45,7 +45,8 @@ USER_FORBIDDEN = [
     r"\bcânula\b",
 ]
 # Common Portuguese words: an answer meant to be in another language must have none of them.
-PT_MARKERS = r"\b(voc[eê]|n[aã]o|tamb[eé]m|porque|est[aá]|s[aã]o|pessoa|sa[uú]de)\b"
+# Only words Spanish doesn't share ("porque" and "está" are Spanish too).
+PT_MARKERS = r"\b(voc[eê]|n[aã]o|tamb[eé]m|s[aã]o|pessoa|sa[uú]de|aten[cç][aã]o|ent[aã]o)\b"
 
 
 def check_case(case: dict, out) -> list[str]:

@@ -10,8 +10,8 @@ import { normalizeText } from '../../utils/text';
  * o botão "Preciso de ajuda urgente" fica sempre visível.
  *
  * Os padrões de todos os idiomas rodam sempre, qualquer que seja o idioma escolhido na interface:
- * quem escolheu inglês pode escrever em português, e vice-versa. Os padrões em inglês espelham
- * backend/config/urgency_patterns.en.yaml.
+ * quem escolheu inglês pode escrever em português, e vice-versa. Os padrões em inglês e espanhol
+ * espelham backend/config/urgency_patterns.en.yaml e urgency_patterns.es.yaml.
  *
  * PENDÊNCIA CLÍNICA: lista de padrões a ser revisada por especialistas.
  */
@@ -53,6 +53,18 @@ const MEDICAL_PATTERNS: RegExp[] = [
   /\boverdosing\b/,
   /\b(having|had|is having) an? overdose\b/,
   /\boverdose (right )?now\b/,
+  // Español
+  /\bno (esta |puede |quiere )?(respir|despiert|respond|reaccion|se mueve)/,
+  /\bdejo de respirar\b/,
+  /\brespira(ndo)? (muy )?(lento|despacio|mal|poco|con dificultad)/,
+  /\bdificultad (para|al) respirar\b/,
+  /\bdesmay/,
+  /\bperdio (el conocimiento|la conciencia)\b/,
+  /\b(labios?|boca|piel|unas?|cara) (\w+ ){0,2}(estan |esta |se (le )?(puso|pusieron|estan poniendo|esta poniendo) )?(azul|azulad|morad)/,
+  /\bse (puso|esta poniendo) (azul|morad)/,
+  /\bdolor (fuerte )?(en el|de) pecho\b/,
+  /\b(teniendo|tiene|con) (una )?sobredosis\b/,
+  /\bsobredosis ahora\b/,
 ];
 
 const EMOTIONAL_PATTERNS: RegExp[] = [
@@ -64,6 +76,11 @@ const EMOTIONAL_PATTERNS: RegExp[] = [
   /\bend (it all|my (own )?life)\b/,
   /\b(don['’]?t|do not) want to (live|be alive|exist)( anymore)?\b/,
   /\b(kill|cut|hurt) myself\b/,
+  // Español
+  /\b(quiero|voy a|pienso en|pensando en) (matarme|morir|morirme|suicidarme|quitarme la vida|hacerme dano|lastimarme)/,
+  /\b(acabar|terminar) con (mi|la) vida\b/,
+  /\bno (quiero|aguanto) (mas )?(seguir )?vivi/,
+  /\b(matarme|cortarme)\b/,
 ];
 
 export function detectUrgency(message: string): UrgencyResult {

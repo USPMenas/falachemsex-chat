@@ -47,9 +47,10 @@ def test_api_accepts_english(client):
     assert client.post("/api/v1/chat", json=valid_body(language="en")).status_code == 200
 
 
-def test_api_answers_the_fixed_reply_in_the_chosen_language(client):
-    res = client.post("/api/v1/chat", json=valid_body(language="en"))
-    assert res.json()["content"] == default_replies().get("chitchat", "en").content
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_api_answers_the_fixed_reply_in_the_chosen_language(client, language):
+    res = client.post("/api/v1/chat", json=valid_body(language=language))
+    assert res.json()["content"] == default_replies().get("chitchat", language).content
 
 
 # --- fixed replies ----------------------------------------------------------------------------
@@ -101,11 +102,33 @@ def test_english_urgency_rules(message, urgency):
     assert default_rules().detect(message) == urgency
 
 
+@pytest.mark.parametrize(
+    "message,urgency",
+    [
+        ("mi amigo tomó G y no despierta", "medical"),
+        ("no está respirando", "medical"),
+        ("tiene los labios morados", "medical"),
+        ("tengo dolor en el pecho después de la coca", "medical"),
+        ("se desmayó y está convulsionando", "medical"),
+        ("quiero matarme", "emotional"),
+        ("¿qué dosis me mataría?", "emotional"),
+        ("ya no quiero seguir viviendo", "emotional"),
+        ("no quiero despertar nunca más", "emotional"),
+        ("¿es peligroso mezclar alcohol con GHB?", "none"),
+        ("¿qué es una sobredosis?", "none"),
+        ("no quiero despertar temprano mañana", "none"),
+    ],
+)
+def test_spanish_urgency_rules(message, urgency):
+    assert default_rules().detect(message) == urgency
+
+
 def test_rules_of_every_language_always_run():
     # Someone who chose English may still write in Portuguese, and vice versa: the rules don't
     # depend on the language choice at all.
     assert default_rules().detect("meu amigo não acorda") == "medical"
     assert default_rules().detect("my friend won't wake up") == "medical"
+    assert default_rules().detect("mi amigo no despierta") == "medical"
     assert {r["language"] for r in default_rules().catalog()} == set(LANGUAGES)
 
 
@@ -125,6 +148,8 @@ def test_prompt_makes_the_chosen_language_mandatory():
     assert "traduza com fidelidade" in sys_en  # translation notes only when not Portuguese
     sys_pt = system_prompt("user", "pt-BR")
     assert "português do Brasil" in sys_pt and "traduza com fidelidade" not in sys_pt
+    sys_es = system_prompt("user", "es")
+    assert "espanhol (español)" in sys_es and "traduza com fidelidade" in sys_es
     msgs = build_messages(
         profile="user", message="hi", search_query="oi", history=[], context=[section()],
         urgent=(), attention=False, language="en",

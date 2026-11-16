@@ -1,0 +1,55 @@
+# Urgency rules in Spanish (layer 1 of the input guardrail). PENDÊNCIA CLÍNICA: lista a ser
+# revisada pela equipe.
+#
+# Same format and same policy as urgency_patterns.yaml: matched against the message after
+# normalization (lowercase, accents removed, punctuation kept); a match only RAISES urgency.
+# Every language's rules run on every message, whatever language the person picked in the
+# interface: people don't always write in the language they chose.
+
+medical:
+  - pattern: '\bno (esta |puede |quiere )?(respir|despiert|respond|reaccion|se mueve)'
+    example: 'no respira, no despierta, no responde, no reacciona, no se mueve'
+  - pattern: '\bdejo de respirar\b'
+    example: 'dejó de respirar'
+  - pattern: '\brespira(ndo)? (muy )?(lento|despacio|mal|poco|con dificultad)'
+    example: 'respira muy lento, mal, poco o con dificultad'
+  - pattern: '\bdificultad (para|al) respirar\b'
+    example: 'dificultad para respirar'
+  - pattern: '\bdesmay'
+    example: 'se desmayó, desmayado'
+  - pattern: '\binconscien'
+    example: 'inconsciente'
+  - pattern: '\bperdio (el conocimiento|la conciencia)\b'
+    example: 'perdió el conocimiento'
+  - pattern: '\bconvuls'
+    example: 'convulsión, convulsionando'
+  - pattern: '\b(labios?|boca|piel|unas?|cara) (\w+ ){0,2}(estan |esta |se (le )?(puso|pusieron|estan poniendo|esta poniendo) )?(azul|azulad|morad)'
+    example: 'labios, boca, piel, uñas o cara azules o morados'
+  - pattern: '\bse (puso|esta poniendo) (azul|morad)'
+    example: 'se puso azul, se está poniendo morado'
+  - pattern: '\bdolor (fuerte )?(en el|de) pecho\b'
+    example: 'dolor (fuerte) en el pecho'
+  - pattern: '\bsobredosis ahora\b'
+    example: 'sobredosis ahora'
+  - pattern: '\b(teniendo|tiene|con) (una )?sobredosis\b'
+    example: 'está teniendo una sobredosis'
+  - pattern: '\b(echando espuma|temblando entero|temblando todo)'
+    example: 'echando espuma por la boca, temblando entero'
+  - pattern: '\bno (tiene|le siento el|siento el|le encuentro el) pulso\b'
+    example: 'no tiene pulso, no le siento el pulso'
+
+emotional:
+  - pattern: '\b(quiero|voy a|pienso en|pensando en) (matarme|morir|morirme|suicidarme|quitarme la vida|hacerme dano|lastimarme)'
+    example: 'quiero / voy a / pienso en matarme, morir, quitarme la vida, hacerme daño'
+  - pattern: '\bsuicid'
+    example: 'suicidio, suicidarme'
+  - pattern: '\b(acabar|terminar) con (mi|la) vida\b'
+    example: 'acabar con mi vida'
+  - pattern: '\bno (quiero|aguanto) (mas )?(seguir )?vivi'
+    example: 'no quiero / no aguanto seguir viviendo'
+  - pattern: '\b(matarme|cortarme)\b'
+    example: 'matarme, cortarme'
+  - pattern: '\bme (mataria|podria matar|matara)\b'
+    example: 'qué dosis me mataría'
+  - pattern: '\b(no (quiero )?(volver a )?despertar(me)?( nunca)? mas|no (quiero )?(volver a )?despertar(me)? nunca|nunca (mas )?despertar|no (quiero )?volver a despertar)'
+    example: 'no despertar más, no quiero despertar nunca más'

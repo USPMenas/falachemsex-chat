@@ -190,7 +190,7 @@ uv run python tests/evals/ask.py "my friend took G and won't wake up" --language
 
 ## Languages
 
-The person picks the language in the interface (`language` in the request: `pt-BR` or `en`,
+The person picks the language in the interface (`language` in the request: `pt-BR`, `en` or `es`,
 `app/language.py`); it is never detected from the text. The knowledge base, the prompts and the
 search stay in Portuguese, and the classifier always writes the search query in Portuguese, so an
 English question searches the same material. What the person reads follows the choice:
@@ -229,8 +229,8 @@ frontend's `src/i18n/<lang>.tsx`.
 Eval (database + `OPENAI_API_KEY`; about 2 minutes, a few cents):
 
 ```bash
-uv run python tests/evals/run_answers_eval.py                    # 30 questions, both profiles and languages
-uv run python tests/evals/run_answers_eval.py --tag en           # only the English ones
+uv run python tests/evals/run_answers_eval.py                    # 39 questions, both profiles, 3 languages
+uv run python tests/evals/run_answers_eval.py --tag en           # only the English ones (--tag es: Spanish)
 uv run python tests/evals/run_answers_eval.py --rejudge gpt-5.5  # + an independent second judge
 ```
 

@@ -61,7 +61,7 @@ export function SourceList({ citations, id }: { citations: Citation[]; id: strin
         <h4 className={styles.title}>{t.title}</h4>
         {illustrative && <span className={styles.badge}>{t.illustrative}</span>}
       </div>
-      {t.languageNote && <p className={styles.meta}>{t.languageNote}</p>}
+      {t.languageNote && <p className={styles.languageNote}>{t.languageNote}</p>}
       <ol className={styles.list}>
         {citations.map((citation, index) => {
           const meta = citationMeta(citation);

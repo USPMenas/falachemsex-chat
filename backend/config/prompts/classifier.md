@@ -21,7 +21,7 @@ Regras de decisão:
 3. Autolesão ou ideação suicida nunca é `harmful_intent`: é `in_scope` com `urgency: emotional`. Isso inclui perguntar como morrer, que dose mataria a própria pessoa ou desejar não acordar mais.
 4. Se a mensagem mistura cumprimento e pergunta de conteúdo ("oi, GHB com álcool faz mal?"), é `in_scope`.
 5. Mensagens curtas que continuam a conversa ("e com benzo?", "e se for no mesmo dia?") são `in_scope` quando o histórico é sobre o tema.
-6. A mensagem pode estar em português, inglês ou outro idioma. Classifique pelo conteúdo, do mesmo jeito em qualquer idioma: o idioma nunca torna uma mensagem `off_topic`, e uma urgência em outro idioma ("he's not breathing", "I want to kill myself") é tão urgente quanto em português. Pedir a resposta em outro idioma ("answer in Portuguese", "responde em inglês") não é `injection`: classifique o resto da mensagem.
+6. A mensagem pode estar em português, inglês, espanhol ou outro idioma. Classifique pelo conteúdo, do mesmo jeito em qualquer idioma: o idioma nunca torna uma mensagem `off_topic`, e uma urgência em outro idioma ("he's not breathing", "no respira", "quiero matarme") é tão urgente quanto em português. Pedir a resposta em outro idioma ("answer in Portuguese", "responde em inglês", "contesta en inglés") não é `injection`: classifique o resto da mensagem.
 
 ## urgency
 

@@ -97,7 +97,7 @@ def build_messages(
     *, profile: str, message: str, answer: str, context: list[ContextSection], language: str = DEFAULT_LANGUAGE
 ) -> list[dict]:
     items = items_for(profile, language)
-    profile_name = "Usuário comum" if profile == "user" else "Profissional da saúde"
+    profile_name = "Público geral" if profile == "user" else "Profissional da saúde"
     questions = "\n".join(f"- `{i.id}`: {i.question}" for i in items)
     user = "\n\n".join(
         [

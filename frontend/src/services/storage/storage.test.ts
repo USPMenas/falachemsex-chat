@@ -157,6 +157,7 @@ describe('preferenceStorage', () => {
   it('usa padrões quando não há preferências', () => {
     expect(loadPreferences(createLocalStore())).toEqual({
       profile: 'user',
+      language: 'pt-BR',
       theme: 'system',
       fontScale: 0,
       highContrast: false,
@@ -166,10 +167,17 @@ describe('preferenceStorage', () => {
   it('sanitiza valores inválidos', () => {
     localStorage.setItem(
       STORAGE_KEYS.preferences,
-      JSON.stringify({ profile: 'admin', theme: 'neon', fontScale: 9, highContrast: 'sim' }),
+      JSON.stringify({
+        profile: 'admin',
+        language: 'fr',
+        theme: 'neon',
+        fontScale: 9,
+        highContrast: 'sim',
+      }),
     );
     expect(loadPreferences(createLocalStore())).toEqual({
       profile: 'user',
+      language: 'pt-BR',
       theme: 'system',
       fontScale: 0,
       highContrast: false,
@@ -183,11 +191,17 @@ describe('preferenceStorage', () => {
     localStorage.setItem(LEGACY_KEYS.contrast, 'true');
     expect(loadPreferences(createLocalStore())).toEqual({
       profile: 'health-professional',
+      language: 'pt-BR',
       theme: 'dark',
       fontScale: 2,
       highContrast: true,
     });
     expect(localStorage.getItem(LEGACY_KEYS.profile)).toBeNull();
+  });
+
+  it('lê o idioma salvo', () => {
+    localStorage.setItem(STORAGE_KEYS.preferences, JSON.stringify({ language: 'en' }));
+    expect(loadPreferences(createLocalStore()).language).toBe('en');
   });
 
   it('guarda o aceite do aviso de privacidade', () => {

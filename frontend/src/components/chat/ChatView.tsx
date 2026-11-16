@@ -8,6 +8,7 @@ import { MessageList } from './MessageList';
 import { PrivacyNotice } from './PrivacyNotice';
 import { ProfileSelector } from './ProfileSelector';
 import styles from './ChatView.module.css';
+import { useT } from '../../i18n';
 
 const NEW_CONVERSATION_KEY = '__new__';
 const STICK_THRESHOLD = 80;
@@ -15,6 +16,7 @@ const STICK_THRESHOLD = 80;
 export function ChatView() {
   const chat = useChatContext();
   const ui = useUi();
+  const t = useT();
   const { preferences, update } = usePreferencesContext();
   const conversation = chat.activeConversation;
   const messages = conversation?.messages ?? [];
@@ -89,7 +91,7 @@ export function ChatView() {
               busy={generating}
               onRetry={(messageId) => void chat.retry(conversation.id, messageId)}
               onFeedback={(messageId, value) => chat.setFeedback(conversation.id, messageId, value)}
-              onCopied={() => ui.announce('Resposta copiada.')}
+              onCopied={() => ui.announce(t.status.copied)}
             />
           ) : (
             <EmptyState />
@@ -100,10 +102,7 @@ export function ChatView() {
       <div className={styles.bottom}>
         <div className={styles.bottomInner}>
           {chat.serviceMode === 'direct' && (
-            <p className={styles.devBanner}>
-              Modo de desenvolvimento: respostas geradas pela OpenAI a partir da pasta{' '}
-              <code>knowledge/</code>. Não use dados pessoais reais.
-            </p>
+            <p className={styles.devBanner}>{t.chat.devBanner('knowledge/')}</p>
           )}
           {!ui.privacyAcknowledged && (
             <PrivacyNotice

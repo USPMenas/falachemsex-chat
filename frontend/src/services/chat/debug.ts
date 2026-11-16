@@ -70,6 +70,7 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
                     urgency: str(o.urgency, 'medical'),
                     pattern: o.pattern,
                     example: str(o.example),
+                    language: str(o.language, 'pt-BR'),
                   },
                 ]
               : [];
@@ -199,6 +200,7 @@ export function parseDebug(raw: unknown): PipelineDebug | undefined {
     totalMs: num(d.total_ms),
     question: typeof d.question === 'string' ? d.question : undefined,
     profile: typeof d.profile === 'string' ? d.profile : undefined,
+    language: typeof d.language === 'string' ? d.language : undefined,
     stagesMs,
     guardrail,
     retrieval,

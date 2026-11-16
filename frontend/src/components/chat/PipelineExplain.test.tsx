@@ -5,6 +5,7 @@ import answerTrace from '../../test/fixtures/debug-answer.json';
 import fixedTrace from '../../test/fixtures/debug-fixed.json';
 import { ChecksExplain, TriageExplain } from './PipelineExplain';
 import { explainChecks, explainRules, explainTriage } from './pipelineExplain';
+import { messagesFor } from '../../i18n';
 
 const answer = parseDebug(answerTrace)!;
 const fixed = parseDebug(fixedTrace)!;
@@ -160,6 +161,27 @@ describe('explainRules', () => {
     expect(r.result).toBe(
       'Nesta pergunta, as regras acharam "desmaiou, desmaio": emergência médica.',
     );
+  });
+
+  it('mostra as regras do idioma da tela e cita as dos outros idiomas', () => {
+    const both = [
+      ...catalog.map((r) => ({ ...r, language: 'pt-BR' })),
+      { urgency: 'medical', pattern: '\\bunconscious\\b', example: 'unconscious', language: 'en' },
+    ];
+    const debug = withGuardrail({ rulesCatalog: both, rulesPattern: catalog[0]!.pattern });
+    const en = explainRules(debug, messagesFor('en').pipeline, 'en')!;
+    // A regra em português que casou continua visível, junto com as do inglês.
+    expect(en.groups[0]!.items.map((i) => i.example)).toEqual(['parou de respirar', 'unconscious']);
+    expect(en.otherLanguages).toMatch(/Portuguese/);
+    expect(en.result).toBe(
+      'In this question, the rules found "parou de respirar": medical emergency.',
+    );
+    const pt = explainRules(debug)!;
+    expect(pt.groups[0]!.items.map((i) => i.example)).toEqual([
+      'parou de respirar',
+      'desmaiou, desmaio',
+    ]);
+    expect(pt.otherLanguages).toMatch(/inglês/);
   });
 
   it('sem catálogo (backend antigo): não mostra a lista', () => {

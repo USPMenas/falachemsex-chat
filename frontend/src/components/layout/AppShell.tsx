@@ -10,15 +10,17 @@ import { Sidebar } from './Sidebar';
 import styles from './AppShell.module.css';
 
 import { MESSAGE_INPUT_ID } from '../../app/ids';
+import { useT } from '../../i18n';
 
 export function AppShell() {
   const ui = useUi();
+  const t = useT();
   const { serviceMode, persistent } = useChatContext();
 
   return (
     <div className={styles.shell}>
       <a href={`#${MESSAGE_INPUT_ID}`} className={styles.skipLink}>
-        Pular para o campo de mensagem
+        {t.shell.skipLink}
       </a>
       <MobileDrawer>
         <Sidebar />

@@ -6,6 +6,7 @@ const request: ChatRequest = {
   conversationId: 'conv_1',
   message: 'Misturar álcool com GHB é perigoso?',
   profile: 'user',
+  language: 'pt-BR',
   history: [],
 };
 

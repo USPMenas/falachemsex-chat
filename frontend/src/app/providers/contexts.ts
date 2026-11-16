@@ -8,6 +8,8 @@ import type { KeyValueStore } from '../../services/storage/storageDriver';
 export interface Services {
   chatService: ChatService;
   store: KeyValueStore;
+  /** sessionStorage: os rastros do pipeline (modo dev) sobrevivem ao recarregamento. */
+  sessionStore: KeyValueStore;
   /** Intervalo entre blocos ao revelar uma resposta. `undefined` = padrão (respeita movimento reduzido). */
   revealDelayMs?: number;
 }

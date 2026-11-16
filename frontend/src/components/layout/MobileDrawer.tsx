@@ -3,6 +3,7 @@ import { useUi } from '../../app/providers/contexts';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { DRAWER_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { DRAWER_ID } from '../../app/ids';
+import { useT } from '../../i18n';
 import styles from './MobileDrawer.module.css';
 
 /**
@@ -11,6 +12,7 @@ import styles from './MobileDrawer.module.css';
  */
 export function MobileDrawer({ children }: { children: ReactNode }) {
   const { drawerOpen, setDrawerOpen } = useUi();
+  const t = useT();
   const isMobile = useMediaQuery(DRAWER_QUERY);
   const ref = useRef<HTMLDivElement>(null);
   const modal = isMobile && drawerOpen;
@@ -30,7 +32,7 @@ export function MobileDrawer({ children }: { children: ReactNode }) {
         ref={ref}
         id={DRAWER_ID}
         className={`${styles.drawer} ${isMobile ? styles.mobile : ''} ${modal ? styles.open : ''}`}
-        {...(modal ? { role: 'dialog', 'aria-modal': true, 'aria-label': 'Conversas' } : {})}
+        {...(modal ? { role: 'dialog', 'aria-modal': true, 'aria-label': t.shell.drawer } : {})}
         inert={isMobile && !drawerOpen ? true : undefined}
         data-chrome
       >

@@ -7,6 +7,7 @@ const req = (message: string, profile: ChatRequest['profile'] = 'user'): ChatReq
   conversationId: 'c',
   message,
   profile,
+  language: 'pt-BR',
   history: [],
 });
 

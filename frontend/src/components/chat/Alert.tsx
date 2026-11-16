@@ -1,14 +1,9 @@
 import type { ReactNode } from 'react';
 import { AlertCircle, AlertTriangle, Info, Phone } from 'lucide-react';
+import { useT } from '../../i18n';
 import styles from './Alert.module.css';
 
 export type AlertLevel = 'info' | 'attention' | 'urgent';
-
-const PREFIX: Record<AlertLevel, string> = {
-  info: 'Informação',
-  attention: 'Atenção',
-  urgent: 'Urgência',
-};
 
 interface AlertProps {
   level: AlertLevel;
@@ -23,6 +18,8 @@ interface AlertProps {
  * (aria-label) e, na urgência, pelo prefixo escrito — não apenas pela cor.
  */
 export function Alert({ level, title, children, callToAction = level === 'urgent' }: AlertProps) {
+  const t = useT().alerts;
+  const PREFIX = t.prefix;
   const Icon = level === 'urgent' ? AlertTriangle : level === 'attention' ? AlertCircle : Info;
   return (
     <div role="note" aria-label={PREFIX[level]} className={`${styles.alert} ${styles[level]}`}>
@@ -34,7 +31,7 @@ export function Alert({ level, title, children, callToAction = level === 'urgent
       {callToAction && (
         <a href="tel:192" className={styles.call}>
           <Phone aria-hidden="true" size={17} strokeWidth={2.2} />
-          Ligar para o SAMU · 192
+          {t.call}
         </a>
       )}
     </div>

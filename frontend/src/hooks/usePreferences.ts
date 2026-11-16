@@ -31,7 +31,7 @@ export interface PreferencesApi {
   resetAccessibility: () => void;
 }
 
-/** Preferências persistidas + aplicação dos atributos no <html> (tema, fonte, contraste). */
+/** Preferências persistidas + aplicação dos atributos no <html> (tema, fonte, contraste, idioma). */
 export function usePreferences(store: KeyValueStore): PreferencesApi {
   const [preferences, setPreferences] = useState<Preferences>(() => loadPreferences(store));
   const prefersDark = useSyncExternalStore(subscribeDark, systemPrefersDark, () => false);
@@ -46,11 +46,13 @@ export function usePreferences(store: KeyValueStore): PreferencesApi {
     html.dataset.theme = resolvedTheme;
     html.dataset.font = String(preferences.fontScale);
     html.dataset.contrast = preferences.highContrast ? 'high' : 'normal';
+    // Leitores de tela escolhem a voz (e a pronúncia) por este atributo.
+    html.lang = preferences.language;
     html.style.colorScheme = resolvedTheme;
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', resolvedTheme === 'dark' ? '#060040' : '#07004D');
-  }, [resolvedTheme, preferences.fontScale, preferences.highContrast]);
+  }, [resolvedTheme, preferences.fontScale, preferences.highContrast, preferences.language]);
 
   const update = useCallback((patch: Partial<Preferences>) => {
     setPreferences((prev) => ({ ...prev, ...patch }));

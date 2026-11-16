@@ -3,6 +3,7 @@ import { AssistantMessage } from './AssistantMessage';
 import { EmergencyCallout } from './EmergencyCallout';
 import { UserMessage } from './UserMessage';
 import { showImmediatePanel } from './urgency';
+import { useT } from '../../i18n';
 import styles from './Messages.module.css';
 
 interface MessageListProps {
@@ -20,8 +21,9 @@ export function MessageList({
   onFeedback,
   onCopied,
 }: MessageListProps) {
+  const t = useT();
   return (
-    <ol aria-label="Mensagens da conversa" className={styles.list}>
+    <ol aria-label={t.chat.messagesLabel} className={styles.list}>
       {conversation.messages.map((message, i) => (
         <li key={message.id} className={styles.item}>
           {message.role === 'user' ? (

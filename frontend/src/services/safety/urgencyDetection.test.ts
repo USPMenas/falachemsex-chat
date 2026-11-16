@@ -11,9 +11,20 @@ describe('detectUrgency', () => {
     'Ele desmaiou depois do G',
     'acho que ele está tendo uma overdose',
     'sinto dor no peito forte',
+    "my friend took G and won't wake up",
+    "he's not breathing",
+    'his lips are turning blue',
+    'I have chest pain after using coke',
   ])('marca "%s" como urgência médica', (text) => {
     expect(detectUrgency(text)).toEqual({ urgent: true, category: 'medical' });
   });
+
+  it.each(['I want to kill myself', "I don't want to live anymore"])(
+    'marca "%s" (inglês) como urgência emocional',
+    (text) => {
+      expect(detectUrgency(text)).toEqual({ urgent: true, category: 'emotional' });
+    },
+  );
 
   it('marca sofrimento emocional grave para mostrar o CVV', () => {
     expect(detectUrgency('estou pensando em tirar minha vida')).toEqual({
@@ -26,6 +37,8 @@ describe('detectUrgency', () => {
     'Quais são os sinais de uma overdose?',
     'Misturar álcool com GHB é perigoso?',
     'Como funciona a prevenção combinada?',
+    'Is it dangerous to mix alcohol and GHB?',
+    'he is breathing fine now',
   ])('não marca a pergunta informativa "%s"', (text) => {
     expect(detectUrgency(text).urgent).toBe(false);
   });

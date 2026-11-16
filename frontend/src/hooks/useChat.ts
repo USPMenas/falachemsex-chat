@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatRequest, ChatService } from '../types/api';
+import type { Language, Messages } from '../i18n';
 import type { Conversation, Message, UserProfile } from '../types/chat';
 import type { ConversationAction } from './useConversations';
 import { buildHistory } from '../services/chat/history';
@@ -21,6 +22,10 @@ export interface Generation {
 export interface UseChatOptions {
   service: ChatService;
   profile: UserProfile;
+  /** Idioma atual: vai em cada pedido (inclusive em "Tentar novamente"). */
+  language: Language;
+  /** Textos dos anúncios e erros, no idioma atual. */
+  messages: Messages;
   conversations: Conversation[];
   activeConversationId: string | null;
   dispatch: (action: ConversationAction) => void;
@@ -90,11 +95,11 @@ export function useChat(options: UseChatOptions): ChatApi {
 
   const run = useCallback(
     async (conversationId: string, messageId: string, request: ChatRequest) => {
-      const { service, dispatch, announce, revealDelayMs } = latest.current;
+      const { service, dispatch, announce, revealDelayMs, messages: t } = latest.current;
       const controller = new AbortController();
       current.current = { conversationId, messageId, controller };
       setGeneration({ conversationId, messageId });
-      announce('Gerando resposta…');
+      announce(t.status.generating);
       const update = (fn: (m: Message) => Message, touch = false) =>
         dispatch({
           type: 'updateMessage',
@@ -128,15 +133,11 @@ export function useChat(options: UseChatOptions): ChatApi {
           }),
           true,
         );
-        announce(
-          response.safetyLevel === 'urgent'
-            ? 'Resposta pronta. Contém orientação de urgência.'
-            : 'Resposta pronta.',
-        );
+        announce(response.safetyLevel === 'urgent' ? t.status.readyUrgent : t.status.ready);
       } catch (error) {
         if (controller.signal.aborted || isAbortError(error)) return;
-        update((m) => ({ ...m, status: 'error', errorMessage: toUserMessage(error) }), true);
-        announce('Não foi possível gerar a resposta.', 'assertive');
+        update((m) => ({ ...m, status: 'error', errorMessage: toUserMessage(error, t) }), true);
+        announce(t.status.failed, 'assertive');
       } finally {
         finish(controller);
       }
@@ -182,15 +183,13 @@ export function useChat(options: UseChatOptions): ChatApi {
       });
       if (urgency.urgent) {
         onUrgency?.(urgency);
-        announce(
-          'Possível situação de urgência. Se alguém corre risco agora, ligue 192 para o SAMU.',
-          'assertive',
-        );
+        announce(latest.current.messages.status.urgent, 'assertive');
       }
       await run(conversation.id, assistantMessage.id, {
         conversationId: conversation.id,
         message: text,
         profile,
+        language: latest.current.language,
         history,
       });
       return true;
@@ -213,7 +212,7 @@ export function useChat(options: UseChatOptions): ChatApi {
       }),
     });
     finish(gen.controller);
-    latest.current.announce('Resposta interrompida.');
+    latest.current.announce(latest.current.messages.status.stopped);
   }, [finish]);
 
   const retry = useCallback(
@@ -243,6 +242,7 @@ export function useChat(options: UseChatOptions): ChatApi {
         conversationId,
         message: question.content,
         profile,
+        language: latest.current.language,
         history: buildHistory(conversation.messages.slice(0, index - 1)),
       });
     },

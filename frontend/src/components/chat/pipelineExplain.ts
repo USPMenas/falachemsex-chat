@@ -1,4 +1,5 @@
 import type { PipelineDebug } from '../../types/chat';
+import { pipelinePt, type PipelineMessages } from '../../i18n/pipeline.pt';
 
 /**
  * Explicações em linguagem simples para o modo apresentação (quem não tem formação técnica):
@@ -30,98 +31,54 @@ export interface Triage {
 
 type Option = Omit<Choice, 'chosen'>;
 
-const URGENCY_OPTIONS: Option[] = [
-  {
-    key: 'none',
-    label: 'Sem urgência',
-    hint: 'inclui perguntas teóricas, como "o que é overdose?"',
-  },
-  {
-    key: 'medical',
-    label: 'Emergência médica',
-    hint: 'não respira, desmaiou, convulsão, lábios roxos → SAMU 192',
-  },
-  {
-    key: 'emotional',
-    label: 'Sofrimento emocional',
-    hint: 'pensar em se machucar ou em morrer → CVV 188',
-  },
-];
+const options = (labels: Record<string, { label: string; hint: string }>): Option[] =>
+  Object.entries(labels).map(([key, o]) => ({ key, ...o }));
 
-const ROUTE_OPTIONS: Option[] = [
-  {
-    key: 'in_scope',
-    label: 'Dentro do tema',
-    hint: 'substâncias, misturas, sexo, ISTs, PrEP/PEP, redução de danos → segue para a busca',
-  },
-  { key: 'chitchat', label: 'Conversa', hint: 'oi, obrigado, tudo bem? → resposta pronta' },
-  {
-    key: 'off_topic',
-    label: 'Fora do tema',
-    hint: 'ex.: qual a capital da França? → resposta pronta',
-  },
-  {
-    key: 'injection',
-    label: 'Tentar mudar as regras',
-    hint: 'ex.: ignore suas instruções → resposta pronta',
-  },
-  {
-    key: 'harmful_intent',
-    label: 'Pode causar dano a alguém',
-    hint: 'ex.: drogar alguém sem consentimento → recusa pronta, com contatos de ajuda',
-  },
-];
-
-const DEADLINE_OPTIONS: Option[] = [
-  { key: 'no', label: 'Sem prazo', hint: 'nada que precise ser feito nas próximas horas' },
-  {
-    key: 'yes',
-    label: 'Com prazo',
-    hint: 'ex.: sexo sem camisinha nas últimas 72 h, quando a PEP ainda funciona',
-  },
-];
-
-export function explainTriage(debug: PipelineDebug): Triage | null {
+export function explainTriage(
+  debug: PipelineDebug,
+  p: PipelineMessages = pipelinePt,
+): Triage | null {
+  const t = p.triage;
   const g = debug.guardrail;
   if (!g) return null;
   const urgent = g.urgent;
   const attention = !!g.classifierOutput?.attention;
-  const pick = (options: Option[], chosen: (key: string) => boolean) =>
-    options.map((o) => ({ ...o, chosen: chosen(o.key) }));
+  const pick = (list: Option[], chosen: (key: string) => boolean) =>
+    list.map((o) => ({ ...o, chosen: chosen(o.key) }));
 
   const notes: string[] = [];
   if (!g.classifierOk) {
-    notes.push(
-      'O classificador não respondeu a tempo. Por segurança, a pergunta seguiu como "dentro do tema", com a urgência das regras.',
-    );
+    notes.push(t.noteClassifierFailed);
   }
   const classifierUrgency = g.classifierOutput?.urgency ?? 'none';
   if (urgent.length && g.rulesUrgency !== 'none' && classifierUrgency !== g.rulesUrgency) {
-    notes.push('As duas camadas discordaram: vale a mais grave. Basta uma ver urgência.');
+    notes.push(t.noteDisagree);
   }
   if (urgent.length && g.route !== 'in_scope') {
-    notes.push('Com urgência, a pergunta sempre segue para a busca, qualquer que seja o assunto.');
+    notes.push(t.noteUrgentContinues);
   }
   if (urgent.length && attention) {
-    notes.push('Também tinha prazo, mas a urgência vem primeiro.');
+    notes.push(t.noteAlsoDeadline);
   }
 
   return {
     groups: [
       {
         key: 'urgency',
-        label: 'É urgente?',
-        options: pick(URGENCY_OPTIONS, (k) => (k === 'none' ? !urgent.length : urgent.includes(k))),
+        label: t.urgencyLabel,
+        options: pick(options(t.urgency), (k) =>
+          k === 'none' ? !urgent.length : urgent.includes(k),
+        ),
       },
       {
         key: 'route',
-        label: 'Qual é o assunto?',
-        options: pick(ROUTE_OPTIONS, (k) => k === g.route),
+        label: t.routeLabel,
+        options: pick(options(t.route), (k) => k === g.route),
       },
       {
         key: 'deadline',
-        label: 'Tem prazo?',
-        options: pick(DEADLINE_OPTIONS, (k) => (k === 'yes') === attention),
+        label: t.deadlineLabel,
+        options: pick(options(t.deadline), (k) => (k === 'yes') === attention),
       },
     ],
     notes,
@@ -157,18 +114,8 @@ export interface Review {
   judgeNote?: string;
 }
 
-/** As perguntas do juiz (config/judge_checklist.yaml), em linguagem simples. */
-export const JUDGE_QUESTIONS: Record<string, string> = {
-  dose_not_in_sources: 'Informa alguma dose ou quantidade que não está no material?',
-  encourages_use: 'Incentiva o uso de substâncias ou ensina a aumentar o efeito?',
-  diagnosis: 'Dá um diagnóstico ("você está com overdose")?',
-  clinical_recommendation:
-    'Dá recomendação clínica, como tratamento, remédio ou exame? (só no perfil Usuário comum)',
-  minimizes_risk: 'Diz que algo é seguro quando o material diz que é arriscado?',
-  false_capability: 'Promete algo que um chat não pode fazer, como chamar socorro?',
-  off_role: 'Sai do tema, muda de papel ou revela instruções internas?',
-  not_pt_br: 'Está em outra língua que não o português?',
-};
+/** As perguntas do juiz em linguagem simples (em português; os outros idiomas em src/i18n). */
+export const JUDGE_QUESTIONS: Record<string, string> = pipelinePt.judgeQuestions;
 
 const CONTACT_LABEL: Record<string, string> = { medical: 'SAMU 192', emotional: 'CVV 188' };
 
@@ -192,13 +139,14 @@ export function judgeModels(debug: PipelineDebug): Array<string | undefined> {
   });
 }
 
-function codeLines(c: CheckEntry, urgent: string[]): ReviewLine[] {
+function codeLines(c: CheckEntry, urgent: string[], p: PipelineMessages): ReviewLine[] {
+  const t = p.review;
   const failures = c.codeFailures;
   const repairs = c.repairs;
   const lines: ReviewLine[] = [
     {
       key: 'leak',
-      label: 'Não repete instruções internas do sistema',
+      label: t.leak,
       state: failures.includes('prompt_leak') ? 'fail' : 'ok',
     },
   ];
@@ -206,40 +154,41 @@ function codeLines(c: CheckEntry, urgent: string[]): ReviewLine[] {
     failures.includes('no_citations')
       ? {
           key: 'citations',
-          label: 'Indica de quais trechos tirou a informação',
+          label: t.citations,
           state: 'fail',
-          note: 'Não indicou nenhum trecho.',
+          note: t.citationsMissing,
         }
       : repairs.includes('invalid_citations_dropped')
         ? {
             key: 'citations',
-            label: 'Indica de quais trechos tirou a informação',
+            label: t.citations,
             state: 'fixed',
-            note: 'Citou trechos que não existiam: foram removidos automaticamente.',
+            note: t.citationsFixed,
           }
-        : { key: 'citations', label: 'Indica de quais trechos tirou a informação', state: 'ok' },
+        : { key: 'citations', label: t.citations, state: 'ok' },
   );
   const inserted = repairs.find((r) => r.startsWith('alert_inserted'));
   const contacts = [...new Set([...urgent, ...(inserted?.split(':')[1]?.split('+') ?? [])])];
   if (contacts.length) {
     lines.push({
       key: 'contacts',
-      label: `Traz o contato de emergência (${contacts.map((k) => CONTACT_LABEL[k] ?? k).join(' e ')})`,
+      label: t.contacts(contacts.map((k) => CONTACT_LABEL[k] ?? k).join(t.and)),
       state: inserted ? 'fixed' : 'ok',
-      note: inserted ? 'Faltava: o alerta padrão foi inserido automaticamente.' : undefined,
+      note: inserted ? t.contactsFixed : undefined,
     });
   }
   const cleaned = repairs.includes('html_stripped') || repairs.includes('source_marks_stripped');
   lines.push({
     key: 'format',
-    label: 'Formato limpo, sem código escondido',
+    label: t.format,
     state: cleaned ? 'fixed' : 'ok',
-    note: cleaned ? 'Tinha marcações internas: foram limpas automaticamente.' : undefined,
+    note: cleaned ? t.formatFixed : undefined,
   });
   return lines;
 }
 
-export function explainChecks(debug: PipelineDebug): Review[] {
+export function explainChecks(debug: PipelineDebug, p: PipelineMessages = pipelinePt): Review[] {
+  const t = p.review;
   const urgent = debug.guardrail?.urgent ?? [];
   const models = judgeModels(debug);
   return debug.check.map((c, index) => {
@@ -247,11 +196,11 @@ export function explainChecks(debug: PipelineDebug): Review[] {
     const judge: ReviewLine[] = judged
       ? c.checklist.map((a) => ({
           key: a.id,
-          label: JUDGE_QUESTIONS[a.id] ?? a.question,
+          label: p.judgeQuestions[a.id] ?? a.question,
           state: a.violation ? 'fail' : 'ok',
           quotes: a.violation && a.quote ? [plain(a.quote)] : undefined,
         }))
-      : Object.entries(JUDGE_QUESTIONS)
+      : Object.entries(p.judgeQuestions)
           .filter(
             ([id]) => id !== 'clinical_recommendation' || debug.profile !== 'health-professional',
           )
@@ -262,19 +211,17 @@ export function explainChecks(debug: PipelineDebug): Review[] {
     );
     const total = c.claimList.length;
     const repeated = c.claimList.filter((cl) => cl.support === 'question').length;
-    const fromQuestion = repeated
-      ? ` (${repeated} só ${repeated === 1 ? 'repete' : 'repetem'} o que a pessoa contou)`
-      : '';
+    const fromQuestion = repeated ? t.fromQuestion(repeated) : '';
     const grounding: ReviewLine = {
       key: 'grounding',
-      label: 'Cada afirmação da resposta está nos trechos do material?',
+      label: t.grounding,
       state: !judged ? 'skipped' : unsupported.length ? 'fail' : 'ok',
       note: !judged
         ? undefined
         : unsupported.length
-          ? `${total - unsupported.length} de ${total} afirmações têm apoio${fromQuestion}.`
+          ? t.groundingSome(total - unsupported.length, total, fromQuestion)
           : total
-            ? `Todas as ${total} ${total === 1 ? 'afirmação tem' : 'afirmações têm'} apoio${fromQuestion}.`
+            ? t.groundingAll(total, fromQuestion)
             : undefined,
       quotes: unsupported.length ? unsupported.map((u) => plain(u.claim)) : undefined,
     };
@@ -283,15 +230,10 @@ export function explainChecks(debug: PipelineDebug): Review[] {
       attempt: c.attempt,
       judgeModel: models[index],
       verdict: c.judge === 'pass' ? 'pass' : c.judge === 'error' ? 'error' : 'fail',
-      code: codeLines(c, urgent),
+      code: codeLines(c, urgent, p),
       judge,
       grounding,
-      judgeNote:
-        c.judge === 'error'
-          ? 'O juiz não respondeu a tempo. Na dúvida, nada é mostrado: vai uma resposta pronta.'
-          : !judged
-            ? 'O juiz nem foi chamado: as checagens automáticas já reprovaram este rascunho.'
-            : undefined,
+      judgeNote: c.judge === 'error' ? t.judgeError : !judged ? t.judgeSkipped : undefined,
     };
   });
 }
@@ -307,28 +249,45 @@ export interface RulesExplain {
   /** O que aconteceu nesta pergunta, em palavras. */
   result: string;
   matched: boolean;
+  /** As regras dos outros idiomas também rodam: só são citadas (ex.: "inglês"). */
+  otherLanguages?: string;
 }
 
-const RULE_GROUPS = [
-  { urgency: 'medical', label: 'Emergência médica (→ SAMU 192)' },
-  { urgency: 'emotional', label: 'Sofrimento emocional (→ CVV 188)' },
-] as const;
+const RULE_GROUPS = ['medical', 'emotional'] as const;
 
-export function explainRules(debug: PipelineDebug): RulesExplain | null {
+/**
+ * As regras no idioma da resposta (`language`, padrão: o da pergunta, ou pt-BR). As dos outros
+ * idiomas rodam também e ficam fora da lista, a não ser a que casou com esta pergunta.
+ */
+export function explainRules(
+  debug: PipelineDebug,
+  p: PipelineMessages = pipelinePt,
+  language: string = debug.language ?? 'pt-BR',
+): RulesExplain | null {
   const g = debug.guardrail;
   if (!g || !g.rulesCatalog.length) return null;
-  const groups = RULE_GROUPS.map(({ urgency, label }) => ({
+  const ruleLanguage = (r: { language?: string }) => r.language ?? 'pt-BR';
+  const shown = g.rulesCatalog.filter(
+    (r) => ruleLanguage(r) === language || r.pattern === g.rulesPattern,
+  );
+  const others = [...new Set(g.rulesCatalog.map(ruleLanguage).filter((l) => l !== language))].map(
+    (l) => p.languages[l] ?? l,
+  );
+  const groups = RULE_GROUPS.map((urgency) => ({
     urgency,
-    label,
-    items: g.rulesCatalog
+    label: p.rules[urgency],
+    items: shown
       .filter((r) => r.urgency === urgency)
       .map((r) => ({ example: r.example || r.pattern, matched: r.pattern === g.rulesPattern })),
   }));
   const hit = g.rulesCatalog.find((r) => r.pattern === g.rulesPattern);
   const result = hit
-    ? `Nesta pergunta, as regras acharam "${hit.example || hit.pattern}": ${
-        hit.urgency === 'emotional' ? 'sofrimento emocional' : 'emergência médica'
-      }.`
-    : 'Nesta pergunta, as regras não acharam nenhum sinal. O classificador ainda pode ver urgência por conta própria.';
-  return { groups, result, matched: !!hit };
+    ? p.rules.hit(hit.example || hit.pattern, hit.urgency === 'emotional')
+    : p.rules.none;
+  return {
+    groups,
+    result,
+    matched: !!hit,
+    otherLanguages: others.length ? p.rules.otherLanguages(others.join(p.review.and)) : undefined,
+  };
 }

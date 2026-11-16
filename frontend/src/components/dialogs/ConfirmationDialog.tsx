@@ -3,6 +3,7 @@ import { Dialog } from '../common/Dialog';
 import type { ConfirmRequest } from '../../app/providers/contexts';
 import buttons from '../common/Button.module.css';
 import styles from './dialogs.module.css';
+import { useT } from '../../i18n';
 
 export function ConfirmationDialog({
   request,
@@ -12,6 +13,7 @@ export function ConfirmationDialog({
   onClose: () => void;
 }) {
   const descId = useId();
+  const t = useT();
   return (
     <Dialog
       title={request.title}
@@ -27,7 +29,7 @@ export function ConfirmationDialog({
       </p>
       <div className={styles.actions}>
         <button type="button" data-cancel className={buttons.secondary} onClick={onClose}>
-          Cancelar
+          {t.dialog.cancel}
         </button>
         <button
           type="button"

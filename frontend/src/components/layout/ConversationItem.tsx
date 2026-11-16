@@ -3,6 +3,7 @@ import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import type { Conversation } from '../../types/chat';
 import { useDismiss } from '../../hooks/useDismiss';
 import { RENAME_MAX } from '../../utils/text';
+import { useT } from '../../i18n';
 import styles from './Sidebar.module.css';
 
 interface ConversationItemProps {
@@ -20,6 +21,7 @@ export function ConversationItem({
   onRename,
   onDelete,
 }: ConversationItemProps) {
+  const t = useT().conversation;
   const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(conversation.title);
@@ -82,7 +84,7 @@ export function ConversationItem({
       {editing ? (
         <div className={styles.renameWrap}>
           <label htmlFor={inputId} className="visually-hidden">
-            Novo nome da conversa
+            {t.renameLabel}
           </label>
           <input
             id={inputId}
@@ -115,13 +117,13 @@ export function ConversationItem({
           >
             <span aria-hidden="true" className={styles.dot} />
             <span className={styles.itemTitle}>{conversation.title}</span>
-            {active && <span className="visually-hidden">(conversa atual)</span>}
+            {active && <span className="visually-hidden">{t.current}</span>}
           </button>
           <button
             ref={triggerRef}
             type="button"
             className={styles.itemMenuButton}
-            aria-label={`Opções da conversa ${conversation.title}`}
+            aria-label={t.options(conversation.title)}
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? menuId : undefined}
@@ -136,7 +138,7 @@ export function ConversationItem({
           ref={menuRef}
           id={menuId}
           role="menu"
-          aria-label={`Ações da conversa ${conversation.title}`}
+          aria-label={t.actions(conversation.title)}
           className={styles.menu}
           onKeyDown={onMenuKeyDown}
           tabIndex={-1}
@@ -149,7 +151,7 @@ export function ConversationItem({
             onClick={startRename}
           >
             <Pencil aria-hidden="true" size={17} />
-            Renomear
+            {t.rename}
           </button>
           <button
             type="button"
@@ -164,7 +166,7 @@ export function ConversationItem({
             }}
           >
             <Trash2 aria-hidden="true" size={17} />
-            Excluir
+            {t.delete}
           </button>
         </div>
       )}

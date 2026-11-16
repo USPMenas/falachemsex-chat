@@ -1,3 +1,4 @@
+import type { Language } from '../i18n/languages';
 import type { Citation, ContentBlock, PipelineDebug, SafetyLevel, UserProfile } from './chat';
 
 /** Corpo de POST /api/v1/chat. */
@@ -5,6 +6,8 @@ export interface ChatRequest {
   conversationId: string;
   message: string;
   profile: UserProfile;
+  /** Idioma escolhido na interface: o backend responde nele. */
+  language: Language;
   history: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 

@@ -1,16 +1,15 @@
+import { useT } from '../../i18n';
 import styles from './EmptyState.module.css';
 
 /** Estado inicial: apenas o convite, centralizado no espaço livre. */
 export function EmptyState() {
+  const t = useT().chat;
   return (
     <section aria-labelledby="empty-title" className={styles.empty}>
       <h1 id="empty-title" className={styles.title}>
-        Como podemos ajudar?
+        {t.emptyTitle}
       </h1>
-      <p className={styles.lead}>
-        Converse de forma anônima sobre substâncias, interações, redução de danos, prevenção e
-        cuidados relacionados ao chemsex.
-      </p>
+      <p className={styles.lead}>{t.emptyLead}</p>
     </section>
   );
 }

@@ -200,7 +200,7 @@ export function loadConversations(
 }
 
 export function saveConversations(store: KeyValueStore, state: ConversationState): WriteResult {
-  // The dev pipeline trace (`debug`) stays in memory only.
+  // The dev pipeline trace (`debug`) goes to sessionStorage instead (debugStorage.ts).
   const conversations = state.conversations.map((c) =>
     c.messages.some((m) => m.debug)
       ? { ...c, messages: c.messages.map(({ debug: _debug, ...m }) => m) }

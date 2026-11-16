@@ -1,17 +1,8 @@
 import type { ChatErrorKind } from '../../types/api';
+import { messagesFor, DEFAULT_LANGUAGE, type Messages } from '../../i18n';
 
-/** Mensagens exibidas à pessoa. Nunca expõem detalhes internos (status, stack, corpo da resposta). */
-const USER_MESSAGES: Record<ChatErrorKind, string> = {
-  aborted: 'Resposta interrompida.',
-  timeout: 'A resposta demorou mais do que o esperado. Tente novamente em instantes.',
-  network: 'Não foi possível conectar. Verifique sua conexão e tente novamente.',
-  client: 'Não foi possível processar esta pergunta. Tente reformular e enviar novamente.',
-  'rate-limit': 'Muitas perguntas em pouco tempo. Aguarde um instante e tente novamente.',
-  server: 'O serviço está indisponível no momento. Tente novamente em instantes.',
-  'invalid-response': 'Recebemos uma resposta inesperada. Tente novamente em instantes.',
-  config:
-    'O serviço de respostas não está configurado corretamente (confira a chave ou o endereço configurado).',
-};
+/** Mensagens exibidas à pessoa (src/i18n): nunca expõem detalhes internos. */
+const USER_MESSAGES: Record<ChatErrorKind, string> = messagesFor(DEFAULT_LANGUAGE).errors;
 
 export class ChatServiceError extends Error {
   readonly kind: ChatErrorKind;
@@ -37,6 +28,8 @@ export function isAbortError(error: unknown): boolean {
   );
 }
 
-export function toUserMessage(error: unknown): string {
-  return error instanceof ChatServiceError ? error.userMessage : USER_MESSAGES.server;
+/** A mensagem do erro no idioma de `messages` (pt-BR sem argumento). */
+export function toUserMessage(error: unknown, messages?: Messages): string {
+  const texts = messages?.errors ?? USER_MESSAGES;
+  return error instanceof ChatServiceError ? texts[error.kind] : texts.server;
 }

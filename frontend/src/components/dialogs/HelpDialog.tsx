@@ -3,6 +3,7 @@ import { Dialog } from '../common/Dialog';
 import { PROFILE_OPTIONS } from '../../data/profiles';
 import buttons from '../common/Button.module.css';
 import styles from './dialogs.module.css';
+import { useT } from '../../i18n';
 
 interface HelpDialogProps {
   onClose: () => void;
@@ -12,64 +13,42 @@ interface HelpDialogProps {
 
 /** "Como usar": guia curto da plataforma, aberto pelo botão (?) do cabeçalho. */
 export function HelpDialog({ onClose, onOpenPrivacy, onOpenEmergency }: HelpDialogProps) {
+  const all = useT();
+  const t = all.help;
   return (
-    <Dialog
-      title="Como usar o FalaChemsex Chat"
-      onClose={onClose}
-      icon={<HelpCircle size={20} strokeWidth={2.2} />}
-    >
-      <p className={styles.infoNote}>
-        Este chatbot oferece informação educativa sobre chemsex, substâncias, interações, redução de
-        danos e prevenção. Ele não substitui avaliação ou atendimento profissional e não é um
-        serviço de emergência.
-      </p>
+    <Dialog title={t.title} onClose={onClose} icon={<HelpCircle size={20} strokeWidth={2.2} />}>
+      <p className={styles.infoNote}>{t.intro}</p>
 
       <ol className={styles.steps}>
         <li>
-          <strong>Escolha como quer conversar.</strong>
+          <strong>{t.chooseTitle}</strong>
           <ul>
-            {PROFILE_OPTIONS.map((option) => (
-              <li key={option.value}>
-                <strong>{option.label}:</strong> {option.description.toLowerCase()}
+            {PROFILE_OPTIONS.map(({ value }) => (
+              <li key={value}>
+                <strong>{all.profile.options[value].label}:</strong>{' '}
+                {all.profile.options[value].description.toLowerCase()}
               </li>
             ))}
           </ul>
-          O perfil vale para a conversa inteira. Para trocar, comece uma{' '}
-          <strong>Nova conversa</strong>.
+          {t.chooseAfter}
         </li>
-        <li>
-          <strong>Escreva sua pergunta</strong> no campo da parte de baixo e pressione Enter (Shift
-          + Enter quebra a linha). Você não precisa se identificar.
-        </li>
-        <li>
-          <strong>Leia a resposta.</strong> Em cada resposta você pode ver as fontes consultadas,
-          copiar o texto e dizer se ela foi útil. Use <strong>Parar</strong> para interromper uma
-          resposta em andamento.
-        </li>
-        <li>
-          <strong>Volte às suas conversas</strong> pela barra lateral (no celular, pelo menu ☰). Lá
-          você também pode renomear ou excluir conversas.
-        </li>
-        <li>
-          <strong>Ajuste a leitura</strong> no botão Aa: tamanho do texto, tema claro ou escuro e
-          alto contraste.
-        </li>
+        <li>{t.ask}</li>
+        <li>{t.read}</li>
+        <li>{t.history}</li>
+        <li>{t.adjust}</li>
       </ol>
 
-      <p className={styles.dangerNote}>
-        Em uma situação de risco, use o botão <strong>Preciso de ajuda urgente</strong> ou ligue 192
-        (SAMU).
-      </p>
+      <p className={styles.dangerNote}>{t.danger}</p>
 
       <div className={styles.actions}>
         <button type="button" className={buttons.secondary} onClick={onOpenPrivacy}>
-          Privacidade
+          {t.privacy}
         </button>
         <button type="button" className={buttons.danger} onClick={onOpenEmergency}>
-          Contatos de urgência
+          {t.emergency}
         </button>
         <button type="button" className={buttons.primary} onClick={onClose}>
-          Entendi
+          {t.ok}
         </button>
       </div>
     </Dialog>

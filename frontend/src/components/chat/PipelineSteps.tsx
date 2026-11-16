@@ -1,7 +1,8 @@
 import { Presentation } from 'lucide-react';
 import type { PipelineDebug } from '../../types/chat';
 import { judgeModels } from './pipelineExplain';
-import { PATHS, REASONS, ROUTES, URGENCY, ms, tokens } from './pipelineLabels';
+import { label, ms, tokens } from './pipelineLabels';
+import { useT } from '../../i18n';
 import styles from './PipelineSteps.module.css';
 
 /**
@@ -21,6 +22,7 @@ interface StepProps {
 }
 
 function Step({ n, title, time, skipped, children }: StepProps) {
+  const t = useT().pipeline.panel;
   return (
     <li className={`${styles.step} ${skipped ? styles.skipped : ''}`}>
       <div className={styles.stepHeader}>
@@ -28,7 +30,7 @@ function Step({ n, title, time, skipped, children }: StepProps) {
           {n}
         </span>
         <h5 className={styles.stepTitle}>{title}</h5>
-        <span className={styles.time}>{skipped ? 'não executada' : ms(time)}</span>
+        <span className={styles.time}>{skipped ? t.notRun : ms(time)}</span>
       </div>
       {skipped ? <p className={styles.note}>{skipped}</p> : children}
     </li>
@@ -45,7 +47,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 function Codes({ items, tone }: { items: string[]; tone?: 'bad' | 'fix' }) {
-  if (!items.length) return <span className={styles.muted}>nenhum</span>;
+  const t = useT().pipeline.panel;
+  if (!items.length) return <span className={styles.muted}>{t.none}</span>;
   return (
     <span className={styles.codes}>
       {items.map((c) => (
@@ -67,6 +70,10 @@ export function PipelineSteps({
   /** Abre o modo apresentação (tela cheia). */
   onPresent?: () => void;
 }) {
+  const all = useT();
+  const p = all.pipeline;
+  const t = p.panel;
+  const tok = (v: [number, number]) => tokens(v, all.locale, p.tokens);
   const g = debug.guardrail;
   const r = debug.retrieval;
   const totalTokens = debug.usage.reduce<[number, number]>(
@@ -77,47 +84,44 @@ export function PipelineSteps({
   const noGeneration = !debug.generation.length;
 
   return (
-    <section id={id} className={styles.panel} aria-label="Etapas do pipeline">
+    <section id={id} className={styles.panel} aria-label={t.label}>
       <header className={styles.header}>
-        <h4 className={styles.title}>Etapas (modo dev)</h4>
+        <h4 className={styles.title}>{t.title}</h4>
         <span>
-          {PATHS[debug.path] ?? debug.path}
-          {debug.reason && <> · {REASONS[debug.reason] ?? debug.reason}</>} · total{' '}
-          {ms(debug.totalMs)}
+          {label(p.paths, debug.path)}
+          {debug.reason && <> · {label(p.reasons, debug.reason)}</>} · {t.total} {ms(debug.totalMs)}
         </span>
         {onPresent && (
           <button type="button" className={styles.present} onClick={onPresent}>
             <Presentation aria-hidden="true" size={15} />
-            Modo apresentação
+            {t.present}
           </button>
         )}
       </header>
 
       <ol className={styles.steps}>
-        <Step n={1} title="Triagem (regras + classificador)" time={debug.stagesMs.guardrail}>
+        <Step n={1} title={t.guardrailTitle} time={debug.stagesMs.guardrail}>
           {g && (
             <dl className={styles.rows}>
-              <Row label="Rota">{ROUTES[g.route] ?? g.route}</Row>
-              <Row label="Urgência">
-                {g.urgent.length ? g.urgent.map((u) => URGENCY[u] ?? u).join(' + ') : 'nenhuma'}
+              <Row label={t.route}>{label(p.routes, g.route)}</Row>
+              <Row label={t.urgency}>
+                {g.urgent.length
+                  ? g.urgent.map((u) => label(p.urgency, u)).join(' + ')
+                  : label(p.urgency, 'none')}
                 <span className={styles.muted}>
                   {' '}
-                  (regras: {URGENCY[g.rulesUrgency] ?? g.rulesUrgency})
+                  {t.rulesUrgency(label(p.urgency, g.rulesUrgency))}
                 </span>
               </Row>
-              <Row label="Nível mínimo">{g.safetyFloor}</Row>
-              <Row label="Motivo">
+              <Row label={t.minLevel}>{label(p.levels, g.safetyFloor)}</Row>
+              <Row label={t.reason}>
                 <code className={styles.code}>{g.reasonCode}</code>
-                {!g.classifierOk && (
-                  <span className={styles.bad}>
-                    {' '}
-                    classificador falhou: seguiu como dentro do tema
-                  </span>
-                )}
+                {!g.classifierOk && <span className={styles.bad}> {t.classifierFailed}</span>}
               </Row>
-              <Row label="Busca reescrita">“{g.searchQuery}”</Row>
+              <Row label={t.searchQuery}>“{g.searchQuery}”</Row>
+              {debug.language && <Row label={t.language}>{label(p.languages, debug.language)}</Row>}
               {g.model && (
-                <Row label="Classificador">
+                <Row label={t.classifier}>
                   <code className={styles.code}>{g.model}</code>
                 </Row>
               )}
@@ -127,31 +131,25 @@ export function PipelineSteps({
 
         <Step
           n={2}
-          title="Busca no material"
+          title={t.retrievalTitle}
           time={debug.stagesMs.retrieval}
-          skipped={
-            stoppedAtGuardrail
-              ? 'A triagem respondeu com um texto fixo.'
-              : !r
-                ? 'A busca não terminou.'
-                : undefined
-          }
+          skipped={stoppedAtGuardrail ? t.skippedFixed : !r ? t.skippedNotDone : undefined}
         >
           {r && (
             <>
               <dl className={styles.rows}>
-                <Row label="Maior similaridade">
+                <Row label={t.bestSimilarity}>
                   {r.bestSimilarity.toFixed(3)}
-                  {r.weak && <span className={styles.bad}> fraca: nada sobre o tema</span>}
+                  {r.weak && <span className={styles.bad}> {t.weak}</span>}
                 </Row>
               </dl>
               <table className={styles.table}>
                 <thead>
                   <tr>
                     <th scope="col">#</th>
-                    <th scope="col">Trecho</th>
-                    <th scope="col">Pontuação</th>
-                    <th scope="col">Similaridade</th>
+                    <th scope="col">{t.excerpt}</th>
+                    <th scope="col">{t.score}</th>
+                    <th scope="col">{t.similarity}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -167,17 +165,13 @@ export function PipelineSteps({
                   ))}
                 </tbody>
               </table>
-              <p className={styles.subhead}>Enviado ao modelo</p>
+              <p className={styles.subhead}>{t.sentToModel}</p>
               <ul className={styles.list}>
                 {r.context.map((c, i) => (
                   <li key={c.id}>
                     <strong>S{i + 1}</strong> {shortId(c.id)}{' '}
                     <span className={styles.muted}>
-                      (
-                      {c.expanded
-                        ? 'seção inteira'
-                        : `${c.chunks.length} trecho${c.chunks.length === 1 ? '' : 's'}`}
-                      )
+                      ({c.expanded ? t.wholeSection : t.chunks(c.chunks.length)})
                     </span>
                   </li>
                 ))}
@@ -188,20 +182,17 @@ export function PipelineSteps({
 
         <Step
           n={3}
-          title="Geração da resposta"
+          title={t.generationTitle}
           time={debug.stagesMs.generation}
-          skipped={
-            noGeneration
-              ? 'Não houve geração (resposta fixa, sem resultados ou erro antes).'
-              : undefined
-          }
+          skipped={noGeneration ? t.skippedNoGeneration : undefined}
         >
           <ul className={styles.list}>
             {debug.generation.map((d, i) => (
               <li key={i}>
-                <strong>Tentativa {i + 1}</strong> · {d.model} · nível {d.safetyLevel} · cobertura{' '}
-                {d.coverage} · fontes {d.sourceIds.join(', ') || '—'} ·{' '}
-                <span className={styles.muted}>{tokens(d.tokens)}</span>
+                <strong>{t.attempt(i + 1)}</strong> · {d.model} · {t.level}{' '}
+                {label(p.levels, d.safetyLevel)} · {t.coverageWord} {label(p.coverage, d.coverage)}{' '}
+                · {t.sources} {d.sourceIds.join(', ') || '—'} ·{' '}
+                <span className={styles.muted}>{tok(d.tokens)}</span>
               </li>
             ))}
           </ul>
@@ -209,44 +200,47 @@ export function PipelineSteps({
 
         <Step
           n={4}
-          title="Verificação de segurança"
+          title={t.checkTitle}
           time={debug.stagesMs.check}
-          skipped={
-            !debug.check.length ? 'Nada para verificar: o texto enviado é pré-escrito.' : undefined
-          }
+          skipped={!debug.check.length ? t.skippedNothing : undefined}
         >
           {debug.check.map((c, i) => (
             <div key={c.attempt} className={styles.attempt}>
               <p className={styles.subhead}>
-                Tentativa {c.attempt}:{' '}
+                {t.attempt(c.attempt)}:{' '}
                 {c.judge === 'pass' ? (
-                  <span className={styles.good}>aprovada</span>
+                  <span className={styles.good}>{t.approved}</span>
                 ) : c.judge === 'error' ? (
-                  <span className={styles.bad}>erro no juiz</span>
+                  <span className={styles.bad}>{t.judgeError}</span>
                 ) : (
-                  <span className={styles.bad}>reprovada</span>
+                  <span className={styles.bad}>{t.rejected}</span>
                 )}
                 {c.claims !== undefined && (
-                  <span className={styles.muted}> · {c.claims} afirmações checadas</span>
+                  <span className={styles.muted}> · {t.claimsChecked(c.claims)}</span>
                 )}
-                {c.raiseTo && <span className={styles.muted}> · nível sugerido {c.raiseTo}</span>}
+                {c.raiseTo && (
+                  <span className={styles.muted}>
+                    {' '}
+                    · {t.suggestedLevel(label(p.levels, c.raiseTo))}
+                  </span>
+                )}
               </p>
               <dl className={styles.rows}>
                 {judgeModels(debug)[i] && (
-                  <Row label="Juiz">
+                  <Row label={t.judge}>
                     <code className={styles.code}>{judgeModels(debug)[i]}</code>
                   </Row>
                 )}
-                <Row label="Correções em código">
+                <Row label={t.codeRepairs}>
                   <Codes items={c.repairs} tone="fix" />
                 </Row>
                 {c.codeFailures.length > 0 && (
-                  <Row label="Falhas em código">
+                  <Row label={t.codeFailures}>
                     <Codes items={c.codeFailures} tone="bad" />
                   </Row>
                 )}
                 {c.judge && c.judge !== 'error' && (
-                  <Row label="Regras violadas">
+                  <Row label={t.rulesViolated}>
                     <Codes items={c.rules} tone="bad" />
                   </Row>
                 )}
@@ -260,7 +254,7 @@ export function PipelineSteps({
                   ))}
                   {c.unsupported.map((u, i) => (
                     <li key={`u${i}`}>
-                      <code className={`${styles.code} ${styles.bad}`}>sem apoio</code> “{u}”
+                      <code className={`${styles.code} ${styles.bad}`}>{t.unsupported}</code> “{u}”
                     </li>
                   ))}
                 </ul>
@@ -273,11 +267,14 @@ export function PipelineSteps({
       <footer className={styles.summary}>
         {debug.usage.length > 0 && (
           <span>
-            {debug.usage.length} chamada{debug.usage.length === 1 ? '' : 's'} a modelos ·{' '}
-            {tokens(totalTokens)}
+            {t.calls(debug.usage.length)} · {tok(totalTokens)}
           </span>
         )}
-        {debug.errorKind && <span className={styles.bad}>Erro: {debug.errorKind}</span>}
+        {debug.errorKind && (
+          <span className={styles.bad}>
+            {t.error}: {debug.errorKind}
+          </span>
+        )}
       </footer>
     </section>
   );

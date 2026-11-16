@@ -77,6 +77,7 @@ describe('prompt', () => {
     conversationId: 'c',
     message: 'Pergunta?',
     profile: 'health-professional',
+    language: 'pt-BR',
     history: [{ role: 'user', content: 'antes' }],
   };
 
@@ -137,6 +138,7 @@ describe('BrowserRagChatService', () => {
     conversationId: 'c',
     message: 'Misturar álcool com GHB é perigoso?',
     profile: 'user',
+    language: 'pt-BR',
     history: [],
   };
 

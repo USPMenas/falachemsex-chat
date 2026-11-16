@@ -15,12 +15,15 @@ import { useConversations } from '../../hooks/useConversations';
 import { useChat } from '../../hooks/useChat';
 import { loadPrivacyAck, savePrivacyAck } from '../../services/storage/preferenceStorage';
 import { LiveRegions, type LiveMessage } from '../../components/common/LiveRegions';
+import { I18nContext, messagesFor } from '../../i18n';
 
 const TOAST_MS = 3500;
 
 function StateProviders({ children }: { children: ReactNode }) {
-  const { store, chatService, revealDelayMs } = useServices();
+  const { store, sessionStore, chatService, revealDelayMs } = useServices();
   const preferencesApi = usePreferences(store);
+  const { language } = preferencesApi.preferences;
+  const t = messagesFor(language);
 
   /* ---------- UI: diálogos, toast, anúncios, drawer ---------- */
   const [dialog, setDialog] = useState<DialogKind | null>(null);
@@ -99,16 +102,16 @@ function StateProviders({ children }: { children: ReactNode }) {
   );
 
   /* ---------- Conversas e chat ---------- */
-  const conversationsApi = useConversations(store, (reason) =>
-    showToast(
-      reason === 'quota'
-        ? 'Não há espaço para salvar o histórico neste navegador. Apague conversas antigas.'
-        : 'Não foi possível salvar o histórico neste navegador.',
-    ),
+  const conversationsApi = useConversations(
+    store,
+    (reason) => showToast(reason === 'quota' ? t.status.storageQuota : t.status.storageFailed),
+    sessionStore,
   );
   const chatApi = useChat({
     service: chatService,
     profile: preferencesApi.preferences.profile,
+    language,
+    messages: t,
     conversations: conversationsApi.conversations,
     activeConversationId: conversationsApi.activeConversationId,
     dispatch: conversationsApi.dispatch,
@@ -126,12 +129,12 @@ function StateProviders({ children }: { children: ReactNode }) {
       deleteConversation: (id) => {
         cancelFor(id);
         dispatch({ type: 'delete', id });
-        showToast('Conversa excluída.');
+        showToast(t.status.deleted);
       },
       deleteAllConversations: () => {
         cancelFor();
         dispatch({ type: 'deleteAll' });
-        showToast('Todas as conversas foram apagadas deste navegador.');
+        showToast(t.status.deletedAll);
       },
       setFeedback: (conversationId, messageId, value) => {
         dispatch({
@@ -142,17 +145,19 @@ function StateProviders({ children }: { children: ReactNode }) {
         });
       },
     }),
-    [conversationsApi, chatApi, chatService.mode, cancelFor, dispatch, showToast],
+    [conversationsApi, chatApi, chatService.mode, cancelFor, dispatch, showToast, t],
   );
 
   return (
     <PreferencesContext.Provider value={preferencesApi}>
-      <UiContext.Provider value={ui}>
-        <ChatContext.Provider value={chat}>
-          {children}
-          <LiveRegions live={live} />
-        </ChatContext.Provider>
-      </UiContext.Provider>
+      <I18nContext.Provider value={t}>
+        <UiContext.Provider value={ui}>
+          <ChatContext.Provider value={chat}>
+            {children}
+            <LiveRegions live={live} />
+          </ChatContext.Provider>
+        </UiContext.Provider>
+      </I18nContext.Provider>
     </PreferencesContext.Provider>
   );
 }

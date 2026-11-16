@@ -10,7 +10,6 @@ import {
   ThumbsUp,
 } from 'lucide-react';
 import type { Message } from '../../types/chat';
-import { profileLabel } from '../../data/profiles';
 import { blocksToPlainText } from '../../services/chat/blocks';
 import { formatReviewDate } from '../../utils/text';
 import { LogoMark } from '../common/Logo';
@@ -23,6 +22,7 @@ import { SourceList } from './SourceList';
 import { TypingIndicator } from './TypingIndicator';
 import { hasOwnUrgentAlert } from './urgency';
 import styles from './Messages.module.css';
+import { useT } from '../../i18n';
 
 interface AssistantMessageProps {
   message: Message;
@@ -59,6 +59,8 @@ export function AssistantMessage({
   onFeedback,
   onCopied,
 }: AssistantMessageProps) {
+  const t = useT();
+  const a = t.answer;
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [presenting, setPresenting] = useState(false);
@@ -86,7 +88,7 @@ export function AssistantMessage({
   return (
     <article
       className={styles.assistant}
-      aria-label="Resposta do FalaChemsex Chat"
+      aria-label={a.label}
       aria-busy={status === 'pending' || status === 'streaming'}
     >
       <div className={styles.assistantHeader}>
@@ -94,7 +96,7 @@ export function AssistantMessage({
         <span className={styles.assistantName}>FalaChemsex Chat</span>
         {message.profile && (
           <span className={`${styles.profileChip} ${isPro ? styles.chipPro : styles.chipUser}`}>
-            Linguagem: {profileLabel(message.profile)}
+            {a.profileChip(t.profile.options[message.profile].label)}
           </span>
         )}
       </div>
@@ -103,8 +105,8 @@ export function AssistantMessage({
 
       {/* Urgência sinalizada pelo backend sem alerta próprio (bloco ou `> [!CAUTION]`): alerta padrão. */}
       {message.safetyLevel === 'urgent' && !hasUrgentBlock && status === 'complete' && (
-        <Alert level="urgent" title="se alguém corre risco agora, ligue 192">
-          <p>Não espere a resposta completa. Acione o SAMU e fique com a pessoa.</p>
+        <Alert level="urgent" title={a.urgentTitle}>
+          <p>{a.urgentText}</p>
         </Alert>
       )}
 
@@ -116,13 +118,13 @@ export function AssistantMessage({
 
       {status === 'error' && (
         <div className={styles.errorBox}>
-          <Alert level="attention" title="Não foi possível responder agora">
-            <p>{message.errorMessage ?? 'Tente novamente em instantes.'}</p>
-            <p>Em situações de risco, procure atendimento profissional ou ligue 192.</p>
+          <Alert level="attention" title={a.errorTitle}>
+            <p>{message.errorMessage ?? a.errorFallback}</p>
+            <p>{a.errorRisk}</p>
           </Alert>
           <button type="button" className={styles.actionButton} onClick={onRetry} disabled={busy}>
             <RotateCcw aria-hidden="true" size={16} />
-            Tentar novamente
+            {a.retry}
           </button>
         </div>
       )}
@@ -131,11 +133,11 @@ export function AssistantMessage({
         <div className={styles.stoppedRow}>
           <p className={styles.stopped}>
             <Square aria-hidden="true" size={14} fill="currentColor" />
-            Resposta interrompida. Você pode perguntar novamente quando quiser.
+            {a.stopped}
           </p>
           <button type="button" className={styles.actionButton} onClick={onRetry} disabled={busy}>
             <RotateCcw aria-hidden="true" size={16} />
-            Tentar novamente
+            {a.retry}
           </button>
         </div>
       )}
@@ -143,11 +145,11 @@ export function AssistantMessage({
       {status === 'complete' && hasBody && (
         <footer className={styles.footer}>
           <p className={styles.reviewed}>
-            Informação educativa
+            {a.educational}
             {message.reviewedAt && (
-              <> · Última revisão do conteúdo: {formatReviewDate(message.reviewedAt)}</>
+              <> · {a.reviewed(formatReviewDate(message.reviewedAt, t.locale))}</>
             )}
-            {citations.length === 0 && <> · Sem fontes vinculadas a esta resposta</>}
+            {citations.length === 0 && <> · {a.noSources}</>}
           </p>
           <div className={styles.actions}>
             {citations.length > 0 && (
@@ -159,7 +161,7 @@ export function AssistantMessage({
                 onClick={() => setSourcesOpen((v) => !v)}
               >
                 <BookOpen aria-hidden="true" size={16} />
-                {sourcesOpen ? 'Ocultar fontes' : `Ver fontes (${citations.length})`}
+                {sourcesOpen ? a.hideSources : a.showSources(citations.length)}
               </button>
             )}
             {message.debug && (
@@ -171,7 +173,7 @@ export function AssistantMessage({
                 onClick={() => setStepsOpen((v) => !v)}
               >
                 <ListTree aria-hidden="true" size={16} />
-                {stepsOpen ? 'Ocultar etapas' : 'Ver etapas'}
+                {stepsOpen ? a.hideSteps : a.showSteps}
               </button>
             )}
             <button type="button" className={styles.actionButton} onClick={handleCopy}>
@@ -180,31 +182,31 @@ export function AssistantMessage({
               ) : (
                 <Copy aria-hidden="true" size={16} />
               )}
-              {copied ? 'Copiado' : 'Copiar resposta'}
+              {copied ? a.copied : a.copy}
             </button>
-            <div role="group" aria-label="Esta resposta foi útil?" className={styles.feedback}>
+            <div role="group" aria-label={a.feedbackQuestion} className={styles.feedback}>
               <span className={styles.feedbackText}>
-                {message.feedback ? 'Obrigado pelo retorno' : 'Esta resposta foi útil?'}
+                {message.feedback ? a.feedbackThanks : a.feedbackQuestion}
               </span>
               <button
                 type="button"
                 className={styles.feedbackButton}
                 aria-pressed={message.feedback === 'up'}
-                aria-label="Sim, foi útil"
+                aria-label={a.yesLabel}
                 onClick={() => onFeedback('up')}
               >
                 <ThumbsUp aria-hidden="true" size={15} />
-                Sim
+                {a.yes}
               </button>
               <button
                 type="button"
                 className={styles.feedbackButton}
                 aria-pressed={message.feedback === 'down'}
-                aria-label="Não foi útil"
+                aria-label={a.noLabel}
                 onClick={() => onFeedback('down')}
               >
                 <ThumbsDown aria-hidden="true" size={15} />
-                Não
+                {a.no}
               </button>
             </div>
           </div>

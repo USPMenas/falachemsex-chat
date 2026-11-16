@@ -2,6 +2,8 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { createControlledService, makeResponse, renderApp } from './renderApp';
 import { ChatServiceError } from '../services/chat/errors';
 import { STORAGE_KEYS } from '../services/storage/storageDriver';
+import { parseDebug } from '../services/chat/debug';
+import answerTrace from './fixtures/debug-answer.json';
 
 const input = () => screen.getByRole('textbox', { name: 'Sua mensagem' });
 const conversationList = () => screen.getByRole('navigation', { name: 'Conversas' });
@@ -378,5 +380,110 @@ describe('cópia', () => {
     await expect(navigator.clipboard.readText()).resolves.toContain(
       'Urgência: ligue 192 (SAMU) se a pessoa',
     );
+  });
+});
+
+describe('idioma', () => {
+  it('começa em português e troca toda a interface para inglês', async () => {
+    const { user } = renderApp();
+    expect(document.documentElement.lang).toBe('pt-BR');
+    await user.click(screen.getByRole('button', { name: /^Idioma: Português \(Brasil\)/ }));
+    await user.click(screen.getByRole('button', { name: 'English' }));
+
+    expect(document.documentElement.lang).toBe('en');
+    expect(screen.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Your message' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'I need urgent help' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'General public' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Language changed to English.');
+    // O foco volta ao botão de idioma, que agora mostra o idioma novo.
+    expect(screen.getByRole('button', { name: /^Language: English/ })).toHaveFocus();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.preferences)!).language).toBe('en');
+  });
+
+  it('envia o idioma escolhido em cada pergunta, inclusive em "Tentar novamente"', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'oi');
+    expect(calls[0]!.request.language).toBe('pt-BR');
+    act(() => calls[0]!.resolve(makeResponse('Olá!')));
+    await screen.findByText('Olá!');
+
+    await user.click(screen.getByRole('button', { name: /^Idioma/ }));
+    await user.click(screen.getByRole('button', { name: 'English' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your message' }), 'hi again');
+    await user.keyboard('{Enter}');
+    expect(calls[1]!.request.language).toBe('en');
+    act(() => calls[1]!.reject(new ChatServiceError('server')));
+    expect(
+      await screen.findByText(
+        'The service is unavailable right now. Please try again in a moment.',
+      ),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(calls[2]!.request.language).toBe('en');
+  });
+
+  it('mantém o idioma depois de recarregar', async () => {
+    const first = renderApp();
+    await first.user.click(screen.getByRole('button', { name: /^Idioma/ }));
+    await first.user.click(screen.getByRole('button', { name: 'English' }));
+    first.unmount();
+
+    renderApp();
+    expect(screen.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('en');
+  });
+
+  it('mostra os contatos de emergência em inglês para uma urgência escrita em inglês', async () => {
+    const { service } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await user.click(screen.getByRole('button', { name: /^Idioma/ }));
+    await user.click(screen.getByRole('button', { name: 'English' }));
+    await user.type(screen.getByRole('textbox', { name: 'Your message' }), "he's not breathing");
+    await user.keyboard('{Enter}');
+    expect(
+      screen.getByRole('heading', { name: 'If someone is at risk now, call 192' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', { name: /SAMU, Medical emergencies \(ambulance\): call 192/ })
+        .length,
+    ).toBeGreaterThan(0);
+  });
+});
+
+describe('rastro do pipeline (modo dev)', () => {
+  const debug = parseDebug(answerTrace)!;
+
+  it('"Ver etapas" continua depois de recarregar, sem ir para o histórico', async () => {
+    const { service, calls } = createControlledService();
+    const first = renderApp({ chatService: service });
+    await ask(first.user, 'Misturar álcool com GHB é perigoso?');
+    act(() => calls[0]!.resolve(makeResponse('Resposta com rastro.', { debug })));
+    await screen.findByText('Resposta com rastro.');
+    expect(screen.getByRole('button', { name: 'Ver etapas' })).toBeInTheDocument();
+    first.unmount();
+
+    // O histórico (localStorage) não leva o rastro; a aba (sessionStorage) leva.
+    expect(localStorage.getItem(STORAGE_KEYS.conversations)).not.toContain('stagesMs');
+    expect(sessionStorage.getItem(STORAGE_KEYS.debugTraces)).toContain('stagesMs');
+
+    const second = renderApp({ chatService: service });
+    expect(screen.getByText('Resposta com rastro.')).toBeInTheDocument();
+    await second.user.click(screen.getByRole('button', { name: 'Ver etapas' }));
+    expect(screen.getByRole('region', { name: 'Etapas do pipeline' })).toBeInTheDocument();
+  });
+
+  it('apagar as conversas apaga também os rastros', async () => {
+    const { service, calls } = createControlledService();
+    const { user } = renderApp({ chatService: service });
+    await ask(user, 'oi');
+    act(() => calls[0]!.resolve(makeResponse('Olá!', { debug })));
+    await screen.findByText('Olá!');
+    expect(sessionStorage.getItem(STORAGE_KEYS.debugTraces)).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Apagar todas as conversas' }));
+    await user.click(screen.getByRole('button', { name: 'Apagar tudo' }));
+    expect(sessionStorage.getItem(STORAGE_KEYS.debugTraces)).toBeNull();
   });
 });

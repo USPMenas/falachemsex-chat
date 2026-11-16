@@ -4,11 +4,14 @@ import { MESSAGE_INPUT_ID } from '../../app/ids';
 import { SITE_URL } from '../../data/site';
 import { LogoMark } from '../common/Logo';
 import { ConversationItem } from './ConversationItem';
+import { useT } from '../../i18n';
 import styles from './Sidebar.module.css';
 
 export function Sidebar() {
   const chat = useChatContext();
   const ui = useUi();
+  const t = useT();
+  const s = t.sidebar;
   const empty = chat.conversations.length === 0;
 
   const focusComposer = () => {
@@ -16,7 +19,7 @@ export function Sidebar() {
   };
 
   return (
-    <aside className={styles.sidebar} aria-label="Conversas e navegação">
+    <aside className={styles.sidebar} aria-label={s.label}>
       <div className={styles.brandRow}>
         {/* Marca sem link: o acesso ao site fica só em "Ir para o site FalaChemsex", no rodapé. */}
         <div className={styles.brand}>
@@ -32,7 +35,7 @@ export function Sidebar() {
           type="button"
           className={styles.closeDrawer}
           onClick={() => ui.setDrawerOpen(false)}
-          aria-label="Fechar menu de conversas"
+          aria-label={s.closeDrawer}
         >
           <X aria-hidden="true" size={20} />
         </button>
@@ -49,18 +52,16 @@ export function Sidebar() {
           }}
         >
           <Plus aria-hidden="true" size={18} strokeWidth={2.5} />
-          Nova conversa
+          {s.newConversation}
         </button>
       </div>
 
       <nav className={styles.history} aria-labelledby="history-title">
         <h2 id="history-title" className={styles.historyTitle}>
-          Conversas
+          {s.conversations}
         </h2>
         {empty ? (
-          <p className={styles.empty}>
-            Nenhuma conversa salva ainda. Suas perguntas aparecerão aqui.
-          </p>
+          <p className={styles.empty}>{s.empty}</p>
         ) : (
           <ul className={styles.list}>
             {chat.conversations.map((conversation) => (
@@ -75,9 +76,9 @@ export function Sidebar() {
                 onRename={(title) => chat.rename(conversation.id, title)}
                 onDelete={() =>
                   ui.confirm({
-                    title: 'Excluir esta conversa?',
-                    description: `A conversa “${conversation.title}” será removida deste navegador. Essa ação não pode ser desfeita.`,
-                    confirmLabel: 'Excluir',
+                    title: s.confirmDelete.title,
+                    description: s.confirmDelete.description(conversation.title),
+                    confirmLabel: s.confirmDelete.confirm,
                     onConfirm: () => chat.deleteConversation(conversation.id),
                   })
                 }
@@ -93,15 +94,15 @@ export function Sidebar() {
             <span aria-hidden="true" className={styles.siteIcon}>
               <BookOpen size={16} strokeWidth={2.2} />
             </span>
-            Ir para o site FalaChemsex
+            {s.site}
           </span>
           <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2.4} />
-          <span className="visually-hidden">(abre em nova aba)</span>
+          <span className="visually-hidden">{t.common.opensInNewTab}</span>
         </a>
         <div className={styles.footerActions}>
           <button type="button" className={styles.footerButton} onClick={ui.openPrivacy}>
             <Lock aria-hidden="true" size={17} />
-            Privacidade e anonimato
+            {s.privacy}
           </button>
           <button
             type="button"
@@ -109,23 +110,18 @@ export function Sidebar() {
             disabled={empty}
             onClick={() =>
               ui.confirm({
-                title: 'Apagar todas as conversas?',
-                description:
-                  'Todo o histórico salvo neste navegador será removido. Essa ação não pode ser desfeita.',
-                confirmLabel: 'Apagar tudo',
+                title: s.confirmDeleteAll.title,
+                description: s.confirmDeleteAll.description,
+                confirmLabel: s.confirmDeleteAll.confirm,
                 onConfirm: chat.deleteAllConversations,
               })
             }
           >
             <Trash2 aria-hidden="true" size={17} />
-            Apagar todas as conversas
+            {s.deleteAll}
           </button>
         </div>
-        <p className={styles.note}>
-          {chat.persistent
-            ? 'Suas conversas ficam somente neste navegador.'
-            : 'Este navegador não permite salvar: as conversas somem ao recarregar a página.'}
-        </p>
+        <p className={styles.note}>{chat.persistent ? s.persistent : s.notPersistent}</p>
       </div>
     </aside>
   );

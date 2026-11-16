@@ -3,6 +3,7 @@ import { Dialog } from '../common/Dialog';
 import type { ChatService } from '../../types/api';
 import buttons from '../common/Button.module.css';
 import styles from './dialogs.module.css';
+import { useT } from '../../i18n';
 
 interface PrivacyDialogProps {
   onClose: () => void;
@@ -11,38 +12,19 @@ interface PrivacyDialogProps {
   persistent: boolean;
 }
 
-const SENDING_TEXT: Record<ChatService['mode'], string> = {
-  mock: 'Nesta versão de demonstração, nenhuma pergunta é enviada a um servidor. As respostas são simuladas no próprio navegador.',
-  api: 'Suas perguntas, o perfil escolhido e um trecho recente da conversa são enviados ao servidor do FalaChemsex Chat e, a partir dele, ao provedor de modelos de linguagem (OpenAI) para gerar a resposta.',
-  direct:
-    'Modo de desenvolvimento local: suas perguntas, o perfil escolhido e um trecho recente da conversa são enviados diretamente à API da OpenAI para gerar a resposta.',
-};
-
-const RETENTION_TEXT: Record<ChatService['mode'], string> = {
-  mock: 'Quando o chat for integrado ao sistema de respostas (RAG), as perguntas passarão a ser enviadas à API para processamento. Esta página vai informar com transparência quais dados são enviados, por quanto tempo são mantidos e com qual finalidade.',
-  api: 'O servidor não guarda as conversas. Ele registra apenas dados técnicos de funcionamento (tempo de resposta, nível de segurança, trechos do material consultados), sem o texto das mensagens, sem o identificador da conversa e sem endereço IP. O pedido ao provedor de modelos é feito com a opção de não armazenar a conversa; o provedor segue a sua própria política de uso. Os registros técnicos existem só para a demonstração do projeto e serão apagados depois dela.',
-  direct:
-    'Este modo é apenas para testes da equipe. Os dados seguem a política de uso da API da OpenAI. Não use informações pessoais reais.',
-};
-
 export function PrivacyDialog({ onClose, serviceMode, persistent }: PrivacyDialogProps) {
+  const t = useT().privacy;
   const items = [
-    'Não é necessário criar conta.',
-    'Não pedimos nome, e-mail ou qualquer dado de identificação.',
-    persistent
-      ? 'O histórico fica salvo somente neste navegador, neste dispositivo.'
-      : 'Este navegador não permite salvar dados: o histórico será perdido ao fechar ou recarregar a página.',
-    'Você pode excluir uma conversa ou todas elas a qualquer momento.',
-    'Limpar os dados do navegador, trocar de dispositivo ou usar uma janela anônima remove o histórico.',
-    SENDING_TEXT[serviceMode],
+    t.noAccount,
+    t.noData,
+    persistent ? t.persistent : t.notPersistent,
+    t.delete,
+    t.clearing,
+    t.sending[serviceMode],
   ];
 
   return (
-    <Dialog
-      title="Privacidade e anonimato"
-      onClose={onClose}
-      icon={<Lock size={19} strokeWidth={2.2} />}
-    >
+    <Dialog title={t.title} onClose={onClose} icon={<Lock size={19} strokeWidth={2.2} />}>
       <ul className={styles.checklist}>
         {items.map((item) => (
           <li key={item}>
@@ -51,10 +33,10 @@ export function PrivacyDialog({ onClose, serviceMode, persistent }: PrivacyDialo
           </li>
         ))}
       </ul>
-      <p className={styles.infoNote}>{RETENTION_TEXT[serviceMode]}</p>
+      <p className={styles.infoNote}>{t.retention[serviceMode]}</p>
       <div className={styles.actions}>
         <button type="button" className={buttons.primary} onClick={onClose}>
-          Entendi
+          {t.ok}
         </button>
       </div>
     </Dialog>

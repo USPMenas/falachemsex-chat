@@ -38,9 +38,18 @@ export function createMemoryStore(): KeyValueStore {
 }
 
 export function createLocalStore(): KeyValueStore {
+  return createWebStore(() => window.localStorage);
+}
+
+/** sessionStorage: sobrevive ao recarregamento, mas some quando a aba fecha. */
+export function createSessionStore(): KeyValueStore {
+  return createWebStore(() => window.sessionStorage);
+}
+
+function createWebStore(getStorage: () => Storage): KeyValueStore {
   let storage: Storage;
   try {
-    storage = window.localStorage;
+    storage = getStorage();
     const probe = 'falachemsex:probe';
     storage.setItem(probe, '1');
     storage.removeItem(probe);
@@ -93,6 +102,8 @@ export const STORAGE_KEYS = {
   conversations: 'falachemsex:v1:conversations',
   preferences: 'falachemsex:v1:preferences',
   privacyAck: 'falachemsex:v1:privacy-ack',
+  /** No sessionStorage: os rastros do pipeline (modo dev), por id de mensagem. */
+  debugTraces: 'falachemsex:v1:debug-traces',
 } as const;
 
 /** Chaves usadas pelo protótipo (.dc.html). Migradas uma vez e depois removidas. */

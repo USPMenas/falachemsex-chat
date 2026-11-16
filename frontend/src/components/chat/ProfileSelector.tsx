@@ -1,6 +1,7 @@
 import { useId, useRef, type KeyboardEvent } from 'react';
 import type { UserProfile } from '../../types/chat';
 import { PROFILE_OPTIONS } from '../../data/profiles';
+import { useT } from '../../i18n';
 import styles from './ProfileSelector.module.css';
 
 interface ProfileSelectorProps {
@@ -10,6 +11,7 @@ interface ProfileSelectorProps {
 
 /** Radiogroup no padrão WAI-ARIA: Tab entra no item marcado; setas, Home e End mudam a seleção. */
 export function ProfileSelector({ value, onChange }: ProfileSelectorProps) {
+  const t = useT().profile;
   const headingId = useId();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -46,7 +48,7 @@ export function ProfileSelector({ value, onChange }: ProfileSelectorProps) {
   return (
     <div className={styles.wrap}>
       <h2 id={headingId} className={styles.question}>
-        Como você gostaria de conversar?
+        {t.question}
       </h2>
       <div role="radiogroup" aria-labelledby={headingId} className={styles.group}>
         {PROFILE_OPTIONS.map((option, index) => {
@@ -61,7 +63,7 @@ export function ProfileSelector({ value, onChange }: ProfileSelectorProps) {
               role="radio"
               aria-checked={checked}
               aria-describedby={`${headingId}-${option.value}`}
-              title={option.description}
+              title={t.options[option.value].description}
               tabIndex={checked ? 0 : -1}
               className={`${styles.option} ${checked ? styles.checked : ''}`}
               onClick={() => onChange(option.value)}
@@ -70,7 +72,7 @@ export function ProfileSelector({ value, onChange }: ProfileSelectorProps) {
               <span aria-hidden="true" className={styles.radio}>
                 {checked && <span className={styles.radioDot} />}
               </span>
-              {option.label}
+              {t.options[option.value].label}
             </button>
           );
         })}
@@ -79,7 +81,7 @@ export function ProfileSelector({ value, onChange }: ProfileSelectorProps) {
           O texto completo também está no botão de ajuda (?). */}
       {PROFILE_OPTIONS.map((option) => (
         <span key={option.value} id={`${headingId}-${option.value}`} className="visually-hidden">
-          {option.description}
+          {t.options[option.value].description}
         </span>
       ))}
     </div>

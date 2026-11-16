@@ -1,3 +1,5 @@
+import type { Language } from '../i18n/languages';
+
 /** Perfil de linguagem escolhido por quem conversa. Afeta vocabulário e profundidade, nunca fatos ou alertas. */
 export type UserProfile = 'user' | 'health-professional';
 
@@ -65,6 +67,8 @@ export interface PipelineDebug {
   /** A pergunta e o perfil, para o modo apresentação. */
   question?: string;
   profile?: string;
+  /** Idioma em que a resposta foi pedida. */
+  language?: string;
   stagesMs: Record<string, number>;
   guardrail?: {
     route: string;
@@ -77,7 +81,8 @@ export interface PipelineDebug {
     /** Padrão de urgência que casou (regras determinísticas). */
     rulesPattern?: string;
     /** Todas as regras de urgência, com um exemplo em linguagem simples de cada uma. */
-    rulesCatalog: Array<{ urgency: string; pattern: string; example: string }>;
+    /** `language`: o idioma da regra (todas rodam em toda mensagem). */
+    rulesCatalog: Array<{ urgency: string; pattern: string; example: string; language?: string }>;
     /** Resposta crua do classificador. */
     classifierOutput?: {
       route: string;
@@ -167,7 +172,7 @@ export interface Message {
   feedback?: 'up' | 'down' | null;
   /** Mensagem amigável exibida quando status === 'error'. */
   errorMessage?: string;
-  /** Rastro do pipeline (modo dev do backend). Não é persistido. */
+  /** Rastro do pipeline (modo dev do backend). Fica no sessionStorage, fora do histórico. */
   debug?: PipelineDebug;
 }
 
@@ -183,6 +188,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 
 export interface Preferences {
   profile: UserProfile;
+  /** Idioma da interface e das respostas, escolhido pela pessoa. */
+  language: Language;
   theme: ThemePreference;
   /** 0 = 100%, 1 = 112,5%, 2 = 125%, 3 = 137,5% (mesma escala do protótipo). */
   fontScale: 0 | 1 | 2 | 3;

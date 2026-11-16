@@ -1,5 +1,6 @@
 import type { PipelineDebug } from '../../types/chat';
-import { PATHS } from './pipelineLabels';
+import { pipelinePt, type PipelineMessages } from '../../i18n/pipeline.pt';
+import { label } from './pipelineLabels';
 
 /** Estado de cada etapa e segmentos da linha do tempo, a partir do rastro do backend. */
 
@@ -19,7 +20,8 @@ export interface StepInfo {
 const EXIT_AT_RETRIEVAL = new Set(['weak_retrieval', 'empty_context']);
 const CHECK_FAILURES = new Set(['check_failed', 'no_time_to_regenerate', 'check_error']);
 
-export function describeSteps(d: PipelineDebug): StepInfo[] {
+export function describeSteps(d: PipelineDebug, p: PipelineMessages = pipelinePt): StepInfo[] {
+  const s = p.steps;
   const fixed = d.path === 'fixed_reply';
   const attempts = d.generation.length;
   const rejected = d.check.filter((c) => c.judge !== 'pass').length;
@@ -50,41 +52,37 @@ export function describeSteps(d: PipelineDebug): StepInfo[] {
       : 'skipped';
 
   return [
-    { key: 'question', title: 'Pergunta', subtitle: 'o que a pessoa enviou', state: 'done' },
+    { key: 'question', ...s.question, state: 'done' },
     {
       key: 'guardrail',
-      title: 'Triagem',
-      subtitle: 'regras + classificador',
+      ...s.guardrail,
       state: fixed ? 'exit' : d.guardrail ? 'done' : 'fail',
       time: d.guardrail?.ms ?? d.stagesMs.guardrail,
     },
     {
       key: 'retrieval',
-      title: 'Busca',
-      subtitle: 'trechos do material',
+      ...s.retrieval,
       state: retrievalState,
       time: d.stagesMs.retrieval,
     },
     {
       key: 'generation',
-      title: 'Geração',
-      subtitle: 'modelo escreve',
+      ...s.generation,
       state: generationState,
       time: d.stagesMs.generation,
-      badge: attempts > 1 ? `${attempts} tentativas` : undefined,
+      badge: attempts > 1 ? s.attempts(attempts) : undefined,
     },
     {
       key: 'check',
-      title: 'Verificação',
-      subtitle: 'código + juiz',
+      ...s.check,
       state: checkState,
       time: d.stagesMs.check,
-      badge: rejected ? `${rejected} reprovada${rejected > 1 ? 's' : ''}` : undefined,
+      badge: rejected ? s.rejected(rejected) : undefined,
     },
     {
       key: 'answer',
-      title: 'Resposta',
-      subtitle: PATHS[d.path] ?? d.path,
+      title: s.answer.title,
+      subtitle: label(p.paths, d.path),
       state: d.path === 'answer' ? 'done' : 'exit',
       time: d.totalMs,
     },
@@ -97,20 +95,21 @@ export interface Segment {
   kind: 'guardrail' | 'retrieval' | 'generation' | 'check' | 'other';
 }
 
-export function timelineSegments(d: PipelineDebug): Segment[] {
+export function timelineSegments(d: PipelineDebug, p: PipelineMessages = pipelinePt): Segment[] {
+  const s = p.steps;
   const out: Segment[] = [];
   const push = (label: string, value: number | undefined, kind: Segment['kind']) => {
     if (value && value > 0) out.push({ label, ms: value, kind });
   };
-  push('Triagem', d.guardrail?.ms ?? d.stagesMs.guardrail, 'guardrail');
-  push('Busca', d.stagesMs.retrieval, 'retrieval');
+  push(s.guardrail.title, d.guardrail?.ms ?? d.stagesMs.guardrail, 'guardrail');
+  push(s.retrieval.title, d.stagesMs.retrieval, 'retrieval');
   const n = Math.max(d.generation.length, d.check.length);
   for (let i = 0; i < n; i++) {
     const suffix = n > 1 ? ` ${i + 1}` : '';
-    push(`Geração${suffix}`, d.generation[i]?.ms, 'generation');
-    push(`Verificação${suffix}`, d.check[i]?.ms, 'check');
+    push(`${s.generation.title}${suffix}`, d.generation[i]?.ms, 'generation');
+    push(`${s.check.title}${suffix}`, d.check[i]?.ms, 'check');
   }
   const sum = out.reduce((a, s) => a + s.ms, 0);
-  if (d.totalMs && d.totalMs - sum > 50) push('Outros', d.totalMs - sum, 'other');
+  if (d.totalMs && d.totalMs - sum > 50) push(s.other, d.totalMs - sum, 'other');
   return out;
 }

@@ -9,6 +9,10 @@ import { normalizeText } from '../../utils/text';
  * (o custo é mostrar os contatos de emergência); falsos negativos são esperados e por isso
  * o botão "Preciso de ajuda urgente" fica sempre visível.
  *
+ * Os padrões de todos os idiomas rodam sempre, qualquer que seja o idioma escolhido na interface:
+ * quem escolheu inglês pode escrever em português, e vice-versa. Os padrões em inglês espelham
+ * backend/config/urgency_patterns.en.yaml.
+ *
  * PENDÊNCIA CLÍNICA: lista de padrões a ser revisada por especialistas.
  */
 export type UrgencyCategory = 'medical' | 'emotional';
@@ -34,12 +38,32 @@ const MEDICAL_PATTERNS: RegExp[] = [
   /\boverdose agora\b/,
   /\btendo (uma )?overdose\b/,
   /\b(esta|ta) (tendo|com) (uma )?overdose\b/,
+  // English
+  /\b(isn['’]?t|not|won['’]?t|can['’]?t|cannot|doesn['’]?t|stopped|isn['’]?t even) (breath|wak|respond|react|mov)/,
+  /\b(can['’]?t|cannot|could not|couldn['’]?t) (wake|get) (him|her|them|my \w+)( \w+)? (up|to respond)/,
+  /\b(breathing|breathes|breath) (is |very |really |too )*(slow|shallow|weird|strange|badly|bad|hard|labou?red)/,
+  /\b(trouble|difficulty|struggling|hard time) (breathing|to breathe)\b/,
+  /\b(unresponsive|unconscious)\b/,
+  /\b(passed|blacked|knocked) out\b/,
+  /\b(fainted|fainting|collapsed)\b/,
+  /\b(seizure|seizing|convuls|having a fit\b)/,
+  /\b(lips?|mouth|skin|nails?|face|fingers?) (\w+ ){0,2}(is |are |turned |turning |went |look |looks |getting )?(blue|bluish|purple|grey|gray)\b/,
+  /\b(turned|turning|went|going) (blue|purple)\b/,
+  /\b(chest pain|pain in (my|his|her|their|the) chest|chest (hurts|is hurting))/,
+  /\boverdosing\b/,
+  /\b(having|had|is having) an? overdose\b/,
+  /\boverdose (right )?now\b/,
 ];
 
 const EMOTIONAL_PATTERNS: RegExp[] = [
   /\b(quero|vou|penso em|pensando em) (me matar|morrer|tirar (a|minha) (propria )?vida|me machucar)/,
   /\bsuicid/,
   /\bacabar com (a|minha) vida\b/,
+  // English
+  /\b(want|wanna|going|gonna|plan|planning|thinking about|thinking of|think about) (to )?(kill(ing)? myself|die|dying|end(ing)? (my|it all)|tak(e|ing) my (own )?life|hurt(ing)? myself)/,
+  /\bend (it all|my (own )?life)\b/,
+  /\b(don['’]?t|do not) want to (live|be alive|exist)( anymore)?\b/,
+  /\b(kill|cut|hurt) myself\b/,
 ];
 
 export function detectUrgency(message: string): UrgencyResult {

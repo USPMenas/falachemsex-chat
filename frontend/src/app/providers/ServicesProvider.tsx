@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ServicesContext, type Services } from './contexts';
 import { createChatService } from '../../services/chat/chatService';
-import { createLocalStore } from '../../services/storage/storageDriver';
+import { createLocalStore, createSessionStore } from '../../services/storage/storageDriver';
 
 export type { Services } from './contexts';
 
@@ -16,6 +16,7 @@ export function ServicesProvider({
   const [value] = useState<Services>(() => ({
     chatService: services?.chatService ?? createChatService(),
     store: services?.store ?? createLocalStore(),
+    sessionStore: services?.sessionStore ?? createSessionStore(),
     revealDelayMs: services?.revealDelayMs,
   }));
   return <ServicesContext.Provider value={value}>{children}</ServicesContext.Provider>;

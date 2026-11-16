@@ -2,14 +2,15 @@ import { useId } from 'react';
 import { Phone } from 'lucide-react';
 import { Dialog } from '../common/Dialog';
 import { EmergencyContactList } from './EmergencyContactList';
-import { EMERGENCY_DISCLAIMER, EMERGENCY_MAIN_MESSAGE } from '../../data/emergencyContacts';
+import { useT } from '../../i18n';
 import styles from './dialogs.module.css';
 
 export function EmergencyDialog({ onClose }: { onClose: () => void }) {
   const descId = useId();
+  const t = useT().emergency;
   return (
     <Dialog
-      title="Precisa de ajuda agora?"
+      title={t.dialogTitle}
       onClose={onClose}
       icon={<Phone size={20} strokeWidth={2.2} />}
       iconTone="danger"
@@ -17,10 +18,10 @@ export function EmergencyDialog({ onClose }: { onClose: () => void }) {
       size="md"
     >
       <p id={descId} className={styles.dangerNote}>
-        {EMERGENCY_MAIN_MESSAGE}
+        {t.mainMessage}
       </p>
       <EmergencyContactList />
-      <p className={styles.fineprint}>{EMERGENCY_DISCLAIMER}</p>
+      <p className={styles.fineprint}>{t.disclaimer}</p>
     </Dialog>
   );
 }

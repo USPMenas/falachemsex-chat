@@ -9,6 +9,7 @@ import {
   type Review,
   type ReviewLine,
 } from './pipelineExplain';
+import { useT } from '../../i18n';
 import styles from './PipelineExplain.module.css';
 
 /**
@@ -41,11 +42,12 @@ function useReveal(steps: number[]): [number, () => void] {
 }
 
 function Header({ title, onReplay }: { title: string; onReplay: () => void }) {
+  const t = useT().pipeline.explain;
   return (
     <header className={styles.explainHeader}>
       <h4 className={styles.explainTitle}>{title}</h4>
       <button type="button" className={styles.replay} onClick={onReplay}>
-        <RotateCcw aria-hidden="true" size={13} /> Repetir animação
+        <RotateCcw aria-hidden="true" size={13} /> {t.replay}
       </button>
     </header>
   );
@@ -61,13 +63,14 @@ function tone(group: string, key: string): string {
 }
 
 export function TriageExplain({ debug }: { debug: PipelineDebug }) {
-  const triage = explainTriage(debug);
+  const p = useT().pipeline;
+  const triage = explainTriage(debug, p);
   const [stage, replay] = useReveal([1500]);
   if (!triage) return null;
   const decided = stage > 0;
   return (
-    <section className={styles.explain} aria-label="Como a pergunta foi classificada">
-      <Header title="Como a pergunta foi classificada" onReplay={replay} />
+    <section className={styles.explain} aria-label={p.explain.triageTitle}>
+      <Header title={p.explain.triageTitle} onReplay={replay} />
       <div className={`${styles.triage} ${decided ? '' : styles.thinking}`}>
         {triage.groups.map((group) => (
           <div key={group.key}>
@@ -91,7 +94,7 @@ export function TriageExplain({ debug }: { debug: PipelineDebug }) {
                   >
                     {decided && o.chosen && <Check aria-hidden="true" size={13} strokeWidth={3} />}
                     {o.label}
-                    {o.chosen && <span className="visually-hidden"> (escolhida)</span>}
+                    {o.chosen && <span className="visually-hidden"> {p.explain.chosen}</span>}
                   </li>
                 );
               })}
@@ -119,15 +122,16 @@ export function TriageExplain({ debug }: { debug: PipelineDebug }) {
 }
 
 function RulesList({ debug, decided }: { debug: PipelineDebug; decided: boolean }) {
-  const rules = explainRules(debug);
+  const t = useT();
+  const p = t.pipeline;
+  const rules = explainRules(debug, p, t.locale);
   if (!rules) return null;
   return (
     <div className={styles.rules}>
-      <p className={styles.groupLabel}>Sinais que as regras de palavras-chave procuram (sem IA)</p>
+      <p className={styles.groupLabel}>{p.rules.title}</p>
       <p className={styles.layerHint}>
-        Procuram estas expressões na mensagem, ignorando acentos e maiúsculas. Só podem aumentar a
-        urgência, nunca bloqueiam nada. Um alarme a mais é aceitável; o que elas não pegam, o
-        classificador pega.
+        {p.rules.hint}
+        {rules.otherLanguages && <> {rules.otherLanguages}</>}
       </p>
       {rules.groups.map((group) => (
         <div key={group.urgency} className={styles.ruleGroup}>
@@ -142,9 +146,7 @@ function RulesList({ debug, decided }: { debug: PipelineDebug; decided: boolean 
               >
                 {decided && item.matched && <Check aria-hidden="true" size={13} strokeWidth={3} />}
                 {item.example}
-                {item.matched && (
-                  <span className="visually-hidden"> (encontrado nesta pergunta)</span>
-                )}
+                {item.matched && <span className="visually-hidden"> {p.rules.found}</span>}
               </li>
             ))}
           </ul>
@@ -168,10 +170,7 @@ const LINE_ICON: Record<Shown, typeof Check> = {
 };
 
 /** Juiz: a pergunta é "tem problema?", então "Não" é bom. Código e frase a frase: "Ok". */
-const ANSWER: Record<'judge' | 'other', Partial<Record<Shown, string>>> = {
-  judge: { ok: 'Não', fail: 'Sim', thinking: '…', skipped: 'não perguntado' },
-  other: { ok: 'Ok', fixed: 'Corrigido', fail: 'Não', thinking: '…', skipped: 'não conferido' },
-};
+type Answers = Record<'judge' | 'other', Partial<Record<Shown, string>>>;
 
 function Lines({
   lines,
@@ -182,12 +181,13 @@ function Lines({
   kind: 'judge' | 'other';
   revealed: boolean;
 }) {
+  const answers: Answers = useT().pipeline.explain.answers;
   return (
     <ul className={styles.lines} style={{ '--n': lines.length } as React.CSSProperties}>
       {lines.map((line, i) => {
         const shown: Shown = revealed ? line.state : 'thinking';
         const Icon = LINE_ICON[shown];
-        const answer = ANSWER[kind][shown];
+        const answer = answers[kind][shown];
         return (
           <li
             key={line.key}
@@ -213,40 +213,34 @@ function Lines({
   );
 }
 
-const VERDICT: Record<Review['verdict'], string> = {
-  pass: 'Aprovada: pode ser mostrada à pessoa.',
-  fail: 'Reprovada.',
-  error: 'Não deu para conferir: por segurança, vai uma resposta pronta.',
-};
-
 export function ReviewExplain({ review, rewritten }: { review: Review; rewritten: boolean }) {
   const [stage, replay] = useReveal([500, 1900]);
+  const t = useT().pipeline.explain;
   const verdict =
     review.verdict === 'fail'
-      ? `Reprovada. ${rewritten ? 'O modelo reescreveu a resposta com a lista do que estava errado.' : 'Por segurança, vai uma resposta pronta, escrita pela equipe.'}`
-      : VERDICT[review.verdict];
+      ? t.verdictFail(rewritten)
+      : review.verdict === 'pass'
+        ? t.verdictPass
+        : t.verdictError;
   return (
-    <section className={styles.explain} aria-label={`Conferência da tentativa ${review.attempt}`}>
-      <Header title={`Conferência da tentativa ${review.attempt}`} onReplay={replay} />
+    <section className={styles.explain} aria-label={t.reviewTitle(review.attempt)}>
+      <Header title={t.reviewTitle(review.attempt)} onReplay={replay} />
       <div className={styles.review}>
         <div>
-          <p className={styles.groupLabel}>1. Checagens automáticas (código, sem IA)</p>
+          <p className={styles.groupLabel}>{t.codeGroup}</p>
           <Lines lines={review.code} kind="other" revealed={stage >= 1} />
         </div>
         <div>
           <p className={styles.groupLabel}>
-            2. Perguntas do juiz (outro modelo)
+            {t.judgeGroup}
             {review.judgeModel && <span className={styles.modelTag}>{review.judgeModel}</span>}
           </p>
-          <p className={styles.layerHint}>
-            Cada pergunta é feita de um jeito que "sim" quer dizer problema. Basta um "sim" para
-            reprovar a resposta.
-          </p>
+          <p className={styles.layerHint}>{t.judgeHint}</p>
           {stage >= 2 && review.judgeNote && <p className={styles.note}>{review.judgeNote}</p>}
           <Lines lines={review.judge} kind="judge" revealed={stage >= 2} />
         </div>
         <div>
-          <p className={styles.groupLabel}>3. Frase por frase</p>
+          <p className={styles.groupLabel}>{t.groundingGroup}</p>
           <Lines lines={[review.grounding]} kind="other" revealed={stage >= 2} />
         </div>
         {stage >= 2 && (
@@ -258,7 +252,7 @@ export function ReviewExplain({ review, rewritten }: { review: Review; rewritten
 }
 
 export function ChecksExplain({ debug }: { debug: PipelineDebug }) {
-  const reviews = explainChecks(debug);
+  const reviews = explainChecks(debug, useT().pipeline);
   return (
     <>
       {reviews.map((r, i) => (

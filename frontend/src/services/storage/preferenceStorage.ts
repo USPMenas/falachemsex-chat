@@ -1,3 +1,4 @@
+import { DEFAULT_LANGUAGE, parseLanguage } from '../../i18n/languages';
 import type { Preferences, ThemePreference, UserProfile } from '../../types/chat';
 import {
   LEGACY_KEYS,
@@ -10,6 +11,7 @@ import {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   profile: 'user',
+  language: DEFAULT_LANGUAGE,
   theme: 'system',
   fontScale: 0,
   highContrast: false,
@@ -38,6 +40,7 @@ export function loadPreferences(store: KeyValueStore): Preferences {
   if (isObject(raw)) {
     return {
       profile: parseProfile(raw.profile) ?? DEFAULT_PREFERENCES.profile,
+      language: parseLanguage(raw.language) ?? DEFAULT_PREFERENCES.language,
       theme: parseTheme(raw.theme) ?? DEFAULT_PREFERENCES.theme,
       fontScale: parseFont(raw.fontScale) ?? DEFAULT_PREFERENCES.fontScale,
       highContrast: typeof raw.highContrast === 'boolean' ? raw.highContrast : false,
@@ -46,6 +49,7 @@ export function loadPreferences(store: KeyValueStore): Preferences {
   // Migração única das chaves do protótipo.
   const legacy: Preferences = {
     profile: parseProfile(readJson(store, LEGACY_KEYS.profile)) ?? DEFAULT_PREFERENCES.profile,
+    language: DEFAULT_PREFERENCES.language,
     theme: parseTheme(readJson(store, LEGACY_KEYS.theme)) ?? DEFAULT_PREFERENCES.theme,
     fontScale: parseFont(readJson(store, LEGACY_KEYS.font)) ?? DEFAULT_PREFERENCES.fontScale,
     highContrast: readJson(store, LEGACY_KEYS.contrast) === true,

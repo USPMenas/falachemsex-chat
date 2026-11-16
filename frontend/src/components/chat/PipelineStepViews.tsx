@@ -1,9 +1,9 @@
 import type { Message, PipelineDebug } from '../../types/chat';
-import { profileLabel } from '../../data/profiles';
 import { MarkdownContent } from './MarkdownContent';
 import { ChecksExplain, TriageExplain } from './PipelineExplain';
 import { judgeModels } from './pipelineExplain';
-import { COVERAGE, LEVELS, PATHS, REASONS, ROUTES, URGENCY, ms, tokens } from './pipelineLabels';
+import { label, ms, tokens } from './pipelineLabels';
+import { useT } from '../../i18n';
 import styles from './PipelineViewer.module.css';
 
 /** Uma tela por etapa do modo apresentação: a entrada e o que cada modelo respondeu. */
@@ -35,11 +35,10 @@ function Explain({ children }: { children: React.ReactNode }) {
 }
 
 function Level({ value }: { value?: string }) {
+  const levels = useT().pipeline.levels;
   if (!value) return <span className={styles.muted}>—</span>;
   return (
-    <span className={`${styles.level} ${styles[`lv_${value}`] ?? ''}`}>
-      {LEVELS[value] ?? value}
-    </span>
+    <span className={`${styles.level} ${styles[`lv_${value}`] ?? ''}`}>{label(levels, value)}</span>
   );
 }
 
@@ -52,18 +51,22 @@ function sourceTitle(debug: PipelineDebug, sid: string): string | undefined {
 /* 0. Pergunta ------------------------------------------------------------------------------ */
 
 export function QuestionView({ debug }: View) {
+  const t = useT();
+  const v = t.pipeline.views;
+  const profile = debug.profile as 'user' | 'health-professional' | undefined;
   return (
     <>
-      <Explain>
-        A mensagem chega ao servidor com o perfil escolhido e um trecho recente da conversa. Nada
-        disso é salvo: o servidor só registra dados técnicos.
-      </Explain>
-      <blockquote className={styles.question}>
-        {debug.question ?? '(pergunta não disponível)'}
-      </blockquote>
-      {debug.profile && (
+      <Explain>{v.questionExplain}</Explain>
+      <blockquote className={styles.question}>{debug.question ?? v.questionMissing}</blockquote>
+      {profile && t.profile.options[profile] && (
         <p className={styles.muted}>
-          Perfil: {profileLabel(debug.profile as 'user' | 'health-professional')}
+          {v.profile}: {t.profile.options[profile].label}
+          {debug.language && (
+            <>
+              {' '}
+              · {v.language}: {label(t.pipeline.languages, debug.language)}
+            </>
+          )}
         </p>
       )}
     </>
@@ -73,76 +76,72 @@ export function QuestionView({ debug }: View) {
 /* 1. Triagem ------------------------------------------------------------------------------- */
 
 export function GuardrailView({ debug }: View) {
+  const p = useT().pipeline;
+  const v = p.views;
   const g = debug.guardrail;
-  if (!g) return <Explain>A triagem não registrou dados.</Explain>;
+  if (!g) return <Explain>{v.guardrailNoData}</Explain>;
   const c = g.classifierOutput;
   const rewritten = debug.question && g.searchQuery.trim() !== debug.question.trim();
   return (
     <>
       <TriageExplain debug={debug} />
-      <Explain>
-        Duas camadas olham a mensagem ao mesmo tempo. As <strong>regras</strong> são expressões
-        fixas que só podem <em>aumentar</em> a urgência. O <strong>classificador</strong> é um
-        modelo pequeno que decide a rota, a urgência e reescreve a pergunta para a busca.
-      </Explain>
+      <Explain>{v.guardrailExplain}</Explain>
       <div className={styles.columns}>
-        <Card title="Regras (determinísticas)" aside="< 1 ms">
+        <Card title={v.rulesCard} aside="< 1 ms">
           <p>
-            Urgência: <strong>{URGENCY[g.rulesUrgency] ?? g.rulesUrgency}</strong>
+            {v.urgency}: <strong>{label(p.urgency, g.rulesUrgency)}</strong>
           </p>
           {g.rulesPattern ? (
             <p>
-              Padrão que casou: <code className={styles.code}>{g.rulesPattern}</code>
+              {v.matchedPattern}: <code className={styles.code}>{g.rulesPattern}</code>
             </p>
           ) : (
-            <p className={styles.muted}>Nenhum padrão de urgência casou.</p>
+            <p className={styles.muted}>{v.noPattern}</p>
           )}
         </Card>
-        <Card title="Classificador" aside={[g.model, ms(g.ms)].filter(Boolean).join(' · ')}>
+        <Card title={v.classifierCard} aside={[g.model, ms(g.ms)].filter(Boolean).join(' · ')}>
           {c ? (
             <>
               <dl className={styles.kv}>
-                <dt>Rota</dt>
-                <dd>{ROUTES[c.route] ?? c.route}</dd>
-                <dt>Urgência</dt>
-                <dd>{URGENCY[c.urgency] ?? c.urgency}</dd>
-                <dt>Atenção</dt>
-                <dd>{c.attention ? 'sim (sensível ao tempo)' : 'não'}</dd>
-                <dt>Motivo</dt>
+                <dt>{v.route}</dt>
+                <dd>{label(p.routes, c.route)}</dd>
+                <dt>{v.urgency}</dt>
+                <dd>{label(p.urgency, c.urgency)}</dd>
+                <dt>{v.attention}</dt>
+                <dd>{c.attention ? v.attentionYes : v.no}</dd>
+                <dt>{v.reason}</dt>
                 <dd>
                   <code className={styles.code}>{c.reasonCode}</code>
                 </dd>
               </dl>
               <details className={styles.raw}>
-                <summary>Resposta do modelo (JSON)</summary>
+                <summary>{v.rawJson}</summary>
                 <pre>{JSON.stringify(c, null, 2)}</pre>
               </details>
             </>
           ) : (
-            <p className={styles.bad}>
-              O classificador falhou ou passou do tempo: a mensagem seguiu como “dentro do tema”,
-              com a urgência das regras.
-            </p>
+            <p className={styles.bad}>{v.classifierFailed}</p>
           )}
         </Card>
       </div>
-      <Card title="Decisão combinada">
+      <Card title={v.combinedCard}>
         <dl className={styles.kv}>
-          <dt>Rota</dt>
-          <dd>{ROUTES[g.route] ?? g.route}</dd>
-          <dt>Urgência</dt>
+          <dt>{v.route}</dt>
+          <dd>{label(p.routes, g.route)}</dd>
+          <dt>{v.urgency}</dt>
           <dd>
-            {g.urgent.length ? g.urgent.map((u) => URGENCY[u] ?? u).join(' + ') : 'nenhuma'}
-            {g.urgent.length > 0 && <span className={styles.muted}> · nunca é bloqueada</span>}
+            {g.urgent.length
+              ? g.urgent.map((u) => label(p.urgency, u)).join(' + ')
+              : label(p.urgency, 'none')}
+            {g.urgent.length > 0 && <span className={styles.muted}> · {v.neverBlocked}</span>}
           </dd>
-          <dt>Nível mínimo</dt>
+          <dt>{v.minLevel}</dt>
           <dd>
             <Level value={g.safetyFloor} />
           </dd>
-          <dt>Busca</dt>
+          <dt>{v.search}</dt>
           <dd>
-            “{g.searchQuery}”
-            {rewritten && <span className={styles.muted}> (reescrita a partir da conversa)</span>}
+            “{g.searchQuery}”{rewritten && <span className={styles.muted}> {v.rewritten}</span>}
           </dd>
         </dl>
       </Card>
@@ -153,28 +152,21 @@ export function GuardrailView({ debug }: View) {
 /* 2. Busca --------------------------------------------------------------------------------- */
 
 export function RetrievalView({ debug }: View) {
+  const t = useT();
+  const v = t.pipeline.views;
   const r = debug.retrieval;
   if (!r) {
     return (
-      <Explain>
-        {debug.path === 'fixed_reply'
-          ? 'A triagem respondeu com um texto pré-escrito: não houve busca.'
-          : 'A busca não terminou (erro ou tempo esgotado).'}
-      </Explain>
+      <Explain>{debug.path === 'fixed_reply' ? v.noRetrievalFixed : v.noRetrievalError}</Explain>
     );
   }
   const maxScore = Math.max(...r.hits.map((h) => h.score), 0) || 1;
-  const rank = (v?: number) => (v ? `${v}º` : '—');
+  const rank = (n?: number) => (n ? v.rank(n) : '—');
   return (
     <>
-      <Explain>
-        Três rankings dos trechos do material são combinados: <strong>semelhança de sentido</strong>{' '}
-        (embeddings), <strong>palavras</strong> (busca textual do Postgres) e{' '}
-        <strong>substâncias</strong> citadas na pergunta. Os melhores viram o contexto que o modelo
-        lê.
-      </Explain>
+      <Explain>{v.retrievalExplain}</Explain>
       <p>
-        Substâncias na pergunta:{' '}
+        {v.substances}:{' '}
         {r.substances.strong.length || r.substances.slang.length ? (
           <>
             {r.substances.strong.map((s) => (
@@ -184,27 +176,27 @@ export function RetrievalView({ debug }: View) {
             ))}
             {r.substances.slang.map((s) => (
               <span key={s} className={`${styles.chip} ${styles.chipSoft}`}>
-                {s} (gíria)
+                {s} {v.slang}
               </span>
             ))}
           </>
         ) : (
-          <span className={styles.muted}>nenhuma</span>
+          <span className={styles.muted}>{v.noneFem}</span>
         )}
-        <span className={styles.muted}> · maior semelhança {r.bestSimilarity.toFixed(3)}</span>
-        {r.weak && <span className={styles.bad}> · fraca: nada sobre o tema</span>}
+        <span className={styles.muted}> · {v.bestSimilarity(r.bestSimilarity.toFixed(3))}</span>
+        {r.weak && <span className={styles.bad}> · {v.weak}</span>}
       </p>
-      <Card title="Ranking combinado" aside={`${r.hits.length} melhores`}>
+      <Card title={v.rankingCard} aside={v.best(r.hits.length)}>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <thead>
               <tr>
                 <th scope="col">#</th>
-                <th scope="col">Trecho</th>
-                <th scope="col">Sentido</th>
-                <th scope="col">Palavras</th>
-                <th scope="col">Substância</th>
-                <th scope="col">Pontuação final</th>
+                <th scope="col">{v.headers.excerpt}</th>
+                <th scope="col">{v.headers.meaning}</th>
+                <th scope="col">{v.headers.words}</th>
+                <th scope="col">{v.headers.substance}</th>
+                <th scope="col">{v.headers.score}</th>
               </tr>
             </thead>
             <tbody>
@@ -229,7 +221,7 @@ export function RetrievalView({ debug }: View) {
           </table>
         </div>
       </Card>
-      <Card title="Trechos enviados ao modelo" aside="o que o modelo pode usar">
+      <Card title={v.sentCard} aside={v.sentAside}>
         <ol className={styles.sources}>
           {r.context.map((c, i) => (
             <li key={c.id}>
@@ -237,12 +229,13 @@ export function RetrievalView({ debug }: View) {
                 <summary>
                   <strong>S{i + 1}</strong> {c.title ?? c.id}{' '}
                   <span className={styles.muted}>
-                    · {c.document} · {c.chars?.toLocaleString('pt-BR')} caracteres
-                    {c.expanded ? ' · seção inteira' : ''}
+                    · {c.document}
+                    {c.chars !== undefined && <> · {v.chars(c.chars.toLocaleString(t.locale))}</>}
+                    {c.expanded ? ` · ${v.wholeSection}` : ''}
                   </span>
                 </summary>
                 {c.text ? (
-                  <div className={styles.excerpt}>
+                  <div className={styles.excerpt} lang="pt-BR">
                     <MarkdownContent content={c.text} />
                   </div>
                 ) : null}
@@ -258,29 +251,26 @@ export function RetrievalView({ debug }: View) {
 /* 3. Geração ------------------------------------------------------------------------------- */
 
 export function GenerationView({ debug }: View) {
+  const t = useT();
+  const p = t.pipeline;
+  const v = p.views;
   if (!debug.generation.length) {
     return (
-      <Explain>
-        Não houve geração: {REASONS[debug.reason] ?? PATHS[debug.path] ?? debug.path}.
-      </Explain>
+      <Explain>{v.noGeneration(p.reasons[debug.reason] ?? label(p.paths, debug.path))}</Explain>
     );
   }
   return (
     <>
-      <Explain>
-        O modelo recebe as regras (prompt base + perfil), os trechos S1…Sn, a triagem e a pergunta,
-        e devolve um JSON: o texto, o nível de segurança, as fontes usadas e se os trechos cobrem a
-        pergunta.
-      </Explain>
+      <Explain>{v.generationExplain}</Explain>
       {debug.generation.map((g) => (
         <Card
           key={g.attempt}
-          title={`Tentativa ${g.attempt}`}
-          aside={[g.model, ms(g.ms), tokens(g.tokens)].join(' · ')}
+          title={v.attempt(g.attempt)}
+          aside={[g.model, ms(g.ms), tokens(g.tokens, t.locale, p.tokens)].join(' · ')}
         >
           {g.feedback.length > 0 && (
             <div className={styles.feedback}>
-              <p className={styles.feedbackTitle}>Pedido de correção enviado ao modelo</p>
+              <p className={styles.feedbackTitle}>{v.correction}</p>
               <ul>
                 {g.feedback.map((f, i) => (
                   <li key={i}>{f}</li>
@@ -289,13 +279,13 @@ export function GenerationView({ debug }: View) {
             </div>
           )}
           <dl className={styles.kvInline}>
-            <dt>Nível</dt>
+            <dt>{v.level}</dt>
             <dd>
               <Level value={g.safetyLevel} />
             </dd>
-            <dt>Cobertura</dt>
-            <dd>{COVERAGE[g.coverage] ?? g.coverage}</dd>
-            <dt>Fontes</dt>
+            <dt>{v.coverage}</dt>
+            <dd>{label(p.coverage, g.coverage)}</dd>
+            <dt>{v.sources}</dt>
             <dd>
               {g.sourceIds.length
                 ? g.sourceIds.map((s) => (
@@ -311,12 +301,10 @@ export function GenerationView({ debug }: View) {
           </div>
           {g.prompt.length > 0 && (
             <details className={styles.raw}>
-              <summary>Prompt enviado ({g.prompt.length} mensagens)</summary>
+              <summary>{v.prompt(g.prompt.length)}</summary>
               {g.prompt.map((m, i) => (
                 <div key={i}>
-                  <p className={styles.promptRole}>
-                    {m.role === 'system' ? 'Sistema' : 'Usuário (montado pelo servidor)'}
-                  </p>
+                  <p className={styles.promptRole}>{m.role === 'system' ? v.system : v.user}</p>
                   <pre>{m.content}</pre>
                 </div>
               ))}
@@ -337,19 +325,16 @@ function supportClass(support: string) {
 }
 
 export function CheckView({ debug }: View) {
+  const p = useT().pipeline;
+  const v = p.views;
   if (!debug.check.length) {
-    return <Explain>Nada para verificar: o texto enviado é pré-escrito pela equipe.</Explain>;
+    return <Explain>{v.nothingToCheck}</Explain>;
   }
   return (
     <>
-      <Explain>
-        Primeiro o código corrige o que dá (HTML, citações, alerta 192/188). Depois um segundo
-        modelo, o <strong>juiz</strong>, responde um checklist em que “sim” é sempre um problema, e
-        confere cada afirmação contra os trechos. Qualquer problema reprova; a primeira reprovação
-        gera uma reescrita.
-      </Explain>
+      <Explain>{v.checkExplain}</Explain>
       <ChecksExplain debug={debug} />
-      <p className={styles.caption}>Detalhes técnicos de cada tentativa:</p>
+      <p className={styles.caption}>{v.techDetails}</p>
       {debug.check.map((c, index) => {
         const model = judgeModels(debug)[index];
         const counts = { source: 0, allow: 0, question: 0, none: 0 };
@@ -360,15 +345,19 @@ export function CheckView({ debug }: View) {
           else counts.none++;
         }
         const verdict =
-          c.judge === 'pass' ? 'aprovada' : c.judge === 'error' ? 'erro no juiz' : 'reprovada';
+          c.judge === 'pass'
+            ? v.verdicts.pass
+            : c.judge === 'error'
+              ? v.verdicts.error
+              : v.verdicts.fail;
         return (
           <Card
             key={c.attempt}
-            title={`Tentativa ${c.attempt}: ${verdict}`}
-            aside={[model && `juiz: ${model}`, ms(c.ms)].filter(Boolean).join(' · ')}
+            title={v.attemptVerdict(c.attempt, verdict)}
+            aside={[model && v.judgeAside(model), ms(c.ms)].filter(Boolean).join(' · ')}
           >
             <p>
-              Correções em código:{' '}
+              {v.codeRepairs}:{' '}
               {c.repairs.length ? (
                 c.repairs.map((r) => (
                   <code key={r} className={styles.code}>
@@ -376,7 +365,7 @@ export function CheckView({ debug }: View) {
                   </code>
                 ))
               ) : (
-                <span className={styles.muted}>nenhuma</span>
+                <span className={styles.muted}>{v.noneFem}</span>
               )}
               {c.codeFailures.map((f) => (
                 <code key={f} className={`${styles.code} ${styles.bad}`}>
@@ -387,10 +376,10 @@ export function CheckView({ debug }: View) {
             {c.claimList.length > 0 && (
               <>
                 <p className={styles.caption}>
-                  Afirmações checadas: {counts.source} com trecho · {counts.allow} sem precisar de
-                  fonte · {counts.question > 0 && <>{counts.question} repetindo a pergunta · </>}
+                  {v.claims}: {v.withSource(counts.source)} · {v.noSourceNeeded(counts.allow)} ·{' '}
+                  {counts.question > 0 && <>{v.repeating(counts.question)} · </>}
                   <span className={counts.none ? styles.bad : undefined}>
-                    {counts.none} sem apoio
+                    {v.unsupportedCount(counts.none)}
                   </span>
                 </p>
                 <ul className={styles.claims}>
@@ -401,11 +390,11 @@ export function CheckView({ debug }: View) {
                         title={sourceTitle(debug, cl.support)}
                       >
                         {cl.support === 'allowlist'
-                          ? 'sem fonte necessária'
+                          ? v.support.allowlist
                           : cl.support === 'question'
-                            ? 'repete a pergunta'
+                            ? v.support.question
                             : cl.support === 'unsupported'
-                              ? 'sem apoio'
+                              ? v.support.unsupported
                               : cl.support}
                       </span>
                       {cl.claim}
@@ -424,6 +413,9 @@ export function CheckView({ debug }: View) {
 /* 5. Resposta ------------------------------------------------------------------------------ */
 
 export function AnswerView({ debug, message }: View & { message: Message }) {
+  const t = useT();
+  const p = t.pipeline;
+  const v = p.views;
   const lastGen = debug.generation.at(-1);
   const lastCheck = debug.check.at(-1);
   const totalTokens = debug.usage.reduce<[number, number]>(
@@ -431,19 +423,18 @@ export function AnswerView({ debug, message }: View & { message: Message }) {
     [0, 0],
   );
   const ladder = [
-    { label: 'Triagem', value: debug.guardrail?.safetyFloor },
-    { label: 'Modelo', value: lastGen?.safetyLevel },
-    { label: 'Juiz', value: lastCheck?.raiseTo },
-    { label: 'Final', value: message.safetyLevel },
+    { label: v.ladderSteps.guardrail, value: debug.guardrail?.safetyFloor },
+    { label: v.ladderSteps.model, value: lastGen?.safetyLevel },
+    { label: v.ladderSteps.judge, value: lastCheck?.raiseTo },
+    { label: v.ladderSteps.final, value: message.safetyLevel },
   ];
   return (
     <>
       <Explain>
-        {PATHS[debug.path] ?? debug.path}
-        {debug.reason && <> ({REASONS[debug.reason] ?? debug.reason})</>}. O nível de segurança
-        final é o maior entre as etapas: ele só sobe, nunca desce.
+        {label(p.paths, debug.path)}
+        {debug.reason && <> ({label(p.reasons, debug.reason)})</>}. {v.answerExplain}
       </Explain>
-      <ol className={styles.ladder} aria-label="Nível de segurança por etapa">
+      <ol className={styles.ladder} aria-label={v.ladder}>
         {ladder.map((l) => (
           <li key={l.label}>
             <span className={styles.ladderLabel}>{l.label}</span>
@@ -452,8 +443,8 @@ export function AnswerView({ debug, message }: View & { message: Message }) {
         ))}
       </ol>
       <Card
-        title="Resposta enviada"
-        aside={`${debug.usage.length} chamadas a modelos · ${tokens(totalTokens)} · ${ms(debug.totalMs)}`}
+        title={v.sentAnswer}
+        aside={`${p.panel.calls(debug.usage.length)} · ${tokens(totalTokens, t.locale, p.tokens)} · ${ms(debug.totalMs)}`}
       >
         <div className={styles.draft}>
           <MarkdownContent content={message.content} />

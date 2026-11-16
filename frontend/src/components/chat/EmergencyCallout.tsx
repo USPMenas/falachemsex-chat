@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { AlertTriangle } from 'lucide-react';
-import { EMERGENCY_MAIN_MESSAGE } from '../../data/emergencyContacts';
+import { useT } from '../../i18n';
 import { EmergencyContactList } from '../dialogs/EmergencyContactList';
 import styles from './Messages.module.css';
 
@@ -10,18 +10,16 @@ import styles from './Messages.module.css';
  */
 export function EmergencyCallout() {
   const titleId = useId();
+  const t = useT().emergency;
   return (
     <section aria-labelledby={titleId} className={styles.callout}>
       <h3 id={titleId} className={styles.calloutTitle}>
         <AlertTriangle aria-hidden="true" size={20} strokeWidth={2.2} />
-        Se alguém corre risco agora, ligue 192
+        {t.calloutTitle}
       </h3>
-      <p className={styles.calloutText}>{EMERGENCY_MAIN_MESSAGE}</p>
+      <p className={styles.calloutText}>{t.mainMessage}</p>
       <EmergencyContactList compact />
-      <p className={styles.calloutFine}>
-        Este chat é educativo: ele não acompanha a situação em tempo real e não substitui o
-        atendimento do SAMU.
-      </p>
+      <p className={styles.calloutFine}>{t.calloutFine}</p>
     </section>
   );
 }

@@ -2,6 +2,12 @@ import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { Conversation, Message } from '../types/chat';
 import type { KeyValueStore } from '../services/storage/storageDriver';
 import {
+  attachDebugTraces,
+  debugSignature,
+  loadDebugTraces,
+  saveDebugTraces,
+} from '../services/storage/debugStorage';
+import {
   loadConversations,
   saveConversations,
   sortByUpdated,
@@ -95,8 +101,19 @@ export function useConversations(
   store: KeyValueStore,
   /** Chamado quando uma gravação falha (quota excedida, armazenamento bloqueado). */
   onStorageIssue?: (reason: 'quota' | 'unavailable') => void,
+  /** Onde ficam os rastros do pipeline (modo dev): o sessionStorage. Sem ele, só na memória. */
+  sessionStore?: KeyValueStore,
 ): ConversationsApi {
-  const [state, dispatch] = useReducer(conversationsReducer, store, (s) => loadConversations(s));
+  const [state, dispatch] = useReducer(conversationsReducer, store, (s) => {
+    const loaded = loadConversations(s);
+    return sessionStore
+      ? {
+          ...loaded,
+          conversations: attachDebugTraces(loaded.conversations, loadDebugTraces(sessionStore)),
+        }
+      : loaded;
+  });
+  const savedTraces = useRef(debugSignature(state.conversations));
   const onIssue = useRef(onStorageIssue);
   const lastIssue = useRef<string | null>(null);
   useEffect(() => {
@@ -114,7 +131,13 @@ export function useConversations(
     // Avisa uma vez por tipo de problema, não a cada gravação.
     if (issue && issue !== lastIssue.current) onIssue.current?.(issue);
     lastIssue.current = issue;
-  }, [store, state]);
+    // Os rastros não mudam depois de chegar: só grava quando entra ou sai algum.
+    const signature = debugSignature(state.conversations);
+    if (sessionStore && signature !== savedTraces.current) {
+      saveDebugTraces(sessionStore, state.conversations);
+      savedTraces.current = signature;
+    }
+  }, [store, sessionStore, state]);
 
   const conversations = useMemo(() => sortByUpdated(state.conversations), [state.conversations]);
   const activeConversation = useMemo(

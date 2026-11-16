@@ -7,6 +7,7 @@ import type { Message, SafetyLevel } from '../../types/chat';
 import answerTrace from '../../test/fixtures/debug-answer.json';
 import answerResponse from '../../test/fixtures/debug-answer-response.json';
 import fixedTrace from '../../test/fixtures/debug-fixed.json';
+import { I18nContext, messagesFor } from '../../i18n';
 
 // debug-answer.json: real pipeline run where the first draft (planted, with a made-up dose)
 // was rejected by the real judge and rewritten by the real model.
@@ -141,5 +142,41 @@ describe('modo apresentação', () => {
     const { user } = await openViewer(answerTrace);
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('modo apresentação em inglês', () => {
+  it('mostra o painel, o fluxo e as explicações no idioma escolhido', async () => {
+    const user = userEvent.setup();
+    render(
+      <I18nContext.Provider value={messagesFor('en')}>
+        <AssistantMessage
+          message={message(answerTrace)}
+          busy={false}
+          onRetry={() => {}}
+          onFeedback={() => {}}
+          onCopied={() => {}}
+        />
+      </I18nContext.Provider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'View steps' }));
+    const panel = screen.getByRole('region', { name: 'Pipeline steps' });
+    expect(within(panel).getByText(/Answer generated and approved/)).toBeInTheDocument();
+    expect(within(panel).getByText('on topic')).toBeInTheDocument();
+    expect(within(panel).getByText(/5 model calls/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Presentation mode' }));
+    const d = within(screen.getByRole('dialog', { name: 'How this answer was built' }));
+    expect(title()).toHaveTextContent('0. Question');
+    await user.click(d.getByRole('button', { name: /Next/ }));
+    expect(title()).toHaveTextContent('1. Triage');
+    expect(d.getByText('Is it urgent?')).toBeInTheDocument();
+    expect(d.getByText("The model's answer (JSON)".replace("'", '’'))).toBeInTheDocument();
+    await user.click(d.getByRole('button', { name: /4\. Check/ }));
+    expect(d.getByText('Attempt 1: rejected')).toBeInTheDocument();
+    expect(d.getByText('Attempt 2: approved')).toBeInTheDocument();
+    expect(
+      d.getAllByText('Does it give a dose or amount that isn’t in the material?').length,
+    ).toBeGreaterThan(0);
   });
 });

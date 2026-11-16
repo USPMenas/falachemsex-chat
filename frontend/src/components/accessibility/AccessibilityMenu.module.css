@@ -205,3 +205,57 @@
     height: 2.5rem;
   }
 }
+
+/* ---------- Menu de idioma (LanguageMenu) ---------- */
+
+.languageTrigger {
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0 0.85rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  background: transparent;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.option:hover {
+  background: var(--surface-secondary);
+}
+
+.option[aria-pressed='true'] {
+  border-color: var(--primary);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Telas muito estreitas: só o ícone e a sigla, mais compactos. */
+@media (max-width: 420px) {
+  .languageTrigger {
+    padding: 0 0.45rem;
+    gap: 0.2rem;
+  }
+}

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type FormEvent, type KeyboardEvent } from 'rea
 import { ArrowUp, Square, X } from 'lucide-react';
 import { MESSAGE_INPUT_ID } from '../../app/ids';
 import { MAX_MESSAGE_LENGTH } from '../../hooks/useChat';
+import { useT } from '../../i18n';
 import styles from './MessageComposer.module.css';
 
 const MAX_HEIGHT = 192;
@@ -23,6 +24,7 @@ export function MessageComposer({
   generating,
 }: MessageComposerProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const t = useT().composer;
   const length = value.length;
   const tooLong = length > MAX_MESSAGE_LENGTH;
   const canSend = value.trim() !== '' && !tooLong && !generating;
@@ -62,10 +64,10 @@ export function MessageComposer({
   };
 
   return (
-    <form className={styles.form} onSubmit={onSubmit} aria-label="Enviar pergunta">
+    <form className={styles.form} onSubmit={onSubmit} aria-label={t.form}>
       <div className={`${styles.box} ${tooLong ? styles.invalid : ''}`}>
         <label htmlFor={MESSAGE_INPUT_ID} className="visually-hidden">
-          Sua mensagem
+          {t.input}
         </label>
         <textarea
           id={MESSAGE_INPUT_ID}
@@ -79,7 +81,7 @@ export function MessageComposer({
           aria-disabled={generating || undefined}
           aria-invalid={tooLong || undefined}
           aria-describedby="composer-limit composer-disclaimer composer-hint"
-          placeholder="Pergunte sobre substâncias, interações, prevenção ou redução de danos…"
+          placeholder={t.placeholder}
           autoComplete="off"
           spellCheck
         />
@@ -87,7 +89,7 @@ export function MessageComposer({
           <button
             type="button"
             className={styles.clear}
-            aria-label="Limpar texto"
+            aria-label={t.clear}
             onClick={() => {
               onChange('');
               ref.current?.focus();
@@ -97,22 +99,12 @@ export function MessageComposer({
           </button>
         )}
         {generating ? (
-          <button
-            type="button"
-            className={styles.stop}
-            onClick={onStop}
-            aria-label="Interromper resposta"
-          >
+          <button type="button" className={styles.stop} onClick={onStop} aria-label={t.stopLabel}>
             <Square aria-hidden="true" size={14} fill="currentColor" />
-            Parar
+            {t.stop}
           </button>
         ) : (
-          <button
-            type="submit"
-            className={styles.send}
-            disabled={!canSend}
-            aria-label="Enviar mensagem"
-          >
+          <button type="submit" className={styles.send} disabled={!canSend} aria-label={t.send}>
             <ArrowUp aria-hidden="true" size={20} strokeWidth={2.6} />
           </button>
         )}
@@ -124,9 +116,9 @@ export function MessageComposer({
       >
         <span aria-live="polite">
           {limitState === 'over'
-            ? `Sua mensagem passou do limite de ${MAX_MESSAGE_LENGTH} caracteres. Encurte o texto para enviar.`
+            ? t.overLimit(MAX_MESSAGE_LENGTH)
             : limitState === 'near'
-              ? `Você está perto do limite de ${MAX_MESSAGE_LENGTH} caracteres.`
+              ? t.nearLimit(MAX_MESSAGE_LENGTH)
               : ''}
         </span>
         {limitState !== 'ok' && (
@@ -138,11 +130,10 @@ export function MessageComposer({
 
       <div className={styles.meta}>
         <p id="composer-disclaimer" className={styles.disclaimer}>
-          O FalaChemsex Chat pode cometer erros. Em situações de risco, procure atendimento
-          profissional.
+          {t.disclaimer}
         </p>
         <p id="composer-hint" className={styles.hint}>
-          <kbd>Enter</kbd> envia · <kbd>Shift + Enter</kbd> nova linha
+          <kbd>Enter</kbd> {t.hintSend} · <kbd>Shift + Enter</kbd> {t.hintNewLine}
         </p>
       </div>
     </form>

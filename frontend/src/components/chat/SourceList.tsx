@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Citation } from '../../types/chat';
 import { MarkdownContent } from './MarkdownContent';
 import { SafeLink } from './SafeLink';
+import { useT } from '../../i18n';
 import styles from './SourceList.module.css';
 
 function citationMeta(citation: Citation): string {
@@ -13,6 +14,7 @@ function citationMeta(citation: Citation): string {
 
 /** "Ver trecho": o texto que o modelo leu desta fonte, fechado por padrão. */
 function Excerpt({ text, title }: { text: string; title: string }) {
+  const t = useT().sources;
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
@@ -29,7 +31,7 @@ function Excerpt({ text, title }: { text: string; title: string }) {
         ) : (
           <ChevronDown aria-hidden="true" size={15} />
         )}
-        {open ? 'Ocultar trecho' : 'Ver trecho'}
+        {open ? t.hideExcerpt : t.showExcerpt}
       </button>
       {open && (
         // Scrolls when long: focusable so it can be scrolled from the keyboard.
@@ -37,7 +39,9 @@ function Excerpt({ text, title }: { text: string; title: string }) {
           id={id}
           className={styles.excerpt}
           role="region"
-          aria-label={`Trecho: ${title}`}
+          aria-label={t.excerpt(title)}
+          // O material é em português, qualquer que seja o idioma da interface.
+          lang="pt-BR"
           // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
         >
@@ -49,15 +53,15 @@ function Excerpt({ text, title }: { text: string; title: string }) {
 }
 
 export function SourceList({ citations, id }: { citations: Citation[]; id: string }) {
+  const t = useT().sources;
   const illustrative = citations.some((c) => c.illustrative);
   return (
     <div id={id} className={styles.sources}>
       <div className={styles.header}>
-        <h4 className={styles.title}>Fontes consultadas</h4>
-        {illustrative && (
-          <span className={styles.badge}>Referências ilustrativas (demonstração)</span>
-        )}
+        <h4 className={styles.title}>{t.title}</h4>
+        {illustrative && <span className={styles.badge}>{t.illustrative}</span>}
       </div>
+      {t.languageNote && <p className={styles.meta}>{t.languageNote}</p>}
       <ol className={styles.list}>
         {citations.map((citation, index) => {
           const meta = citationMeta(citation);
@@ -68,11 +72,13 @@ export function SourceList({ citations, id }: { citations: Citation[]; id: strin
               </span>
               <div className={styles.body}>
                 {citation.url ? (
-                  <SafeLink href={citation.url} className={styles.citationTitle}>
+                  <SafeLink href={citation.url} className={styles.citationTitle} lang="pt-BR">
                     {citation.title}
                   </SafeLink>
                 ) : (
-                  <span className={styles.citationTitle}>{citation.title}</span>
+                  <span className={styles.citationTitle} lang="pt-BR">
+                    {citation.title}
+                  </span>
                 )}
                 {meta && <span className={styles.meta}>{meta}</span>}
                 {citation.excerpt && <Excerpt text={citation.excerpt} title={citation.title} />}

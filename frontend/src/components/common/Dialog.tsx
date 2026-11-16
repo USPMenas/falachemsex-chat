@@ -2,6 +2,7 @@ import { useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
+import { useT } from '../../i18n';
 import styles from './Dialog.module.css';
 
 export interface DialogProps {
@@ -35,6 +36,7 @@ export function Dialog({
   showCloseButton = true,
 }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const t = useT();
   const titleId = useId();
   useFocusTrap(ref, true, { onEscape: onClose, initialFocus });
 
@@ -68,7 +70,12 @@ export function Dialog({
             </h2>
           </div>
           {showCloseButton && (
-            <button type="button" className={styles.close} onClick={onClose} aria-label="Fechar">
+            <button
+              type="button"
+              className={styles.close}
+              onClick={onClose}
+              aria-label={t.dialog.close}
+            >
               <X aria-hidden="true" size={18} strokeWidth={2.4} />
             </button>
           )}

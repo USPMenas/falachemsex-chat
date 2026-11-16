@@ -2,6 +2,7 @@ import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import type { ContentBlock, UserProfile } from '../../types/chat';
 import { Alert } from './Alert';
 import { SafeLink } from './SafeLink';
+import { useT } from '../../i18n';
 import styles from './ContentBlocks.module.css';
 
 /** Renderiza blocos estruturados. Todo texto é inserido como texto (nunca como HTML). */
@@ -22,12 +23,13 @@ export function ContentBlocks({
 }
 
 function Block({ block, profile }: { block: ContentBlock; profile?: UserProfile }) {
+  const t = useT().blocks;
   switch (block.type) {
     case 'summary':
       return (
         <div className={styles.summary}>
           <span className={styles.summaryLabel}>
-            {profile === 'health-professional' ? 'Síntese clínica' : 'Resumo'}
+            {profile === 'health-professional' ? t.clinicalSummary : t.summary}
           </span>
           <p className={styles.summaryText}>{block.text}</p>
         </div>
@@ -53,7 +55,7 @@ function Block({ block, profile }: { block: ContentBlock; profile?: UserProfile 
                 {i + 1}
               </span>
               <span>
-                <span className="visually-hidden">Passo {i + 1}: </span>
+                <span className="visually-hidden">{t.step(i + 1)}</span>
                 {item}
               </span>
             </li>
@@ -95,7 +97,7 @@ function Block({ block, profile }: { block: ContentBlock; profile?: UserProfile 
     case 'links':
       return (
         <div className={styles.links}>
-          <span className={styles.linksLabel}>Leia mais no FalaChemsex</span>
+          <span className={styles.linksLabel}>{t.readMore}</span>
           <ul className={styles.linkList}>
             {block.items.map((link, i) => (
               <li key={i}>

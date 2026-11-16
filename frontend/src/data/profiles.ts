@@ -1,5 +1,9 @@
 import type { UserProfile } from '../types/chat';
 
+/**
+ * A ordem dos perfis e os rótulos em português (usados pelo modo apresentação, só em pt-BR).
+ * Na interface, os rótulos vêm de src/i18n (profile.options), no idioma escolhido.
+ */
 export const PROFILE_OPTIONS: Array<{ value: UserProfile; label: string; description: string }> = [
   {
     value: 'user',

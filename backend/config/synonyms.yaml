@@ -85,7 +85,7 @@ substances:
 
   dob:
     name: DOB
-    terms: [dob, bromo-dob, 2,5-dimetoxi-4-bromoanfetamina, cápsula do vento]
+    terms: [dob, bromo-dob, "2,5-dimetoxi-4-bromoanfetamina", cápsula do vento]
     # The Ebook lists these as related but not the same substance.
     ambiguous: [2c-b, bromodragonfly, fenetilamina psicodélica, alucinógeno sintético]
 

@@ -59,6 +59,14 @@ class Line:
     level: int = 0  # list nesting level (ilvl)
     rows: list[list[str]] = field(default_factory=list)  # box: one cell per row; table: cells
     index: int = 0  # position in the document's line sequence (for the report)
+    # PDF only (see convert_pdf): layout of the line's first raw line, for the rules.
+    page: int = 0  # 1-based
+    font: str = ""  # font of most of the characters
+    size: float = 0.0
+    color: int = 0
+    x: float = 0.0
+    y: float = 0.0
+    drop: str | None = None  # set by Convert for page furniture: Structure removes the line
 
 
 def clean(text: str) -> str:

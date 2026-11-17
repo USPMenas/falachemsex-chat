@@ -21,3 +21,33 @@ documents:
     audience: all
     approved: true
     rules: interacoes
+
+  - id: manual-chemsex
+    file: manualchemsex2023.pdf
+    title: "Manual para profissionais de saúde: prevenção e manejo às IST/HIV/Aids para pessoas em uso de chemsex"
+    source: CRT DST/Aids – SES-SP
+    year: 2023
+    reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
+    audience: all                     # TODO: confirm (written for health professionals)
+    approved: true                    # TODO: confirm with the clinical team
+    rules: manual_chemsex
+
+  - id: zero-discriminacao
+    file: "AF5_Zero Discriminação_duplas.pdf"
+    title: Recomendações de terminologias para a zero discriminação
+    source: EERP-USP e CRT-DST/Aids – SES-SP
+    year: 2026
+    reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
+    audience: all
+    approved: true                    # TODO: confirm with the clinical team
+    rules: zero_discriminacao
+
+  - id: manual-toxicologia
+    file: manual_toxicologia_clinica-covisa-2017.pdf
+    title: "Manual de Toxicologia Clínica: orientações para assistência e vigilância das intoxicações agudas"
+    source: COVISA – SMS São Paulo
+    year: 2017
+    reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
+    audience: all                     # TODO: confirm (written for health professionals)
+    approved: true                    # TODO: confirm with the clinical team
+    rules: manual_toxicologia         # selected chapters only (see the rules module)

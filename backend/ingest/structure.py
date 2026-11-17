@@ -188,6 +188,10 @@ def structure(lines: list[Line], rules: ModuleType, overrides: list[Override]) -
             images.append({"path": path(), "context": line.text})
             continue
 
+        if line.drop:
+            remove(_line_text(line), line.drop, line.index)
+            continue
+
         text = norm_text(line.text) if line.kind in ("p", "li") else ""
 
         if dropping is not None:

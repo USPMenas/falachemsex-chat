@@ -24,7 +24,15 @@ clinical team's material: keep the repository private.** Without `backend/.env`,
 with "env file ... not found".
 
 After re-running the ingestion (below), refresh the seed with `backend/db-seed/dump.sh` and commit
-it. An existing database keeps its data; to start again from the seed: `docker compose down -v`.
+it.
+
+**Already ran it before?** An existing database keeps its old schema and material: the migrations
+and the seed only run on an empty volume. After pulling a new seed or migration, recreate the
+database (it holds only the material, which the seed reloads):
+
+```bash
+docker compose down -v && docker compose up -d --build
+```
 
 Then open http://localhost:5173. The frontend container is already pointed at the API.
 
@@ -65,9 +73,9 @@ fields only: no message text, history, answer, search query, `conversationId`, I
 Other commands:
 
 - Logs: `docker compose logs -f api`
-- Stop: `docker compose down` (keeps the data). Reset the database: `docker compose down -v`.
-  The migrations in `app/db/migrations/` only run automatically when the volume is empty. On an
-  existing database, apply a new one by hand, e.g.
+- Stop: `docker compose down` (keeps the data). Reset the database to the seed: `docker compose down -v`
+  (see above). Only with the source files in `context/` (the ingestion, below) can you keep the
+  volume instead: apply the new migration by hand, e.g.
   `docker compose exec -T db psql -U falachemsex -d falachemsex < backend/app/db/migrations/003_urls.sql`,
   then `uv run python -m ingest --force`.
 - After changing `pyproject.toml`/`uv.lock`: `docker compose up -d --build api`.

@@ -16,3 +16,6 @@ __pycache__/
 
 # Local logs (deleted after the presentation)
 backend/logs/
+
+# Envs de produção (contêm a chave da API)
+.env.prod

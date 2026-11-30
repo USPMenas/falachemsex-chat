@@ -29,7 +29,7 @@ documents:
     year: 2023
     reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
     audience: all                     # TODO: confirm (written for health professionals)
-    approved: true                    # TODO: confirm with the clinical team
+    approved: true                    # approved by the team (2026-11-30)
     rules: manual_chemsex
 
   - id: zero-discriminacao
@@ -39,7 +39,7 @@ documents:
     year: 2026
     reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
     audience: all
-    approved: true                    # TODO: confirm with the clinical team
+    approved: true                    # approved by the team (2026-11-30)
     rules: zero_discriminacao
 
   - id: manual-toxicologia
@@ -49,5 +49,16 @@ documents:
     year: 2017
     reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
     audience: all                     # TODO: confirm (written for health professionals)
-    approved: true                    # TODO: confirm with the clinical team
+    approved: true                    # approved by the team (2026-11-30)
     rules: manual_toxicologia         # selected chapters only (see the rules module)
+
+  - id: site
+    file: site                        # a folder: snapshot of the page bundles (python -m ingest.fetch_site)
+    url: https://falachemsexusp.web.app
+    title: Site FalaChemsex
+    source: FalaChemsex (EERP-USP)
+    year: 2026
+    reviewed_at: null                 # TODO: review date (YYYY-MM-DD)
+    audience: all                     # the professional pages are set to health-professional in the rules
+    approved: true                    # approved by the team (2026-11-30)
+    rules: site                       # FAQ, Preciso de ajuda, Redução de danos, Profissionais (see the rules module)

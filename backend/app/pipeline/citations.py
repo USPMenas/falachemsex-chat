@@ -22,6 +22,7 @@ def build_citations(ids: list[str], context: list[ContextSection]) -> tuple[list
                 title=f"{sec.document_title} › {sec.path[-1]}" if len(sec.path) > 1 else sec.document_title,
                 publisher=sec.source or None,
                 year=sec.year,
+                url=sec.url,
                 document_id=sec.document_id,
                 chunk_id=sec.hit_ids[0] if sec.hit_ids else (sec.chunks[0].id if sec.chunks else None),
                 # Exactly what the model read: the section's chunks as filtered for the profile

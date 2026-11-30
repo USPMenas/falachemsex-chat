@@ -3,7 +3,7 @@
 # re-running the ingestion (python -m ingest), then commit the new file.
 #
 # Data only (no schema): on a fresh volume Postgres first runs the migrations
-# (001_init.sql, 002_search.sql) and then this file, so the schema always comes from the
+# (001_init.sql, 002_search.sql, 003_urls.sql) and then this file, so the schema always comes from the
 # migrations. Contains the full text of the clinical team's material: private repo only.
 set -eu
 cd "$(dirname "$0")/../.."

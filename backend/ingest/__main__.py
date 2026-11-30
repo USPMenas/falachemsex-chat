@@ -21,10 +21,11 @@ from app.settings import get_settings
 from ingest.chunk import Chunk, Section, chunk_document
 from ingest.convert import convert, source_text
 from ingest.convert_pdf import convert_pdf, source_text as pdf_source_text
+from ingest.convert_site import convert_site, snapshot_sha256, source_text as site_source_text
 from ingest.enrich import enrich
 from ingest.report import DocReport, render
 from ingest.structure import Override, render_markdown, structure
-from ingest.verify import verify
+from ingest.verify import verify, verify_unordered
 
 HERE = Path(__file__).parent
 BACKEND = HERE.parent
@@ -57,12 +58,15 @@ def prepare(doc: dict, source_dir: Path, out_dir: Path, dictionary: SubstanceDic
     if not path.exists():
         sys.exit(f"{doc['id']}: missing {path}")
     rules = importlib.import_module(f"ingest.rules.{doc['rules']}")
-    source_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    is_site = path.is_dir()  # a snapshot of the site (python -m ingest.fetch_site)
     is_pdf = path.suffix.lower() == ".pdf"
-    doc = {**doc, "version": ("pdf" if is_pdf else "docx") + "-sha256:" + source_sha[:16]}
+    source_sha = snapshot_sha256(path) if is_site else hashlib.sha256(path.read_bytes()).hexdigest()
+    kind = "site" if is_site else "pdf" if is_pdf else "docx"
+    doc = {**doc, "version": f"{kind}-sha256:" + source_sha[:16]}
 
     # Convert, Structure
-    lines = convert_pdf(path, rules) if is_pdf else convert(path)
+    site = convert_site(path, rules) if is_site else None
+    lines = site.lines if site else convert_pdf(path, rules) if is_pdf else convert(path)
     structured = structure(lines, rules, load_overrides(doc["id"]))
     frontmatter = {
         "id": doc["id"],
@@ -74,15 +78,30 @@ def prepare(doc: dict, source_dir: Path, out_dir: Path, dictionary: SubstanceDic
         "source_file": doc["file"],
         "source_sha256": source_sha,
     }
+    if doc.get("url"):
+        frontmatter["url"] = doc["url"]
+    if site:
+        frontmatter["fetched_at"] = site.manifest["fetched_at"]
     markdown = render_markdown(structured.root, frontmatter)
     (out_dir / f"{doc['id']}.md").write_text(markdown, encoding="utf-8")
 
     # Verify
-    reference = pdf_source_text(path, rules) if is_pdf else source_text(path)
-    result = verify(reference, markdown, structured.removals, structured.moved)
+    if is_site:
+        result = verify_unordered(site_source_text(path, rules), markdown, structured.removals, site.added)
+    else:
+        reference = pdf_source_text(path, rules) if is_pdf else source_text(path)
+        result = verify(reference, markdown, structured.removals, structured.moved)
 
     # Chunk, Enrich
     sections, chunks = chunk_document(doc["id"], doc["title"], structured.root, rules, doc.get("audience", "all"))
+    if site:
+        # Each chapter is one page of the site: link to it, and keep the professional pages for
+        # the health-professional profile.
+        page_of = {s.id: site.chapters[s.path[1]] for s in sections}  # path: [doc, chapter, (entry)]
+        for s in sections:
+            s.url = site.manifest["base_url"] + page_of[s.id].path
+        for c in chunks:
+            c.audience = page_of[c.section_id].audience
     enrich(sections, chunks, dictionary)
     with (out_dir / f"{doc['id']}.chunks.jsonl").open("w", encoding="utf-8") as f:
         for c in chunks:

@@ -67,6 +67,7 @@ class Line:
     x: float = 0.0
     y: float = 0.0
     drop: str | None = None  # set by Convert for page furniture: Structure removes the line
+    heading: int = 0  # site only (see convert_site): the converter already knows the heading level
 
 
 def clean(text: str) -> str:

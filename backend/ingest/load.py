@@ -18,9 +18,9 @@ from ingest.chunk import Chunk, Section
 
 def content_hash(doc: dict, sections: list[Section], chunks: list[Chunk], model: str, dimensions: int | None) -> str:
     payload = {
-        "doc": {k: doc.get(k) for k in ("id", "title", "source", "year", "reviewed_at", "approved", "version")},
+        "doc": {k: doc.get(k) for k in ("id", "title", "source", "year", "reviewed_at", "approved", "version", "url")},
         "embedding": [model, dimensions],
-        "sections": [[s.id, s.path, s.text] for s in sections],
+        "sections": [[s.id, s.path, s.text, s.url] for s in sections],
         "chunks": [
             [c.id, c.section_id, [p.as_json() for p in c.parts], c.embed_text, c.substances, c.audience]
             for c in chunks
@@ -53,10 +53,10 @@ def load_document(
     with conn.transaction():
         conn.execute(
             """
-            INSERT INTO documents (id, title, source, year, version, content_hash, reviewed_at, approved, updated_at)
-            VALUES (%(id)s, %(title)s, %(source)s, %(year)s, %(version)s, %(hash)s, %(reviewed_at)s, %(approved)s, now())
+            INSERT INTO documents (id, title, source, year, version, content_hash, reviewed_at, approved, url, updated_at)
+            VALUES (%(id)s, %(title)s, %(source)s, %(year)s, %(version)s, %(hash)s, %(reviewed_at)s, %(approved)s, %(url)s, now())
             ON CONFLICT (id) DO UPDATE SET
-                title = EXCLUDED.title, source = EXCLUDED.source, year = EXCLUDED.year,
+                title = EXCLUDED.title, source = EXCLUDED.source, year = EXCLUDED.year, url = EXCLUDED.url,
                 version = EXCLUDED.version, content_hash = EXCLUDED.content_hash,
                 reviewed_at = EXCLUDED.reviewed_at, approved = EXCLUDED.approved, updated_at = now()
             """,
@@ -69,14 +69,15 @@ def load_document(
                 "hash": hash_,
                 "reviewed_at": doc.get("reviewed_at"),
                 "approved": bool(doc.get("approved", False)),
+                "url": doc.get("url"),
             },
         )
         conn.execute("DELETE FROM chunks WHERE document_id = %s", (doc["id"],))
         conn.execute("DELETE FROM sections WHERE document_id = %s", (doc["id"],))
         with conn.cursor() as cur:
             cur.executemany(
-                "INSERT INTO sections (id, document_id, path, text) VALUES (%s, %s, %s, %s)",
-                [(s.id, s.document_id, s.path, s.text) for s in sections],
+                "INSERT INTO sections (id, document_id, path, text, url) VALUES (%s, %s, %s, %s, %s)",
+                [(s.id, s.document_id, s.path, s.text, s.url) for s in sections],
             )
             cur.executemany(
                 """

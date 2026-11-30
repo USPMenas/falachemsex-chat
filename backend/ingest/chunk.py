@@ -42,6 +42,7 @@ class Section:
     document_id: str
     path: list[str]  # [document title, chapter, entry]
     text: str  # the whole entry as Markdown (labels as "### " headings)
+    url: str | None = None  # where to read it (the site's page); documents without one have None
 
 
 @dataclass

@@ -51,6 +51,7 @@ class ContextSection:
     year: int | None
     reviewed_at: date | None
     path: list[str]  # [document title, chapter, entry]
+    url: str | None = None  # the section's link (a site page), else the document's
     chunks: list[ContextChunk] = field(default_factory=list)
     expanded: bool = False
     hit_ids: list[str] = field(default_factory=list)  # the hits that selected it, best first
@@ -120,7 +121,7 @@ def assemble(
 
 _SECTIONS_SQL = """
 SELECT s.id, s.document_id, d.title, d.source, d.year, d.reviewed_at, s.path,
-       c.id, c.ord, c.parts
+       COALESCE(s.url, d.url), c.id, c.ord, c.parts
 FROM sections s
 JOIN documents d ON d.id = s.document_id
 JOIN chunks c ON c.section_id = s.id
@@ -133,10 +134,10 @@ ORDER BY s.id, c.ord
 async def load_sections(conn: AsyncConnection, section_ids: list[str], profile: str) -> dict[str, SectionRows]:
     cur = await conn.execute(_SECTIONS_SQL, {"ids": section_ids, "profile": profile})
     out: dict[str, SectionRows] = {}
-    for sid, doc_id, doc_title, source, year, reviewed_at, path, cid, ord_, parts in await cur.fetchall():
+    for sid, doc_id, doc_title, source, year, reviewed_at, path, url, cid, ord_, parts in await cur.fetchall():
         rows = out.get(sid)
         if rows is None:
-            sec = ContextSection(sid, doc_id, doc_title, source, year, reviewed_at, list(path))
+            sec = ContextSection(sid, doc_id, doc_title, source, year, reviewed_at, list(path), url)
             rows = out[sid] = SectionRows(sec, [])
         rows.chunks.append(ContextChunk(cid, ord_, parts))
     return out

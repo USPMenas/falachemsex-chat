@@ -98,3 +98,29 @@ def verify(source: str, markdown: str, removals: list[Removal], moved: list[str]
         result.overclaimed = sorted(over.elements())
 
     return result
+
+
+def verify_unordered(source: str, markdown: str, removals: list[Removal], added: list[str] = ()) -> VerifyResult:
+    """Verify by word counts, ignoring order: for sources whose reading order is not a text order
+    (the site's data, see convert_site). Every source word must be in the Markdown as many times,
+    except the removals; `added` is text the Markdown has beyond the source (a label repeated in
+    each item, chapter names the rules give): it is taken out of the Markdown's counts first."""
+    src = Counter(tokens(source))
+    out = Counter(tokens(_strip_frontmatter(markdown)))
+    expected = Counter(t for r in removals for t in tokens(r.text))
+    allowed = Counter(t for a in added for t in tokens(a))
+    out = out - allowed
+    missing, extra = src - out, out - src
+
+    result = VerifyResult(
+        source_words=sum(src.values()),
+        markdown_words=sum(out.values()),
+        removed_words=sum(expected.values()),
+    )
+    if unexplained := missing - expected:
+        result.unexplained.append(Hunk("missing", " ".join(sorted(unexplained.elements())), "(word counts)"))
+    if unexplained := extra - allowed:
+        result.unexplained.append(Hunk("added", " ".join(sorted(unexplained.elements())), "(word counts)"))
+    if over := expected - missing:
+        result.overclaimed = sorted(over.elements())
+    return result

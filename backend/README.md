@@ -68,7 +68,7 @@ Other commands:
 - Stop: `docker compose down` (keeps the data). Reset the database: `docker compose down -v`.
   The migrations in `app/db/migrations/` only run automatically when the volume is empty. On an
   existing database, apply a new one by hand, e.g.
-  `docker compose exec -T db psql -U falachemsex -d falachemsex < backend/app/db/migrations/002_search.sql`,
+  `docker compose exec -T db psql -U falachemsex -d falachemsex < backend/app/db/migrations/003_urls.sql`,
   then `uv run python -m ingest --force`.
 - After changing `pyproject.toml`/`uv.lock`: `docker compose up -d --build api`.
 - The frontend container installs its own `node_modules` (in a volume) and reinstalls when
@@ -101,6 +101,18 @@ uv run python -m ingest --only ebook --force
 - A document whose content (texts, metadata, embedding model) didn't change is skipped; `--force` reloads it.
 - What to edit: structure rules in `ingest/rules/`, one-off fixes in `ingest/overrides.yaml`,
   document metadata in `ingest/documents.yaml`, substance names in `config/synonyms.yaml`.
+
+**The FalaChemsex site** (falachemsexusp.web.app) is a document too (`site`). Its text is in the
+site's JavaScript bundles, so take a snapshot first (into `context/site/`), then ingest it:
+
+```bash
+uv run python -m ingest.fetch_site       # downloads the page bundles + manifest.json
+uv run python -m ingest --only site
+```
+
+The bundles are only parsed, never run (`ingest/jslit.py`); `ingest/rules/site.py` says which pages
+go in and why the others don't. Each section links to its page on the site (the `url` shown in the
+chat's source list). The site's bundle names change on every deploy: rerun `fetch_site` to update.
 
 ## Retrieval
 

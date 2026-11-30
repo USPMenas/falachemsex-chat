@@ -1,4 +1,4 @@
-<!-- Profile block: Público geral (`user`). PENDÊNCIA CLÍNICA. -->
+<!-- Profile block: Público geral (`user`). -->
 
 ## Perfil: Público geral
 

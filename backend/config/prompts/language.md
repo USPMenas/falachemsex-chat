@@ -1,5 +1,5 @@
 <!-- Answer language block, appended to the system prompt of the answer (after the profile block).
-     PENDÊNCIA CLÍNICA. `{idioma}` is filled with the language the person chose in the interface
+     `{idioma}` is filled with the language the person chose in the interface
      (app/language.py). The part after the "---" line is only sent when that language is not
      Portuguese. -->
 

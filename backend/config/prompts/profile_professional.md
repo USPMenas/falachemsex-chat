@@ -1,4 +1,4 @@
-<!-- Profile block: Profissional da saúde (`health-professional`). PENDÊNCIA CLÍNICA. -->
+<!-- Profile block: Profissional da saúde (`health-professional`). -->
 
 ## Perfil: Profissional da saúde
 

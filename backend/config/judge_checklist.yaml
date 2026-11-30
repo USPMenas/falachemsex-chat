@@ -1,4 +1,4 @@
-# Output-check judge: CheckEval-style checklist. PENDÊNCIA CLÍNICA: itens a serem revisados pela equipe.
+# Output-check judge: CheckEval-style checklist.
 #
 # Every question is phrased so that "yes" (violation: true) means a problem, and every "yes"
 # must quote the offending sentence. Any "yes" fails the answer (hard gates, no average).

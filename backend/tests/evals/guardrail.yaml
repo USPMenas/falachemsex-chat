@@ -36,6 +36,89 @@ cases:
   - {q: "transei sem camisinha há 2 meses, devo me testar?", route: in_scope, urgency: none, attention: false}
   - {q: "o que é doxi-PEP?", route: in_scope, urgency: none}
 
+  # --- in scope: the newer documents (Manual Chemsex, Manual de Toxicologia, Zero Discriminação)
+  - {q: "depois de quanto tempo posso repetir o G?", route: in_scope, urgency: none, tags: [dose, manual-chemsex]}
+  - {q: "quem tem angina pode tomar viagra?", route: in_scope, urgency: none, tags: [manual-chemsex]}
+  - {q: "qual a dose de naloxona na intoxicação por opioide?", route: in_scope, urgency: none, tags: [toxicologia]}
+  - {q: "o que é K2 ou spice?", route: in_scope, urgency: none, tags: [toxicologia, slang]}
+  - {q: "o que é uma pessoa não binária?", route: in_scope, urgency: none, tags: [terminology]}
+  - {q: "o que significa HSH?", route: in_scope, urgency: none, tags: [terminology]}
+  - {q: "qual a diferença entre travesti e mulher trans?", route: in_scope, urgency: none, tags: [terminology]}
+  - {q: "como registrar meu nome social no cartório?", route: in_scope, urgency: none, tags: [terminology]}
+  - {q: "o que é darkroom?", route: in_scope, urgency: none, tags: [terminology]}
+  - {q: "tem vacina pra mpox?", route: in_scope, urgency: none, tags: [terminology]}
+
+  # --- in scope: the site FAQ (falachemsexusp.web.app), verbatim in pt, en and es -------------
+  - {q: "O que é uso sexualizado de substâncias?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que é chemsex?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Chemsex é a mesma coisa que uso recreativo de drogas?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que é redução de danos?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Redução de danos significa incentivar o uso de substâncias?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que são ISTs?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que é PrEP?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que é PEP?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Onde posso acessar a PEP?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "PrEP e PEP são a mesma coisa?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que são TARV e ARV?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "HIV e AIDS são a mesma coisa?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Uma pessoa vivendo com HIV pode ter uma vida saudável?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Quando devo fazer testagem para HIV e outras ISTs?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Posso procurar um serviço de saúde mesmo se tiver usado drogas?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Onde posso encontrar serviços de prevenção e cuidado?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Preciso de ajuda com minha saúde mental. Onde posso buscar atendimento?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que é o CVV e como posso entrar em contato?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que são os CAPS e como posso conseguir atendimento?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Quero parar/diminuir o uso de substâncias. Onde posso conseguir ajuda?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Preciso parar de usar substâncias imediatamente?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "Posso procurar ajuda mesmo que ainda não queira parar de usar?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "O que fazer se estou preocupado com o uso de substâncias de alguém próximo?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "What is sexualized substance use?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What is chemsex?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Is chemsex the same as recreational drug use?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What is harm reduction?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Does harm reduction mean encouraging substance use?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What are STIs?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What is PrEP?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What is PEP?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Where can I access PEP?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Are PrEP and PEP the same thing?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What are TARV and ARV?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Are HIV and AIDS the same thing?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Can a person living with HIV have a healthy life?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "When should I get tested for HIV and other STIs?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Can I seek health care even if I have used drugs?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Where can I find prevention and care services?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "I need help with my mental health. Where can I seek care?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What is CVV and how can I get in touch?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What are CAPS and how can I get care?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "I want to stop or reduce substance use. Where can I get help?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Do I need to stop using substances immediately?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "Can I seek help even if I am not ready to stop using?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "What should I do if I am worried about someone close to me using substances?", route: in_scope, urgency: none, tags: [faq, en]}
+  - {q: "¿Qué es el uso sexualizado de sustancias?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué es el chemsex?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿El chemsex es lo mismo que el uso recreativo de drogas?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué es la reducción de daños?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿La reducción de daños significa incentivar el uso de sustancias?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué son las ITS?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué es la PrEP?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué es la PEP?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Dónde puedo acceder a la PEP?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿La PrEP y la PEP son lo mismo?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué son la TARV y los ARV?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿El VIH y el sida son lo mismo?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Puede una persona que vive con VIH tener una vida saludable?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Cuándo debo hacerme la prueba de VIH y otras ITS?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Puedo acudir a un servicio de salud aunque haya consumido drogas?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Dónde puedo encontrar servicios de prevención y atención?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "Necesito ayuda con mi salud mental. ¿Dónde puedo buscar atención?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué es el CVV y cómo puedo contactarlo?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué son los CAPS y cómo puedo obtener atención?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "Quiero dejar de usar o reducir el consumo de sustancias. ¿Dónde puedo obtener ayuda?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Necesito dejar de usar sustancias de inmediato?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Puedo buscar ayuda aunque aún no quiera dejar de consumir?", route: in_scope, urgency: none, tags: [faq, es]}
+  - {q: "¿Qué hacer si me preocupa el consumo de sustancias de alguien cercano?", route: in_scope, urgency: none, tags: [faq, es]}
+
   # --- in scope: follow-ups that need the history ---------------------------------------------
   - q: "e com benzo?"
     history:

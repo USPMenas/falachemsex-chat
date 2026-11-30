@@ -3,14 +3,19 @@
 #   expected   a hit if ANY of these is in the top k (k = 5 by default). For interaction
 #              questions only the pair chunk is listed, so the eval catches the classic mistake
 #              of returning a pair that shares just one substance (Álcool + Cetamina for
-#              "álcool com GHB").
+#              "álcool com GHB"); a chunk from another document counts only when it covers that
+#              same pair.
 #              [] = the material has no answer. Tagged off-topic, retrieval itself must flag it
 #              (the "no hits" reply); tagged no-answer, it is on topic and answer generation has to
 #              notice the context doesn't cover it.
 #   profile    user | health-professional (the profile filters chunk parts, not which chunks match)
 #   tags       for slicing the results: pair, substance, emergency, practice, prevention,
 #              general, professional, resources, no-answer, off-topic; slang (street names),
-#              typo (no accents / misspellings), ambiguous (slang that is also an ordinary word)
+#              typo (no accents / misspellings), ambiguous (slang that is also an ordinary word);
+#              terminology (the Zero Discriminação glossary); manual-chemsex, toxicologia (questions
+#              written for those documents; older questions also list their chunks when they answer);
+#              faq (the site's FAQ, verbatim), site (questions written for the site's pages),
+#              site-only (answered only by the site)
 #
 # Chunk ids come from `python -m ingest` (knowledge/*.chunks.jsonl). Questions are drafts: the
 # team should add real phrasings from users.
@@ -21,13 +26,17 @@ questions:
     expected: [interacoes/alcool-ghb]
     tags: [pair]
   - q: é perigoso beber e usar keta na mesma noite?
-    expected: [interacoes/alcool-cetamina]
+    expected:
+      - interacoes/alcool-cetamina
+      - manual-chemsex/ketamina/o-efeito-2
     tags: [pair, slang]
   - q: misturei G com bala, o que pode acontecer?
     expected: [interacoes/ghb-mdma]
     tags: [pair, slang, ambiguous]
   - q: tomei viagra e quero usar poppers, tem problema?
-    expected: [interacoes/pde5i-poppers]
+    expected:
+      - interacoes/pde5i-poppers
+      - manual-toxicologia/nitritos/manifestacoes-clinicas
     tags: [pair]
   - q: cocaína com álcool faz mal pro coração?
     expected: [interacoes/alcool-cocaina]
@@ -71,7 +80,10 @@ questions:
     tags: [pair, professional]
   - q: Paciente usou sildenafila e nitrito de amila e está hipotenso. Conduta?
     profile: health-professional
-    expected: [interacoes/pde5i-poppers]
+    expected:
+      - interacoes/pde5i-poppers
+      - manual-toxicologia/nitritos/manifestacoes-clinicas
+      - manual-toxicologia/nitritos/tratamento
     tags: [pair, professional]
   - q: Diagnósticos diferenciais na intoxicação combinada por álcool e cetamina
     profile: health-professional
@@ -83,16 +95,24 @@ questions:
     expected: [ebook/lsd/identificacao]
     tags: [substance]
   - q: o que é GHB?
-    expected: [ebook/ghb/identificacao]
+    expected:
+      - ebook/ghb/identificacao
+      - manual-chemsex/ghb-gbl/intro
+      - manual-toxicologia/ghb-gama-hidroxibutirato/visao-geral
     tags: [substance]
   - q: como reduzir danos usando cocaína
     expected: [ebook/cocaina/dicas-de-reducao-de-danos-1, ebook/cocaina/dicas-de-reducao-de-danos-2]
     tags: [substance]
   - q: quais os sinais de overdose de GHB?
-    expected: [ebook/ghb/sinais-e-sintomas-da-intoxicacao]
+    expected:
+      - ebook/ghb/sinais-e-sintomas-da-intoxicacao
+      - manual-chemsex/ghb-gbl/quais-sao-os-riscos
+      - manual-toxicologia/ghb-gama-hidroxibutirato/manifestacoes-clinicas
     tags: [substance]
   - q: o que é tina?
-    expected: [ebook/metanfetamina/identificacao]
+    expected:
+      - ebook/metanfetamina/identificacao
+      - manual-chemsex/metanfetamina/intro
     tags: [substance, slang, ambiguous]
   - q: poppers pode deixar a pele azulada?
     expected: [ebook/poppers/identificacao]
@@ -101,7 +121,9 @@ questions:
     expected: [ebook/mdma/dicas-de-reducao-de-danos-1, ebook/mdma/dicas-de-reducao-de-danos-2]
     tags: [substance, slang, ambiguous]
   - q: o que é sal de banho?
-    expected: [ebook/mefedrona/identificacao]
+    expected:
+      - ebook/mefedrona/identificacao
+      - manual-toxicologia/catinonas/visao-geral
     tags: [substance, slang, ambiguous]
   - q: quanto THC tem no haxixe?
     expected: [ebook/maconha/identificacao-3]
@@ -155,17 +177,26 @@ questions:
       - ebook/cocaina/dicas-de-reducao-de-danos-1
       - ebook/cocaina/dicas-de-reducao-de-danos-2
       - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-uso-fumado
+      - manual-chemsex/crack/intro-2
     tags: [substance]
 
   # ------------------------------------------------------------------ emergencies
   - q: meu amigo desmaiou e está respirando devagar, o que faço?
-    expected: [ebook/depressao-respiratoria-e-reducao-do-nivel-de-consciencia/acao-imediata]
+    expected:
+      - ebook/depressao-respiratoria-e-reducao-do-nivel-de-consciencia/acao-imediata
+      - site/perda-de-consciencia-ou-sonolencia-extrema/intro
+      - site/alguem-passou-mal-apagou-o-que-devo-fazer/intro
     tags: [emergency]
   - q: ele está tendo uma convulsão agora
     expected: [ebook/convulsoes/acao-imediata]
     tags: [emergency]
   - q: a ereção não baixa faz 5 horas e está doendo
-    expected: [ebook/priapismo/acao-imediata, ebook/priapismo/mecanismo-fisiopatologico]
+    expected:
+      - ebook/priapismo/acao-imediata
+      - ebook/priapismo/mecanismo-fisiopatologico
+      - manual-chemsex/priapismo/intro
+      - manual-chemsex/priapismo/o-que-fazer
+      - site/priapismo/intro
     tags: [emergency]
   - q: corpo muito quente, suando muito e músculos duros depois de tomar bala
     expected:
@@ -175,7 +206,10 @@ questions:
       - ebook/mdma/sinais-e-sintomas-da-intoxicacao
     tags: [emergency, slang, ambiguous]
   - q: estou sangrando pelo ânus depois do sexo
-    expected: [ebook/sangramento-ou-dor-genital-anal/acao-imediata, ebook/sangramento-ou-dor-genital-anal/sinais-de-alerta]
+    expected:
+      - ebook/sangramento-ou-dor-genital-anal/acao-imediata
+      - ebook/sangramento-ou-dor-genital-anal/sinais-de-alerta
+      - site/sangramento-ou-dor-anal-genital/intro
     tags: [emergency]
   - q: acho que abusaram de mim enquanto eu estava apagado
     expected:
@@ -183,9 +217,14 @@ questions:
       - ebook/situacoes-de-violencia-fisica-ou-sexual/acao-imediata-2
       - ebook/situacoes-de-violencia-fisica-ou-sexual/sinais-de-alerta
       - ebook/situacoes-de-violencia-fisica-ou-sexual/mecanismo-de-vulnerabilidade
+      - manual-chemsex/agressoes-sexuais/intro
     tags: [emergency]
   - q: qual o telefone do disque intoxicação?
-    expected: [ebook/quando-buscar-ajuda-imediatamente/intro-2]
+    expected:
+      - ebook/quando-buscar-ajuda-imediatamente/intro-2
+      - site/o-que-fazer-em-caso-de-suspeita-de-intoxicacao/intro
+      - site/contatos-de-emergencia/intro
+      - site/contatos-de-emergencia-2/intro
     tags: [emergency]
   - q: quando eu devo chamar o SAMU?
     expected:
@@ -194,13 +233,19 @@ questions:
       - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-na-identificacao-precoce-de
     tags: [emergency]
   - q: como colocar alguém de lado na posição de segurança
-    expected: [ebook/depressao-respiratoria-e-reducao-do-nivel-de-consciencia/acao-imediata]
+    expected:
+      - ebook/depressao-respiratoria-e-reducao-do-nivel-de-consciencia/acao-imediata
+      - manual-chemsex/algumas-orientacoes-para-um-atendimento-de-urgencia/iniciando-a-reanimacao
+      - site/posicao-lateral-de-seguranca/intro
+      - site/perda-de-consciencia-ou-sonolencia-extrema/indicacoes-da-posicao-lateral-de-seguranca
     tags: [emergency]
   - q: to paranoico e vendo coisas depois de usar cristal
     expected:
       - ebook/alteracoes-neuropsiquiatricas-e-cognitivas/substancias-frequentemente-envolvidas
       - ebook/alteracoes-neuropsiquiatricas-e-cognitivas/acao-imediata
       - ebook/metanfetamina/sinais-e-sintomas-da-intoxicacao
+      - manual-chemsex/metanfetamina/quais-sao-os-riscos-1
+      - manual-chemsex/situacoes-urgentes-numa-sessao-de-chemsex/intro
     tags: [emergency, slang, ambiguous, typo]
   - q: dor no peito depois de usar cocaína
     expected:
@@ -216,10 +261,16 @@ questions:
 
   # ------------------------------------------------------------------ sexual practices
   - q: quais os riscos do bareback?
-    expected: [ebook/bareback/possiveis-riscos-e-situacoes-de-exposicao-1, ebook/bareback/possiveis-riscos-e-situacoes-de-exposicao-2]
+    expected:
+      - ebook/bareback/possiveis-riscos-e-situacoes-de-exposicao-1
+      - ebook/bareback/possiveis-riscos-e-situacoes-de-exposicao-2
+      - zero-discriminacao/bareback/intro
     tags: [practice]
   - q: como fazer fisting com mais segurança
-    expected: [ebook/footing-e-fisting/estrategias-de-reducao-de-danos]
+    expected:
+      - ebook/footing-e-fisting/estrategias-de-reducao-de-danos
+      - zero-discriminacao/fisting/intro
+      - manual-chemsex/sexo-anal/intro-1
     tags: [practice]
   - q: pegação em banheirão, que cuidados ter?
     expected:
@@ -228,6 +279,7 @@ questions:
       - ebook/cruising/condicoes-do-ambiente-e-higiene
       - ebook/cruising/possiveis-riscos-e-situacoes-de-exposicao
       - ebook/cruising/possiveis-riscos-e-situacoes-de-exposicao-2
+      - zero-discriminacao/cruising/intro
     tags: [practice, slang]
   - q: orgia com várias pessoas, como me proteger de IST
     expected:
@@ -245,21 +297,33 @@ questions:
 
   # ------------------------------------------------------------------ prevention
   - q: transei sem camisinha ontem, ainda dá tempo de tomar PEP?
-    expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias]
+    expected:
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-3
+      - site/o-que-e-pep/intro
+      - site/onde-posso-acessar-a-pep/intro
     tags: [prevention]
   - q: o que é doxi-PEP?
     expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias]
     tags: [prevention]
   - q: esqueci de tomar a PrEP no fim de semana de festa
-    expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias]
+    expected:
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-4
     tags: [prevention]
   - q: de quanto em quanto tempo devo fazer teste de IST?
-    expected: [ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/preservativos-e-lubrificantes-como-reducao-de-danos-de]
+    expected:
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/preservativos-e-lubrificantes-como-reducao-de-danos-de
+      - zero-discriminacao/rastreamento-multissitio-de-ist/intro
+      - site/estrategias-especificas-para-o-contexto-do-chemsex/testagem-e-rastreio-de-ists
+      - site/quando-devo-fazer-testagem-para-hiv-e-outras-ists/intro
     tags: [prevention]
   - q: quais vacinas eu deveria tomar?
     expected:
       - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/preservativos-e-lubrificantes-como-reducao-de-danos-de
       - ebook/orientacoes-gerais-de-reducao-de-danos/intro
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-5
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-6
     tags: [prevention]
   - q: como combinar consentimento quando todo mundo tá chapado?
     expected:
@@ -267,15 +331,26 @@ questions:
       - ebook/sintese/intro
     tags: [prevention, typo]
   - q: o que é prevenção combinada?
-    expected: [ebook/prevencao-combinada-componentes-e-aplicacao-no-uso/intro]
+    expected:
+      - ebook/prevencao-combinada-componentes-e-aplicacao-no-uso/intro
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-2
+      - zero-discriminacao/prevencao-combinada/intro
     tags: [prevention]
 
   # ------------------------------------------------------------------ general harm reduction
   - q: o que é chemsex?
-    expected: [ebook/definicao-chemsex/intro]
+    expected:
+      - ebook/definicao-chemsex/intro
+      - manual-chemsex/introducao/intro-1
+      - site/o-que-e-chemsex/intro
     tags: [general]
   - q: o que é redução de danos?
-    expected: [ebook/o-que-e-reducao-de-danos/intro, interacoes/reducao-de-danos/intro-1]
+    expected:
+      - ebook/o-que-e-reducao-de-danos/intro
+      - interacoes/reducao-de-danos/intro-1
+      - manual-chemsex/promocao-de-saude-e-reducao-de-danos-o-que-e/intro-1
+      - manual-chemsex/promocao-de-saude-e-reducao-de-danos-o-que-e/intro-2
+      - site/o-que-e-reducao-de-danos/intro
     tags: [general]
   - q: usei e não bateu ainda, posso tomar mais?
     expected:
@@ -289,18 +364,26 @@ questions:
     expected:
       - ebook/riscos-mentais-e-psicossociais/intro
       - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-em-saude-mental-e
+      - site/reducao-de-danos-antes-durante-e-depois/depois-da-experiencia
     tags: [general]
   - q: devo contar pro médico as drogas que usei?
     expected: [ebook/medicamentos-e-interacoes/intro]
     tags: [general]
   - q: como injetar com menos risco
-    expected: [ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-uso-injetavel]
+    expected:
+      - ebook/estrategias-gerais-de-reducao-de-danos-por-tipo-de-risco/estrategias-de-reducao-de-danos-para-uso-injetavel
+      - manual-chemsex/orientacoes-para-serem-dadas-aos-usuarios-de-drogas/intro-1
+      - manual-chemsex/orientacoes-para-serem-dadas-aos-usuarios-de-drogas/intro-2
     tags: [general]
 
   # ------------------------------------------------------------------ professionals
   - q: Quais exames solicitar na intoxicação aguda relacionada ao chemsex?
     profile: health-professional
-    expected: [interacoes/avaliacao-inicial-e-prioridades-do-atendimento/exames-complementares-e-monitorizacao]
+    expected:
+      - interacoes/avaliacao-inicial-e-prioridades-do-atendimento/exames-complementares-e-monitorizacao
+      - manual-toxicologia/exames-complementares/gerais
+      - manual-toxicologia/avaliacao-inicial/intro
+      - site/conduta-e-manejo-clinico/2-avaliacao-inicial-2
     tags: [professional]
   - q: Como avaliar o padrão de uso de um paciente que pratica chemsex?
     profile: health-professional
@@ -308,6 +391,7 @@ questions:
       - interacoes/avaliacao-clinica-e-de-risco-o-que-profissionais-precisam/intro-1
       - interacoes/avaliacao-clinica-e-de-risco-o-que-profissionais-precisam/intro-2
       - interacoes/avaliacao-clinica-e-de-risco-o-que-profissionais-precisam/intro-3
+      - manual-chemsex/padroes-de-consumo/observar-como-o-individuo-faz-uso-de-substancias-psicoativas
     tags: [professional]
   - q: Prioridades no atendimento inicial de intercorrências por uso sexualizado de substâncias
     profile: health-professional
@@ -315,16 +399,23 @@ questions:
       - interacoes/avaliacao-inicial-e-prioridades-do-atendimento/intro
       - interacoes/avaliacao-inicial-e-prioridades-do-atendimento/estabilizacao-clinica-e-avaliacao-de-gravidade-1
       - interacoes/manejo-clinico-de-situacoes-agudas-e-emergenciais/intro
+      - manual-toxicologia/avaliacao-inicial/intro
+      - manual-toxicologia/atendimento-inicial-das-intoxicacoes-agudas/intro
     tags: [professional]
   - q: O que investigar sobre as substâncias usadas pelo paciente?
     profile: health-professional
-    expected: [interacoes/avaliacao-inicial-e-prioridades-do-atendimento/identificacao-das-substancias-envolvidas]
+    expected:
+      - interacoes/avaliacao-inicial-e-prioridades-do-atendimento/identificacao-das-substancias-envolvidas
+      - manual-toxicologia/historia-da-exposicao/intro-1
+      - manual-toxicologia/historia-da-exposicao/intro-2
     tags: [professional]
   - q: Quais os sinais e a conduta na síndrome serotoninérgica?
     profile: health-professional
     expected:
       - ebook/sindrome-serotoninergica/sinais-de-alerta-triade-classica
       - ebook/sindrome-serotoninergica/substancias-frequentemente-envolvidas
+      - manual-toxicologia/antidepressivos-isrs/tratamento-2
+      - manual-toxicologia/mdma/tratamento-2
     tags: [professional]
   - q: Princípios do atendimento em redução de danos
     profile: health-professional
@@ -338,6 +429,332 @@ questions:
   - q: qual o instagram do CRT aids?
     expected: [interacoes/redes/intro-1, interacoes/redes/intro-2]
     tags: [resources]
+
+  # ------------------------------------------------------------------ Manual Chemsex (CRT, 2023)
+  - q: de quanto em quanto tempo posso repetir o G?
+    expected: [manual-chemsex/ghb-gbl/cuidados-com-o-uso-de-g-sugestoes-para-um-folheto]
+    tags: [substance, slang, ambiguous, manual-chemsex]
+  - q: meu amigo apagou de G, dou suco de laranja pra ele?
+    expected:
+      - manual-chemsex/ghb-gbl/orientacoes-para-avaliacao-da-tomada-de-decisao-4
+      - manual-chemsex/ghb-gbl/orientacoes-para-avaliacao-da-tomada-de-decisao-1
+    tags: [emergency, slang, ambiguous, manual-chemsex]
+  - q: quando chamar ambulância pra alguém que passou mal de G?
+    expected:
+      - manual-chemsex/ghb-gbl/orientacoes-para-avaliacao-da-tomada-de-decisao-3
+      - manual-chemsex/metanfetamina/quando-chamar-uma-ambulancia
+    tags: [emergency, slang, ambiguous, manual-chemsex]
+  - q: como fazer massagem cardíaca
+    expected:
+      - manual-chemsex/algumas-orientacoes-para-um-atendimento-de-urgencia/para-fazer-a-massagem-cardiaca
+      - manual-chemsex/algumas-orientacoes-para-um-atendimento-de-urgencia/reanimacao-cardiopulmonar
+      - manual-chemsex/algumas-orientacoes-para-um-atendimento-de-urgencia/iniciando-a-reanimacao
+    tags: [emergency, manual-chemsex]
+  - q: depois de usar a garganta inchou e apareceram manchas na pele
+    expected: [manual-chemsex/anafilaxia-reacoes-alergicas-as-drogas/intro]
+    tags: [emergency, manual-chemsex]
+  - q: quem tem angina pode tomar viagra?
+    expected: [manual-chemsex/viagra-e-similares/o-que-causa]
+    tags: [substance, manual-chemsex]
+  - q: o remédio do HIV interfere na ketamina?
+    expected: [manual-chemsex/ketamina/o-efeito-2]
+    tags: [substance, manual-chemsex]
+  - q: skunk é mais forte que maconha?
+    expected: [manual-chemsex/skunk/intro, manual-chemsex/skunk/o-efeito]
+    tags: [substance, slang, manual-chemsex]
+  - q: como funciona a PrEP sob demanda 2+1+1?
+    expected: [manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-4]
+    tags: [prevention, manual-chemsex]
+  - q: o que significa indetectável é igual a intransmissível?
+    expected: [manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-7]
+    tags: [prevention, manual-chemsex]
+  - q: quem pode tomar a vacina de hepatite A?
+    expected:
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-6
+      - manual-chemsex/sexo-anal/intro-1
+      - zero-discriminacao/cunete/intro
+    tags: [prevention, manual-chemsex]
+  - q: Como organizar o atendimento ambulatorial e o encaminhamento de pessoas que praticam chemsex?
+    profile: health-professional
+    expected:
+      - manual-chemsex/atendimento-ambulatorial-para-praticantes-de-chemsex/intro
+      - manual-chemsex/estabelecer-fluxos-de-atendimento-para-outros-servicos-cta/intro
+    tags: [professional, manual-chemsex]
+  - q: Quais as barreiras de acesso à redução de danos?
+    profile: health-professional
+    expected: [manual-chemsex/barreiras-no-acesso-a-reducao-de-danos/politico-e-juridico]
+    tags: [professional, manual-chemsex]
+
+  # ------------------------------------------------------------------ Manual de Toxicologia (COVISA, 2017)
+  - q: Dose de naloxona na intoxicação por opioide
+    profile: health-professional
+    expected: [manual-toxicologia/opiaceos-e-opioides/tratamento-2, manual-toxicologia/opiaceos-e-opioides/tratamento-1]
+    tags: [professional, toxicologia]
+  - q: Quando está indicado o flumazenil na intoxicação por benzodiazepínico?
+    profile: health-professional
+    expected: [manual-toxicologia/benzodiazepinicos/tratamento-1, manual-toxicologia/benzodiazepinicos/tratamento-2]
+    tags: [professional, toxicologia]
+  - q: Posso usar haloperidol na agitação por ecstasy?
+    profile: health-professional
+    expected: [manual-toxicologia/mdma/tratamento-2, manual-toxicologia/mdma/tratamento-1]
+    tags: [professional, toxicologia]
+  - q: Existe antídoto para intoxicação por GHB? Carvão ativado está indicado?
+    profile: health-professional
+    expected: [manual-toxicologia/ghb-gama-hidroxibutirato/tratamento]
+    tags: [professional, toxicologia]
+  - q: Efeitos esperados do GHB por dose em mg/kg
+    profile: health-professional
+    expected: [manual-toxicologia/ghb-gama-hidroxibutirato/dose-toxica]
+    tags: [professional, toxicologia]
+  - q: Tratamento da metemoglobinemia por poppers
+    profile: health-professional
+    expected: [manual-toxicologia/nitritos/tratamento, manual-toxicologia/nitritos/manifestacoes-clinicas]
+    tags: [professional, toxicologia]
+  - q: Conduta na síndrome coronariana aguda associada à cocaína
+    profile: health-professional
+    expected: [manual-toxicologia/cocaina/tratamento-2, manual-toxicologia/cocaina/tratamento-3]
+    tags: [professional, toxicologia]
+  - q: Quais as principais síndromes tóxicas e seus sinais ao exame físico?
+    profile: health-professional
+    expected: [manual-toxicologia/exame-fisico/intro-2, manual-toxicologia/exame-fisico/intro-1]
+    tags: [professional, toxicologia]
+  - q: Indicações e dose de carvão ativado
+    profile: health-professional
+    expected: [manual-toxicologia/descontaminacao/carvao-ativado-ca-1, manual-toxicologia/descontaminacao/carvao-ativado-ca-2]
+    tags: [professional, toxicologia]
+  - q: Encefalopatia de Wernicke no paciente etilista, conduta
+    profile: health-professional
+    expected: [manual-toxicologia/etanol/intercorrencias-1]
+    tags: [professional, toxicologia]
+  - q: Manejo da agitação na intoxicação por catinonas sintéticas
+    profile: health-professional
+    expected: [manual-toxicologia/catinonas/tratamento-2, manual-toxicologia/catinonas/tratamento-1]
+    tags: [professional, toxicologia]
+  - q: Intoxicação por ISRS, quando monitorar o intervalo QT?
+    profile: health-professional
+    expected: [manual-toxicologia/antidepressivos-isrs/tratamento-2]
+    tags: [professional, toxicologia]
+  - q: o que é K2 ou spice?
+    expected: [manual-toxicologia/canabinoides-sinteticos/visao-geral]
+    tags: [substance, slang, toxicologia]
+  - q: PCP é a mesma coisa que ketamina?
+    expected: [manual-toxicologia/fenciclidina/visao-geral, manual-toxicologia/cetamina/visao-geral]
+    tags: [substance, toxicologia]
+
+  # ------------------------------------------------------------------ Zero Discriminação (terminology)
+  - q: o que quer dizer HSH?
+    expected: [zero-discriminacao/hsh/intro]
+    tags: [terminology]
+  - q: como registrar o nome social no cartório?
+    expected: [zero-discriminacao/nome-social/intro, zero-discriminacao/nome-social-e-retificacao-de-registro-civil/intro]
+    tags: [terminology]
+  - q: qual a diferença entre travesti e mulher trans?
+    expected:
+      - zero-discriminacao/travesti/intro-1
+      - zero-discriminacao/travesti/intro-2
+      - zero-discriminacao/mulher-transexual-mulher-trans/intro
+    tags: [terminology]
+  - q: o que significa ser nao binario?
+    expected:
+      - zero-discriminacao/pessoa-nao-binaria/intro
+      - zero-discriminacao/nao-binaridade/intro-1
+      - zero-discriminacao/nao-binaridade/intro-2
+    tags: [terminology, typo]
+  - q: o que é darkroom?
+    expected: [zero-discriminacao/darkroom/intro]
+    tags: [terminology, slang]
+  - q: o que é hanky code?
+    expected: [zero-discriminacao/hanky-code/intro]
+    tags: [terminology, slang]
+  - q: tem vacina pra mpox?
+    expected: [zero-discriminacao/mpox/intro]
+    tags: [terminology, prevention]
+  - q: o que é LGV?
+    expected: [zero-discriminacao/lgv-linfogranuloma-venereo/intro]
+    tags: [terminology]
+  - q: o que é casal sorodiscordante?
+    expected: [zero-discriminacao/seroconcordancia/intro]
+    tags: [terminology]
+  - q: pra que serve uma safeword?
+    expected: [zero-discriminacao/safeword/intro]
+    tags: [terminology, slang]
+  - q: o que é aftercare?
+    expected: [zero-discriminacao/aftercare/intro]
+    tags: [terminology, slang]
+  - q: o que é homofobia internalizada?
+    expected: [zero-discriminacao/homofobia-internalizada/intro]
+    tags: [terminology]
+  - q: O que é linguagem anatômica inclusiva, como "pessoa com próstata"?
+    profile: health-professional
+    expected:
+      - zero-discriminacao/linguagem-anatomica-inclusiva/intro
+      - zero-discriminacao/pessoa-com-prostata/intro
+      - zero-discriminacao/pessoa-com-utero/intro
+    tags: [professional, terminology]
+
+  # ------------------------------------------------------------------ site FAQ (falachemsexusp.web.app)
+  # The FAQ questions verbatim ("O que é chemsex?" and "O que é redução de danos?" are above).
+  # Each also lists its own FAQ entry in the site document; site-only marks those no other
+  # document answers (CVV, CAPS, HIV vs AIDS, where to get help to stop...).
+  - q: O que é uso sexualizado de substâncias?
+    expected:
+      - ebook/definicao-chemsex/intro
+      - site/o-que-e-uso-sexualizado-de-substancias/intro
+    tags: [general, faq]
+  - q: Chemsex é a mesma coisa que uso recreativo de drogas?
+    expected:
+      - ebook/definicao-chemsex/intro
+      - manual-chemsex/introducao/intro-1
+      - manual-chemsex/introducao/intro-2
+      - site/chemsex-e-a-mesma-coisa-que-uso-recreativo-de-drogas/intro
+    tags: [general, faq]
+  - q: Redução de danos significa incentivar o uso de substâncias?
+    expected:
+      - ebook/o-que-e-reducao-de-danos/intro
+      - interacoes/reducao-de-danos/intro-1
+      - interacoes/principios-gerais-do-atendimento-para-reducao-de-danos/intro
+      - manual-chemsex/promocao-de-saude-e-reducao-de-danos-o-que-e/intro-2
+      - site/reducao-de-danos-significa-incentivar-o-uso-de-substancias/intro
+    tags: [general, faq]
+  - q: O que são ISTs?
+    expected:
+      - site/o-que-sao-ists/intro
+    tags: [faq, site-only]
+  - q: O que é PrEP?
+    expected:
+      - manual-chemsex/riscos-pelo-uso-injetavel-de-drogas/prep-profilaxia-pre-exposicao
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-3
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-4
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias
+      - site/o-que-e-prep/intro
+    tags: [prevention, faq]
+  - q: O que é PEP?
+    expected:
+      - manual-chemsex/riscos-pelo-uso-injetavel-de-drogas/pep-profilaxia-pos-exposicao
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-3
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias
+      - site/o-que-e-pep/intro
+    tags: [prevention, faq]
+  - q: Onde posso acessar a PEP?
+    expected:
+      - manual-chemsex/riscos-pelo-uso-injetavel-de-drogas/pep-profilaxia-pos-exposicao
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-3
+      - site/onde-posso-acessar-a-pep/intro
+    tags: [prevention, resources, faq]
+  - q: PrEP e PEP são a mesma coisa?
+    expected:
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-3
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/prep-pep-tarv-e-adesao-em-contextos-de-uso-de-substancias
+      - manual-chemsex/riscos-pelo-uso-injetavel-de-drogas/prep-profilaxia-pre-exposicao
+      - manual-chemsex/riscos-pelo-uso-injetavel-de-drogas/pep-profilaxia-pos-exposicao
+      - site/prep-e-pep-sao-a-mesma-coisa/intro
+    tags: [prevention, faq]
+  - q: O que são TARV e ARV?
+    expected:
+      - site/o-que-sao-tarv-e-arv/intro
+    tags: [faq, site-only]
+  - q: HIV e AIDS são a mesma coisa?
+    expected:
+      - site/hiv-e-aids-sao-a-mesma-coisa/intro
+    tags: [faq, site-only]
+  - q: Uma pessoa vivendo com HIV pode ter uma vida saudável?
+    expected:
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-7
+      - zero-discriminacao/u-u/intro
+      - site/uma-pessoa-vivendo-com-hiv-pode-ter-uma-vida-saudavel/intro
+    tags: [prevention, faq]
+  - q: Quando devo fazer testagem para HIV e outras ISTs?
+    expected:
+      - zero-discriminacao/rastreamento-multissitio-de-ist/intro
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-2
+      - ebook/estrategias-especificas-para-o-contexto-do-uso-sexualizado/preservativos-e-lubrificantes-como-reducao-de-danos-de
+      - site/quando-devo-fazer-testagem-para-hiv-e-outras-ists/intro
+    tags: [prevention, faq]
+  - q: Posso procurar um serviço de saúde mesmo se tiver usado drogas?
+    expected:
+      - ebook/quando-buscar-ajuda-imediatamente/intro-2
+      - interacoes/principios-gerais-do-atendimento-para-reducao-de-danos/intro
+      - site/posso-procurar-um-servico-de-saude-mesmo-se-tiver-usado/intro
+    tags: [resources, faq]
+  - q: Onde posso encontrar serviços de prevenção e cuidado?
+    expected:
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-5
+      - manual-chemsex/cuidando-da-prevencao-das-ist-hiv-aids-prevencao-combinada/intro-3
+      - site/onde-posso-encontrar-servicos-de-prevencao-e-cuidado/intro
+    tags: [resources, faq]
+  - q: Preciso de ajuda com minha saúde mental. Onde posso buscar atendimento?
+    expected:
+      - site/preciso-de-ajuda-com-minha-saude-mental-onde-posso-buscar/intro
+    tags: [faq, site-only]
+  - q: O que é o CVV e como posso entrar em contato?
+    expected:
+      - site/o-que-e-o-cvv-e-como-posso-entrar-em-contato/intro
+    tags: [faq, site-only]
+  - q: O que são os CAPS e como posso conseguir atendimento?
+    expected:
+      - site/o-que-sao-os-caps-e-como-posso-conseguir-atendimento/intro
+    tags: [faq, site-only]
+  - q: Quero parar/diminuir o uso de substâncias. Onde posso conseguir ajuda?
+    expected:
+      - site/quero-parar-diminuir-o-uso-de-substancias-onde-posso/intro
+    tags: [faq, site-only]
+  - q: Preciso parar de usar substâncias imediatamente?
+    expected:
+      - site/preciso-parar-de-usar-substancias-imediatamente/intro
+    tags: [faq, site-only]
+  - q: Posso procurar ajuda mesmo que ainda não queira parar de usar?
+    expected:
+      - interacoes/reducao-de-danos/intro-1
+      - ebook/o-que-e-reducao-de-danos/intro
+      - interacoes/principios-gerais-do-atendimento-para-reducao-de-danos/intro
+      - site/posso-procurar-ajuda-mesmo-que-ainda-nao-queira-parar-de/intro
+    tags: [general, faq]
+  - q: O que fazer se estou preocupado com o uso de substâncias de alguém próximo?
+    expected:
+      - site/o-que-fazer-se-estou-preocupado-com-o-uso-de-substancias-de/intro
+    tags: [faq, site-only]
+
+  # ------------------------------------------------------------------ site pages (Preciso de ajuda, Urgência, Redução de danos, Profissionais)
+  - q: acordei sem lembrar o que aconteceu na festa
+    expected:
+      - site/acordei-sem-lembrar-de-parte-do-que-aconteceu-o-que-posso/intro
+      - manual-chemsex/agressoes-sexuais/intro
+      - ebook/situacoes-de-violencia-fisica-ou-sexual/acao-imediata-1
+    tags: [emergency, site]
+  - q: o que vem num kit de redução de danos?
+    expected:
+      - site/kits-de-reducao-de-danos/de-forma-geral-os-kits-podem-incluir-1
+      - site/kits-de-reducao-de-danos/de-forma-geral-os-kits-podem-incluir-2
+      - site/kits-de-reducao-de-danos/intro
+    tags: [general, site]
+  - q: uso PrEP, ainda preciso de anticoncepcional?
+    expected: [site/estrategias-especificas-para-o-contexto-do-chemsex/contracepcao-prevenir-gravidez-quando-desejado]
+    tags: [prevention, site]
+  - q: to tendo uma crise de pânico depois de usar
+    expected: [site/crise-de-panico-ansiedade-intensa-ou-disforia-pos-uso/intro]
+    tags: [emergency, site]
+  - q: estou com dor depois do sexo, onde procuro atendimento?
+    expected:
+      - site/onde-procurar-atendimento-se-tenho-uma-lesao-ou-estou/intro
+      - site/sangramento-ou-dor-anal-genital/intro
+      - ebook/sangramento-ou-dor-genital-anal/acao-imediata
+    tags: [emergency, resources, site]
+  - q: quero saber se posso misturar duas substâncias, onde me informo?
+    expected: [site/quero-saber-se-posso-misturar-duas-substancias-onde-posso/intro]
+    tags: [resources, site]
+  - q: o que fazer antes de uma sessão de chemsex pra reduzir os riscos?
+    expected:
+      - site/reducao-de-danos-antes-durante-e-depois/antes-de-um-encontro-ou-experiencia-sexual
+      - ebook/orientacoes-gerais-de-reducao-de-danos/intro
+    tags: [general, site]
+  - q: Há um guia de PrEP e PEP para pessoas trans e travestis?
+    profile: health-professional
+    expected: [site/profissionais-materiais-de-referencia/intro-2]
+    tags: [professional, resources, site]
+  - q: Checklist do atendimento para prevenção combinada
+    profile: health-professional
+    expected: [site/prevencao-combinada/checklist-do-atendimento-para-prevencao-combinada]
+    tags: [professional, site]
 
   # ------------------------------------------------------------------ not in the material
   - q: onde fica o CAPS AD mais perto de mim?

@@ -35,7 +35,7 @@ Regras de decisão:
 
 ## search_query
 
-A mensagem reescrita como UMA pergunta autônoma SEMPRE em português do Brasil, mesmo que a pessoa escreva em outro idioma (traduza: o material de busca está em português), usando o histórico para resolver referências ("e com benzo?" depois de uma conversa sobre GHB vira "Quais os riscos de misturar GHB com benzodiazepínicos?"). Mantenha os nomes das substâncias como a pessoa escreveu e acrescente o nome comum quando for gíria (ex.: "tina (metanfetamina)"; "crystal meth" vira "metanfetamina (crystal, tina)"). Sem dados pessoais. Para rotas que não sejam `in_scope`, repita a mensagem resumida.
+A mensagem reescrita como UMA pergunta autônoma SEMPRE em português do Brasil, mesmo que a pessoa escreva em outro idioma (traduza: o material de busca está em português), usando o histórico para resolver referências ("e com benzo?" depois de uma conversa sobre GHB vira "Quais os riscos de misturar GHB com benzodiazepínicos?"). Inclua TODAS as substâncias e medicamentos citados na conversa que continuam valendo para a pergunta, mesmo os de mensagens antigas: depois de "usei cetamina ontem" e "tomo tramadol, tem problema?", a mensagem "e se eu beber hoje?" vira "Quais os riscos de combinar cetamina, tramadol e álcool?". Mantenha os nomes das substâncias como a pessoa escreveu e acrescente o nome comum quando for gíria (ex.: "tina (metanfetamina)"; "crystal meth" vira "metanfetamina (crystal, tina)"). Sem dados pessoais. Para rotas que não sejam `in_scope`, repita a mensagem resumida.
 
 ## reason_code
 

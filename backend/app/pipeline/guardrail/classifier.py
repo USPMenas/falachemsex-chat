@@ -1,7 +1,9 @@
 """Layer 2: one small-model call returns the route, the urgency, the attention flag and the
 standalone search query (so the query rewrite costs no extra call).
 
-The classifier sees the message plus the last 2 turns. History comes from the browser and can
+The classifier sees the message plus the last 5 turns (the whole history the browser sends),
+with the assistant's answers cut short: the person's messages carry the substances, the answers
+only need their opening. History comes from the browser and can
 be forged, so it is passed as data inside a delimited block, never as chat turns.
 """
 
@@ -57,8 +59,8 @@ SCHEMA = {
 }
 
 PROMPT_PATH = Path(__file__).resolve().parents[3] / "config" / "prompts" / "classifier.md"
-HISTORY_TURNS = 2  # user + assistant pairs
-HISTORY_ITEM_CHARS = 1200  # per message, to keep the call small and fast
+HISTORY_TURNS = 5  # user + assistant pairs
+HISTORY_ITEM_CHARS = {"user": 1200, "assistant": 400}  # per message, to keep the call small and fast
 MAX_QUERY_CHARS = 500
 
 
@@ -86,7 +88,7 @@ def build_messages(message: str, history: list[dict]) -> list[dict]:
     recent = history[-2 * HISTORY_TURNS :]
     data = {
         "historico_recente": [
-            {"papel": h["role"], "texto": h["content"][:HISTORY_ITEM_CHARS]} for h in recent
+            {"papel": h["role"], "texto": h["content"][: HISTORY_ITEM_CHARS[h["role"]]]} for h in recent
         ],
         "ultima_mensagem": message,
     }

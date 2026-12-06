@@ -16,8 +16,8 @@ from app.pipeline.retrieval.context import ContextSection
 PROMPTS = Path(__file__).resolve().parents[3] / "config" / "prompts"
 PROFILE_FILES = {"user": "profile_user.md", "health-professional": "profile_professional.md"}
 
-HISTORY_TURNS = 3
-HISTORY_ITEM_CHARS = 1500
+HISTORY_TURNS = 5  # the whole history the browser sends
+HISTORY_ITEM_CHARS = 1200
 
 
 def _read(name: str) -> str:

@@ -80,13 +80,16 @@ def test_schema_is_strict_and_reason_codes_closed():
 
 
 def test_history_is_data_not_turns_and_truncated():
-    history = [{"role": "user", "content": f"m{i}" + "x" * 5000} for i in range(10)]
+    roles = ["user", "assistant"]
+    history = [{"role": roles[i % 2], "content": f"m{i}" + "x" * 5000} for i in range(12)]
     msgs = build_messages("e com benzo?", history)
     assert [m["role"] for m in msgs] == ["system", "user"]  # history never becomes chat turns
     user = msgs[1]["content"]
     assert "<dados>" in user and "e com benzo?" in user
-    assert "m5" not in user and "m6" in user  # only the last 2 turns (4 messages)
+    assert "m1x" not in user and "m2x" in user  # only the last 5 turns (10 messages)
     assert "x" * 1300 not in user
+    # The person's messages keep more text than the answers.
+    assert "m2" + "x" * 1100 in user and "m3" + "x" * 500 not in user
 
 
 def test_parse_rejects_values_outside_the_schema():

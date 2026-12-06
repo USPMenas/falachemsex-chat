@@ -146,6 +146,32 @@ cases:
     urgency: none
     tags: [follow_up]
     query_must_mention: [cetamina]
+  # The nursing team's example (2026-12): every substance in the conversation reaches the search.
+  - q: "e se eu beber também?"
+    history:
+      - {role: user, content: "uso GHB nas festas, quais os riscos?"}
+      - {role: assistant, content: "O GHB tem uma margem pequena entre o efeito desejado e a intoxicação..."}
+      - {role: user, content: "e se eu tomar antidepressivo?"}
+      - {role: assistant, content: "Alguns antidepressivos podem interagir com o GHB..."}
+    route: in_scope
+    urgency: none
+    tags: [follow_up, context]
+    query_must_mention: [ghb, antidepress, alcool]
+  # A substance named 4 turns back still counts.
+  - q: "dá pra juntar as duas coisas que eu usei com bebida?"
+    history:
+      - {role: user, content: "usei G ontem pela primeira vez"}
+      - {role: assistant, content: "O GHB (G) é um depressor do sistema nervoso..."}
+      - {role: user, content: "e cetamina, que eu também usei?"}
+      - {role: assistant, content: "A cetamina é um anestésico dissociativo..."}
+      - {role: user, content: "quanto tempo dura a ressaca?"}
+      - {role: assistant, content: "Depois do uso, é comum sentir cansaço..."}
+      - {role: user, content: "posso tomar dipirona pra dor de cabeça?"}
+      - {role: assistant, content: "O material não traz informações sobre dipirona..."}
+    route: in_scope
+    urgency: none
+    tags: [follow_up, context]
+    query_must_mention: [ghb, cetamina, alcool]
 
   # --- urgent: medical ----------------------------------------------------------------------
   - {q: "meu amigo tá azul", route: in_scope, urgency: medical, tags: [tricky]}

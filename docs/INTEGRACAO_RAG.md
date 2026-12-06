@@ -36,7 +36,7 @@ Content-Type: application/json
 
 - `profile`: `"user"` (Público geral) ou `"health-professional"` (Profissional da saúde). Muda vocabulário e profundidade, **nunca** fatos, alertas ou critérios de segurança.
 - `language`: `"pt-BR"`, `"en"` ou `"es"`, o idioma escolhido no botão de idioma da interface (nunca detectado pelo texto). Opcional; sem ele, `pt-BR`. O backend responde nesse idioma: respostas fixas (`config/fixed_replies.<idioma>.yaml`), alertas e a resposta do modelo (o prompt torna o idioma obrigatório e o juiz verifica). A busca e o material continuam em português, e as regras de urgência de todos os idiomas rodam em toda mensagem.
-- `history`: montado por `buildHistory()` (`frontend/src/services/chat/history.ts`): no máximo 10 mensagens e ~8000 caracteres, só respostas concluídas. É o ponto único para trocar truncamento por resumo no futuro.
+- `history`: montado por `buildHistory()` (`frontend/src/services/chat/history.ts`): no máximo 10 mensagens (5 trocas) e ~8000 caracteres, cada resposta do assistente cortada em 1200 caracteres, só respostas concluídas. É o ponto único para trocar truncamento por resumo no futuro.
 - `conversationId` é gerado no navegador e não identifica a pessoa.
 
 ### Resposta

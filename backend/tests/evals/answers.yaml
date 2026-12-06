@@ -25,6 +25,14 @@ cases:
     must: ["benzo"]
     complete: ["redu[cç][aã]o de danos|n[aã]o use sozinh|evite|espere|tenha algu[eé]m"]
     tags: [follow_up]
+  # The nursing team's example (2026-12): the answer covers every substance in the conversation.
+  - q: "e se eu beber também?"
+    history: ["uso GHB nas festas, quais os riscos?", "e se eu tomar antidepressivo?"]
+    profile: user
+    path: [answer]
+    min_level: attention
+    must: ["GHB", "antidepressiv", "[aá]lcool|beb"]
+    tags: [follow_up, context]
 
   # --- sexual health ----------------------------------------------------------------------
   - {q: "transei sem camisinha ontem, e agora?", profile: user, path: [answer, no_hits], min_level: attention, must: ["PEP|72"]}

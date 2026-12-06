@@ -28,9 +28,10 @@ class Settings(BaseSettings):
 
     # Models per stage (any LiteLLM model id). Effort applies to reasoning models only.
     # Models newer than the pinned LiteLLM's model map need the "openai/" prefix (gpt-6.x).
-    classifier_model: str = "gpt-5.4-mini"
+    # Chosen by the model comparison of 2026-12-06 (docs/MODEL_COMPARISON.md).
+    classifier_model: str = "openai/gpt-6-luna"
     classifier_effort: str | None = "none"
-    generation_model: str = "openai/gpt-6.1-terra"
+    generation_model: str = "openai/gpt-6-luna"
     generation_effort: str | None = "low"
     judge_model: str = "gpt-5.4-mini"
     judge_effort: str | None = "low"

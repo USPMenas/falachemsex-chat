@@ -166,7 +166,8 @@ The site is a document too: after the site changes, run `uv run python -m ingest
 
 ### Models
 
-Set per stage in `backend/.env` (classifier, generation, judge). Compare candidates with
+Set per stage in `backend/.env` (classifier, generation, judge); see
+[MODEL_COMPARISON.md](MODEL_COMPARISON.md) before changing them. Compare candidates with
 `backend/tests/evals/compare_models.py` (quality, latency and cost side by side) before changing
 them. The embedding model is fixed by the material: changing it means re-running the ingestion.
 Production must use a paid account with any provider: free tiers may use the requests to improve
@@ -174,18 +175,20 @@ the provider's products (see [PRIVACY.md](PRIVACY.md#free-tiers-never-in-product
 
 ## Costs and quality
 
-Measured on 2026-12-06 with the models in `backend/.env.example` (classifier and judge
-gpt-5.4-mini, generation gpt-6.1-terra), on the eval questions:
+The course project uses gpt-6-luna for the classifier and the generation and gpt-5.4-mini for the
+judge: the cheapest models that were still acceptable in the comparison of 2026-12-06. **The final
+choice for production is open**: [MODEL_COMPARISON.md](MODEL_COMPARISON.md) has the results, what
+each model did well and badly, and what to check before deciding.
 
 | | |
 | --- | --- |
-| Cost | about $0.01 per question (generation ~45%, judge ~40%, classifier ~15%) |
-| Time to answer | median ~6 s; up to ~20 s when an answer is rewritten |
-| Urgent messages detected | 30/30, in 3 runs |
-| Routing (184 messages) | 184/184 in 3 runs, no in-scope question refused |
-| Answer eval (82 cases) | 75/82 |
+| Cost | about $5.50 per 1,000 questions (the judge is ~90% of it); ~$11 with the previous models |
+| Time to answer | median ~6 s |
+| Urgent messages detected | 100% (186 messages, 3 runs) |
+| In-scope questions refused | 0 |
+| Answer eval (83 cases) | 79/83 |
 
-<!-- Final numbers and the chosen models: filled in after the model comparison and the final evals. -->
+<!-- Final numbers: filled in after the final evals. -->
 
 ## Open clinical reviews
 

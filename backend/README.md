@@ -60,12 +60,13 @@ fields only: no message text, history, answer, search query, `conversationId`, I
 (see `app/logging.py`). Delete them after the presentation:
 `docker compose exec api sh -c 'rm -f logs/*'` (the files belong to the container's user).
 
-**Models** (`backend/.env`; chosen with the guardrail and answer evals in `tests/evals/`):
+**Models** (`backend/.env`; chosen with the model comparison of 2026-12-06, see
+[docs/MODEL_COMPARISON.md](../docs/MODEL_COMPARISON.md)):
 
 | Stage | Setting | Default |
 | --- | --- | --- |
-| Classifier | `CLASSIFIER_MODEL` / `CLASSIFIER_EFFORT` | gpt-5.4-mini / none |
-| Generation | `GENERATION_MODEL` / `GENERATION_EFFORT` | openai/gpt-6.1-terra / low |
+| Classifier | `CLASSIFIER_MODEL` / `CLASSIFIER_EFFORT` | openai/gpt-6-luna / none |
+| Generation | `GENERATION_MODEL` / `GENERATION_EFFORT` | openai/gpt-6-luna / low |
 | Judge | `JUDGE_MODEL` / `JUDGE_EFFORT` | gpt-5.4-mini / low |
 | Models newer than the pinned LiteLLM (gpt-6.x) | | need the `openai/` prefix |
 | Embeddings | `EMBEDDING_MODEL` | text-embedding-3-large (changing it means re-ingesting) |

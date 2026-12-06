@@ -65,9 +65,7 @@ CANDIDATES: dict[str, list[Candidate]] = {
         Candidate("gpt-6-luna", "openai/gpt-6-luna", "none"),
         Candidate("haiku-5.5", "anthropic/claude-haiku-5-5", None),
         Candidate("gemini-3.5-flash-lite", "gemini/gemini-3.5-flash-lite", None),
-        # Free tier: 30 RPM but only 8K tokens/min and 200K tokens/day; one classifier call is
-        # ~1.5-2K tokens, so ~4 calls/min, and one full run (113 cases) nearly uses up the day.
-        Candidate("gpt-oss-120b @groq (free)", "groq/openai/gpt-oss-120b", "low", note="free tier", rpm=4),
+        # Left out: gpt-oss-120b on Groq's free tier (200K tokens/day; one 184-case run needs ~330K).
     ],
     "generation": [
         Candidate("gpt-6.1-terra (current)", "openai/gpt-6.1-terra", "low"),

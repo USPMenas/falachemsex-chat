@@ -93,11 +93,32 @@ Sources, checked on 2026-12-06: [Data controls in the OpenAI platform](https://d
 [Enterprise privacy at OpenAI](https://openai.com/enterprise-privacy/). OpenAI can change these
 terms: check them again before deploying, and whenever the provider or the model changes.
 
-Other providers (Anthropic, Google, Groq) appear only in the model-comparison script
+Other providers (Anthropic, Google) appear only in the model-comparison script
 (`backend/tests/evals/compare_models.py`), which sends the synthetic eval questions, never real
 users' messages. If production moves to another provider, this section must be rewritten for
-that provider's terms. Free tiers (for example Gemini without billing) may use requests to
-improve the provider's products and must not be used in production.
+that provider's terms.
+
+### Free tiers: never in production
+
+Free (unpaid) tiers of model APIs usually pay with the data: the provider may keep the requests
+and use them to improve its products, sometimes with human reviewers reading them. For example,
+Google's Gemini API terms say that on unpaid services human reviewers may read, annotate and
+process the input and output (disconnected from the account), and ask users not to send
+sensitive or personal information; on paid services, Google logs prompts and responses only for
+a limited period, to detect abuse. Google's pricing page marks, per model, whether the data is
+"Used to improve our products" (Yes on the free tier, No on the paid tier).
+Sources, checked on 2026-12-06: [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms),
+[Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing).
+
+So:
+
+- **Production must use a paid account** (for Gemini, a Google Cloud project with active
+  billing), whatever the provider. The chat's messages are about drug use, sexual practices and
+  health: exactly the sensitive data these terms ask not to send.
+- A free key is acceptable only for tests with synthetic questions, like the evals in
+  `backend/tests/evals/`. Never paste a real conversation into a test run with a free key.
+- Before switching provider or plan, read that provider's current data terms (training use,
+  human review, retention) and update this document.
 
 ## Deployment checklist
 
@@ -108,6 +129,7 @@ improve the provider's products and must not be used in production.
 - [ ] The interface's privacy text matches the decision above.
 - [ ] The OpenAI organization has data sharing for training turned off.
 - [ ] OpenAI's retention terms were checked again (links above).
+- [ ] Every model provider in `backend/.env` is used through a paid account, not a free tier.
 - [ ] `backend/.env` and the API key are only on the server, never in the repository or in the
       frontend (no `VITE_OPENAI_API_KEY`).
 

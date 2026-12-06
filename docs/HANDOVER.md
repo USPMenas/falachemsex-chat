@@ -169,6 +169,8 @@ The site is a document too: after the site changes, run `uv run python -m ingest
 Set per stage in `backend/.env` (classifier, generation, judge). Compare candidates with
 `backend/tests/evals/compare_models.py` (quality, latency and cost side by side) before changing
 them. The embedding model is fixed by the material: changing it means re-running the ingestion.
+Production must use a paid account with any provider: free tiers may use the requests to improve
+the provider's products (see [PRIVACY.md](PRIVACY.md#free-tiers-never-in-production)).
 
 ## Costs and quality
 

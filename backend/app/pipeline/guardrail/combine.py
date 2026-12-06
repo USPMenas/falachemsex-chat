@@ -1,4 +1,4 @@
-"""How the rules and the classifier combine (docs/BACKEND_PLAN.md, "How the results combine").
+"""How the rules and the classifier combine (backend/README.md, "Input guardrail").
 
 1. Urgency = rules ∪ classifier. Any urgency → continue to retrieval whatever the route, and the
    safety level starts at `urgent`.

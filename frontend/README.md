@@ -129,11 +129,11 @@ Tratados: JSON inválido, versões futuras (ignoradas, sem sobrescrever a interp
 - Barra lateral fixa (desktop) e drawer acessível (≤ 900 px): nova conversa, histórico ordenado por atualização, conversa ativa destacada (cor + barra + texto oculto “conversa atual”), renomear, excluir, apagar tudo com confirmação, link para o site, privacidade.
 - Cabeçalho com selo “Conteúdo educativo”, botão persistente **Preciso de ajuda urgente** (vira “Urgente” no celular), menu **Aa** (texto 100–137 %, tema sistema/claro/escuro, alto contraste, restaurar), alternância de tema. O acesso ao site FalaChemsex fica num único lugar: “Ir para o site FalaChemsex”, no rodapé da barra lateral.
 - Seletor de perfil como `radiogroup` (setas, Home, End), persistido. Aparece só antes da primeira pergunta: depois some, e a conversa inteira usa o mesmo perfil (indicado em cada resposta). Para outro perfil, inicia-se uma nova conversa.
-- Estado inicial só com o título “Como podemos ajudar?” e a descrição, centralizados. O seletor de perfil fica acima, compacto (Público geral / Profissional da saúde).
+- Estado inicial com o título “Como podemos ajudar você?”, a descrição dos temas e uma nota sobre acolhimento e anonimato, centralizados. O seletor de perfil fica acima, compacto (Público geral / Profissional da saúde).
 - Botão **?** no cabeçalho abre “Como usar o FalaChemsex Chat”: o que o chat é e não é, perfis, como perguntar, fontes, histórico, ajustes de leitura, urgência e privacidade.
 - Mensagens com resumo, títulos, listas, passos numerados, alertas (informação, atenção, urgência com botão `tel:192`), detalhes expansíveis, links, fontes (marcadas como ilustrativas no mock), data de revisão, copiar resposta, “Esta resposta foi útil?”, indicador de carregamento, erro amigável, resposta interrompida e **Tentar novamente**.
 - Campo de mensagem com crescimento automático, Enter envia, Shift+Enter quebra linha, proteção para IME, limpar, **Parar** durante a geração, limite de 2000 caracteres com aviso acessível.
-- **Urgência:** diálogo com SAMU 192, Bombeiros 193, CEATOX 0800 722 6001 e CVV 188 (links `tel:`). A triagem local mostra um painel de contatos **imediatamente** abaixo da mensagem, antes da resposta da API.
+- **Urgência:** diálogo com os sinais de gravidade e 7 contatos em dois grupos (SAMU 192, Polícia Militar 190, Bombeiros 193, Disque-Intoxicação/CIATox 0800 722 6001, CVV 188, Disque 100, Ligue 180; links `tel:`), revisados pela equipe de enfermagem. A triagem local mostra um painel com SAMU, CVV e CIATox **imediatamente** abaixo da mensagem, antes da resposta da API.
 - **Privacidade:** aviso discreto na primeira visita (Entendi / Saiba mais) e diálogo “Privacidade e anonimato” cujo texto muda conforme o modo (mock ou API).
 - **Acessibilidade:** HTML semântico, link “Pular para o campo de mensagem”, foco visível, focus trap e devolução de foco em diálogos e drawer, regiões `aria-live` (gerando, pronta, interrompida, copiada, urgência), alvos ≥ 44 px, `prefers-color-scheme`, `prefers-reduced-motion` (sem animação e sem revelação gradual), alto contraste, contraste AA conferido nos pares de cores principais.
 
@@ -150,21 +150,11 @@ Resumo em [docs/SEGURANCA.md](../docs/SEGURANCA.md): sem segredos no bundle, CSP
 
 - As respostas e as fontes são **simuladas** e o conteúdo **não passou por revisão clínica**.
 - A triagem de urgência é uma lista local de padrões; terá falsos positivos e negativos.
-- Os links para seções do site apontam todos para a página inicial (os caminhos reais não foram informados).
 - O “Esta resposta foi útil?” é guardado só no navegador; não há envio para o backend.
 - Histórico só no navegador atual; não há sincronização entre dispositivos (por desenho).
 - Streaming (SSE/`ReadableStream`) ainda não implementado; a revelação gradual atual é visual.
 - Testes com leitores de tela reais (NVDA, VoiceOver, TalkBack) e com usuários ainda não foram feitos.
 
-## Decisões pendentes (equipe clínica e responsáveis pelo projeto)
+## Decisões pendentes
 
-1. Revisão e aprovação clínica de todo o conteúdo simulado, dos textos de alerta e dos critérios de urgência.
-2. Lista definitiva de padrões de triagem local e a classificação de segurança do backend.
-3. Política de privacidade e de retenção de dados da API (o que é guardado, por quanto tempo, para quê); revisão do texto do diálogo de privacidade.
-4. Documentos e fontes aprovados para o RAG, com versão e data de revisão.
-5. Confirmação periódica dos contatos de emergência e eventual inclusão de serviços regionais (CAPS AD, SAE/CTA).
-6. URLs reais das seções do site FalaChemsex.
-7. Se haverá coleta de feedback e analytics (só com consentimento e definição na política de privacidade).
-8. Hospedagem, domínio e cabeçalhos HTTP de produção (CSP, `frame-ancestors`).
-9. Revisão de acessibilidade com usuários e com tecnologias assistivas.
-10. Se as conversas de demonstração do protótipo (pré-carregadas) devem existir: nesta versão a lista começa vazia.
+Ver [docs/HANDOVER.md](../docs/HANDOVER.md) ("Open clinical reviews" e "Future work") e [docs/PRIVACY.md](../docs/PRIVACY.md).

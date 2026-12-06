@@ -18,7 +18,7 @@ Depois abra http://localhost:5173. Detalhes em [backend/README.md](backend/READM
 | ------------ | --------------------------------------------------------------- |
 | `frontend/`  | Interface web (Vite + React). Ver [frontend/README.md](frontend/README.md). |
 | `backend/`   | API (FastAPI + PostgreSQL/pgvector). Ver [backend/README.md](backend/README.md). |
-| `docs/`      | Documentação do projeto: [integração com o RAG](docs/INTEGRACAO_RAG.md) (contrato da API) e [segurança](docs/SEGURANCA.md). |
+| `docs/`      | Documentação do projeto: [handover](docs/HANDOVER.md) (deploy, como alterar textos e material, pendências), [privacidade](docs/PRIVACY.md), [integração com o RAG](docs/INTEGRACAO_RAG.md) (contrato da API) e [segurança](docs/SEGURANCA.md). |
 
 ## Rodando o frontend
 

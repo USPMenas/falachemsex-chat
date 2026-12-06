@@ -2,8 +2,8 @@ import type { Messages } from './pt';
 import { pipelineEs } from './pipeline.es';
 
 /**
- * Textos de la interfaz en español. PENDÊNCIA CLÍNICA: tradução a ser revisada pela equipe (os
- * avisos de urgência e de privacidade, principalmente).
+ * Textos de la interfaz en español, traducidos por el equipo de desarrollo a partir de pt.tsx. El
+ * equipo clínico revisó solo los textos en portugués (docs/HANDOVER.md, "Open clinical reviews").
  *
  * El servicio funciona en Brasil: los números de teléfono y los nombres de los servicios
  * brasileños se mantienen, con una explicación corta de qué es cada uno.

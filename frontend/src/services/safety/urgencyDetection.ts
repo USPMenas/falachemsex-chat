@@ -13,7 +13,7 @@ import { normalizeText } from '../../utils/text';
  * quem escolheu inglês pode escrever em português, e vice-versa. Os padrões em inglês e espanhol
  * espelham backend/config/urgency_patterns.en.yaml e urgency_patterns.es.yaml.
  *
- * PENDÊNCIA CLÍNICA: lista de padrões a ser revisada por especialistas.
+ * Padrões ainda não revisados pela equipe clínica (ver docs/HANDOVER.md, "Open clinical reviews").
  */
 export type UrgencyCategory = 'medical' | 'emotional';
 

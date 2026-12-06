@@ -1,4 +1,6 @@
-# Urgency rules (layer 1 of the input guardrail). PENDÊNCIA CLÍNICA: lista a ser revisada pela equipe.
+# Urgency rules (layer 1 of the input guardrail).
+# Not reviewed by the clinical team yet: sent with the project's review request on 2026-12-01, no
+# answer before the handover (docs/HANDOVER.md, "Open clinical reviews").
 #
 # Each rule: `pattern` = a regular expression (Python syntax) matched against the message after
 # normalization (lowercase, accents removed, punctuation kept); `example` = what it catches, in

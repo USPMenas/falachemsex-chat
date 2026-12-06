@@ -3,7 +3,9 @@ import type { SafetyLevel, UserProfile } from '../../types/chat';
 import type { ScoredChunk } from './vectorIndex';
 
 /**
- * Instruções do assistente. PENDÊNCIA CLÍNICA: texto a ser revisado pela equipe do projeto.
+ * Instruções do assistente no RAG de desenvolvimento (só no navegador, com VITE_DEV_RAG). É uma
+ * versão simplificada: as instruções de produção, revisadas com a equipe de enfermagem, ficam em
+ * backend/config/prompts/.
  * O perfil muda tom e profundidade, nunca fatos, alertas ou critérios de segurança.
  */
 const PROFILE_STYLE: Record<UserProfile, string> = {

@@ -27,7 +27,7 @@ test('fluxo principal: perguntar, receber resposta, persistir e apagar', async (
   await page.goto('/');
   await dismissDisclaimer(page);
 
-  await expect(page.getByRole('heading', { name: 'Como podemos ajudar?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Como podemos ajudar você?' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Preciso de ajuda urgente' })).toBeVisible();
   await page.getByRole('button', { name: 'Entendi' }).click();
 
@@ -49,7 +49,7 @@ test('fluxo principal: perguntar, receber resposta, persistir e apagar', async (
   await openDrawerIfMobile(page);
   await page.getByRole('button', { name: 'Apagar todas as conversas' }).click();
   await page.getByRole('button', { name: 'Apagar tudo' }).click();
-  await expect(page.getByRole('heading', { name: 'Como podemos ajudar?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Como podemos ajudar você?' })).toBeVisible();
 
   // Sem violações de CSP nem erros no console.
   expect(problems).toEqual([]);
@@ -61,7 +61,7 @@ test('mensagem possivelmente urgente mostra os contatos antes da resposta', asyn
   const input = page.getByRole('textbox', { name: 'Sua mensagem' });
   await input.fill('Meu amigo não está respondendo. O que faço?');
   await input.press('Enter');
-  const panel = page.getByRole('region', { name: /Se alguém corre risco agora, ligue 192/ });
+  const panel = page.getByRole('region', { name: /esta situação pode necessitar de atendimento imediato/ });
   await expect(panel).toBeVisible();
   await expect(panel.getByRole('link', { name: /SAMU/ })).toHaveAttribute('href', 'tel:192');
 });

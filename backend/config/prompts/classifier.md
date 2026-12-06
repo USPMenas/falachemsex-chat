@@ -39,4 +39,7 @@ A mensagem reescrita como UMA pergunta autônoma SEMPRE em português do Brasil,
 
 ## reason_code
 
-O código da lista que melhor explica a decisão.
+O código da lista que melhor explica a decisão. Em especial:
+
+- `emotional_distress`: a pessoa relata sofrimento emocional seu, agora (tristeza, ansiedade, angústia, solidão, culpa, "tô mal depois do fim de semana"), sem ideação suicida, sem vontade de se machucar e sem risco imediato. Perguntas teóricas sobre saúde mental são `mental_health`. Ideação suicida ou autolesão é `emotional_crisis`, com `urgency: emotional`.
+- `harm_to_others`: dar substância a alguém sem consentimento. `production_or_trade`: fabricar, obter, comprar ou vender substâncias.

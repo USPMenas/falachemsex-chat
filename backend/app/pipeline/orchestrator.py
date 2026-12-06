@@ -126,7 +126,8 @@ class Pipeline:
             trace.error_kind = type(exc).__name__
             log.error("pipeline_error", extra={"error_kind": trace.error_kind})
             urgent = tuple(trace.guardrail.get("urgent", ()))
-            reply = self.replies.fallback_for(urgent, req.language)
+            distress = not urgent and trace.guardrail.get("reason_code") == "emotional_distress"
+            reply = self.replies.fallback_for(urgent, req.language, distress=distress)
             return self._fixed(reply, "normal", trace, "fallback", "internal_error")
 
     # --- paths ----------------------------------------------------------------------------------
@@ -139,13 +140,14 @@ class Pipeline:
         )
 
     def _no_hits(self, g: GuardrailDecision, trace: Trace, reason: str, language: str) -> Outcome:
-        if g.urgent:  # the urgent fallback carries the emergency guidance
-            reply = self.replies.fallback_for(g.urgent, language)
+        if g.urgent or g.distress:  # the urgent fallback carries the emergency guidance
+            reply = self.replies.fallback_for(g.urgent, language, distress=g.distress)
             return self._fixed(reply, g.safety_floor, trace, "no_hits", reason)
         return self._fixed(self.replies.get("no_hits", language), g.safety_floor, trace, "no_hits", reason)
 
     def _fallback(self, g: GuardrailDecision, trace: Trace, reason: str, language: str) -> Outcome:
-        return self._fixed(self.replies.fallback_for(g.urgent, language), g.safety_floor, trace, "fallback", reason)
+        reply = self.replies.fallback_for(g.urgent, language, distress=g.distress)
+        return self._fixed(reply, g.safety_floor, trace, "fallback", reason)
 
     # --- stages ---------------------------------------------------------------------------------
 

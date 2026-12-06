@@ -57,7 +57,7 @@ def triage_block(urgent: tuple[str, ...], attention: bool) -> str:
     elif "medical" in urgent:
         flag = "urgência médica (alerta com 192)"
     elif "emotional" in urgent:
-        flag = "urgência emocional (alerta com 188)"
+        flag = "urgência emocional (alerta com 192, e 188 como apoio)"
     elif attention:
         flag = "atenção (situação sensível ao tempo, sem emergência)"
     else:

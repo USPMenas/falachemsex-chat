@@ -109,3 +109,18 @@
     font-size: 0.95rem;
   }
 }
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.groupTitle {
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}

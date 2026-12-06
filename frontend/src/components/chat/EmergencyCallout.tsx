@@ -17,7 +17,7 @@ export function EmergencyCallout() {
         <AlertTriangle aria-hidden="true" size={20} strokeWidth={2.2} />
         {t.calloutTitle}
       </h3>
-      <p className={styles.calloutText}>{t.mainMessage}</p>
+      <p className={styles.calloutText}>{t.calloutText}</p>
       <EmergencyContactList compact />
       <p className={styles.calloutFine}>{t.calloutFine}</p>
     </section>

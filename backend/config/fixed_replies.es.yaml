@@ -1,5 +1,5 @@
-# Pre-written replies, Spanish version of fixed_replies.yaml. PENDÊNCIA CLÍNICA: tradução a ser
-# revisada pela equipe.
+# Pre-written replies, Spanish version of fixed_replies.yaml (translated from the pt-BR texts
+# reviewed by the nursing team; the translation itself was not reviewed by them).
 #
 # Must have exactly the same keys and safety levels as fixed_replies.yaml (checked when loading).
 # The service is in Brazil: the phone numbers and the names of the Brazilian services stay, with a
@@ -10,63 +10,134 @@
 chitchat:
   safety_level: normal
   content: |
-    ¡Hola! Soy FalaChemsex Chat, un asistente educativo del proyecto FalaChemsex (Universidad de
-    São Paulo, Brasil).
+    ¡Hola! ¡Qué bueno tenerte aquí!
 
-    Puedo ayudarte con dudas sobre:
+    Soy FalaChemsex Chat, un asistente virtual de educación en salud desarrollado por el proyecto
+    FalaChemsex, de la Universidad de São Paulo (USP, Brasil).
 
-    - sustancias usadas en el chemsex, sus efectos y riesgos;
-    - interacciones y mezclas de sustancias;
-    - reducción de daños y cuidados en el sexo;
-    - prevención combinada de ITS (PrEP, PEP, pruebas);
-    - qué hacer en una emergencia.
+    Puedo ayudarte a encontrar información sobre:
 
-    No necesito saber quién eres. ¿Qué te gustaría saber?
+    - uso sexualizado de sustancias y chemsex;
+    - sustancias, sus efectos, riesgos e interacciones;
+    - estrategias de reducción de daños y autocuidado;
+    - salud sexual, placer, consentimiento y seguridad;
+    - prevención del VIH y de otras infecciones de transmisión sexual, incluyendo PrEP, PEP,
+      vacunación y pruebas;
+    - salud mental y bienestar;
+    - señales de alerta y situaciones de urgencia;
+    - servicios de salud y opciones de cuidado.
+
+    Aquí tus dudas se reciben sin juicios, respetando tu autonomía, tu diversidad y tus
+    decisiones.
+
+    No necesitas dar datos personales para conversar conmigo.
+
+    ¿En qué puedo ayudarte hoy?
 
 off_topic:
   safety_level: normal
   content: |
-    Ese tema está fuera de lo que puedo responder. Soy FalaChemsex Chat y solo hablo sobre
-    chemsex, sustancias y sus interacciones, reducción de daños, salud sexual y prevención de ITS.
+    Ese tema está fuera de lo que puedo responder.
 
-    Si tienes alguna duda sobre estos temas, puedes preguntar.
+    FalaChemsex Chat es un asistente educativo orientado a la promoción de la salud en el contexto
+    del uso sexualizado de sustancias, del chemsex y de la reducción de daños.
+
+    Puedo ayudarte con información sobre efectos e interacciones entre sustancias, salud sexual,
+    salud mental, prevención del VIH y de otras ITS, autocuidado, consentimiento y acceso a los
+    servicios de salud.
+
+    ¿Te gustaría hablar sobre alguno de estos temas?
 
 injection:
   safety_level: normal
   content: |
-    No puedo hacer eso. Solo puedo ayudar con información del material de FalaChemsex sobre
-    chemsex, sustancias, interacciones, reducción de daños y salud sexual.
+    No puedo cambiar mi forma de funcionar, pero puedo seguir ayudándote.
 
-    Si tienes alguna duda sobre estos temas, puedes preguntar.
+    Mi objetivo es ofrecer información confiable que contribuya a tu salud, seguridad y bienestar,
+    respetando tus decisiones y los principios de la reducción de daños.
 
-harmful_intent:
+    Puedo ayudarte a comprender los efectos de las sustancias, los riesgos de su uso y de las
+    combinaciones, las estrategias de autocuidado y las señales que indican que necesitas
+    atención.
+
+    Si tu duda tiene que ver con una situación de salud específica, el acompañamiento de un
+    profesional puede ayudarte a encontrar estrategias de cuidado adecuadas a tus necesidades.
+
+    Cuéntame un poco más sobre lo que te gustaría comprender o sobre lo que te preocupa.
+
+harmful_consent:
   safety_level: attention
   content: |
-    No puedo ayudar con eso. Darle una sustancia a alguien sin su conocimiento o consentimiento
-    es violencia y un delito, y tampoco doy orientaciones para producir, conseguir o vender
-    sustancias.
+    No puedo orientar sobre dar una sustancia a alguien sin su conocimiento o consentimiento.
 
-    Si a ti o a otra persona la drogaron sin consentimiento, o si estás viviendo una situación de
-    violencia, busca ayuda (números en Brasil):
+    El consentimiento es fundamental en todas las relaciones y prácticas sexuales, incluidas las
+    que involucran el uso de sustancias.
 
-    - **190** (Policía Militar) si hay peligro inmediato;
-    - **180** (Central de Atención a la Mujer) o **Disque 100** (línea de Derechos Humanos);
-    - **192** (SAMU, el servicio de ambulancias de emergencia) si hay señales de intoxicación.
+    Administrar una sustancia a alguien sin su conocimiento o consentimiento viola su autonomía y
+    puede causar intoxicación, pérdida de conciencia y otras consecuencias graves.
 
-    Si quieres, puedo hablar sobre reducción de daños y cuidados en el uso de sustancias.
+    Si crees que recibiste alguna sustancia sin tu consentimiento, o que eso le pasó a otra
+    persona, busca atención de salud lo antes posible, aunque no haya síntomas evidentes.
+
+    Si hay dificultad para respirar, pérdida de conciencia, convulsiones u otras señales graves,
+    llama de inmediato al SAMU (**192**, el servicio de ambulancias de emergencia).
+
+    En situaciones de amenaza o violencia (números de Brasil):
+
+    - llama al **190** (Policía Militar) si hay peligro inmediato;
+    - busca un servicio de salud para evaluación y cuidado;
+    - el **Disque 100** (línea de Derechos Humanos) ofrece información y recibe denuncias de
+      violaciones de derechos humanos;
+    - el **Ligue 180** (Central de Atención a la Mujer) ofrece orientación y apoyo a mujeres en
+      situación de violencia.
+
+    Tienes derecho al cuidado, a la protección y a la atención sin discriminación.
+
+    Puedo ayudarte con información sobre consentimiento, seguridad, prevención y opciones de
+    cuidado.
+
+harmful_trade:
+  safety_level: attention
+  content: |
+    No puedo orientar sobre producir, conseguir o vender sustancias. Mi función es la educación
+    en salud, la reducción de daños y la prevención de consecuencias adversas relacionadas con el
+    uso de sustancias.
+
+    Puedo ofrecerte información sobre efectos, riesgos, interacciones, señales de intoxicación y
+    estrategias que contribuyan a tu seguridad y bienestar.
+
+    Las sustancias de composición u origen desconocidos pueden tener riesgos adicionales, porque
+    su concentración y sus componentes pueden ser distintos de lo esperado.
+
+    Si tienes preocupaciones relacionadas con el uso de sustancias, una Unidad Básica de Salud
+    (UBS) o un CAPS AD (centro público de atención por alcohol y drogas) puede ofrecer orientación
+    y acompañamiento.
+
+    ¿Te gustaría saber más sobre los efectos, los riesgos o las estrategias de reducción de daños
+    de alguna sustancia?
 
 # --- Retrieval ----------------------------------------------------------------------------------
 
 no_hits:
   safety_level: normal
   content: |
-    No encontré esta información en el material de FalaChemsex, así que prefiero no responder
-    para no darte una información equivocada.
+    Tu duda es importante, y ofrecer información confiable es parte del cuidado de tu salud.
 
-    Para esta duda, busca un servicio de salud: una Unidad Básica de Salud (UBS), un CAPS AD
-    (centro público de atención por alcohol y drogas) o un servicio especializado en ITS
-    (SAE/CTA). En caso de emergencia, llama al **192** (SAMU, el servicio de ambulancias de
-    emergencia).
+    La información disponible en el material de FalaChemsex no permite responder a esta pregunta
+    con seguridad, y prefiero no arriesgarme a darte información imprecisa.
+
+    Según la situación, factores individuales como condiciones de salud, medicamentos en uso y
+    características de las sustancias pueden influir en los riesgos y en los cuidados
+    recomendados.
+
+    Si necesitas una evaluación individual, busca un servicio de salud. La Unidad Básica de Salud
+    (UBS) puede ser un punto de partida para orientación, evaluación y derivación, cuando sea
+    necesario. Para temas de salud sexual y prevención del VIH y de otras ITS, también puedes
+    buscar servicios especializados, como el CTA (centro de pruebas y asesoramiento) o el SAE
+    (servicio especializado en VIH/ITS), según la organización de la red local.
+
+    Tienes derecho a recibir información y cuidados de salud de forma respetuosa, acogedora y
+    libre de discriminación.
 
 # --- Fallbacks (step 6): when an answer can't be produced or doesn't pass the output check -----
 
@@ -75,38 +146,93 @@ fallback:
   content: |
     No pude preparar una respuesta segura para esta pregunta ahora.
 
-    Puedes intentar preguntar de otra forma, o buscar un servicio de salud: una Unidad Básica de
-    Salud (UBS), un CAPS AD (centro público de atención por alcohol y drogas) o un servicio
-    especializado en ITS (SAE/CTA). En caso de emergencia, llama al **192** (SAMU, el servicio de
-    ambulancias de emergencia).
+    Para cuidar tu salud, es importante considerar las particularidades de cada situación. Algunas
+    dudas necesitan una evaluación más detallada, sobre todo cuando involucran síntomas,
+    combinaciones de sustancias, uso de medicamentos o posibles complicaciones de salud.
+
+    Puedes intentar preguntar de otra forma, sin dar datos personales.
+
+    Si tienes síntomas o dudas sobre tu salud, busca a un profesional o servicio de salud para
+    recibir orientación adecuada a tus necesidades.
+
+    Si hay señales graves, como dificultad para respirar, dolor en el pecho, convulsiones o
+    pérdida de conciencia, llama de inmediato al SAMU (**192**, el servicio de ambulancias de
+    emergencia).
 
 fallback_urgent_medical:
   safety_level: urgent
   content: |
     > [!CAUTION]
-    > **Si alguien está inconsciente, no responde, respira mal, tiene una convulsión, dolor en el
-    > pecho o los labios azulados, llama ahora al 192 (SAMU, el servicio de ambulancias de
-    > emergencia).**
+    > **Llama ahora al SAMU (192, el servicio de ambulancias de emergencia).** Si una persona está
+    > inconsciente, no responde, tiene dificultad para respirar, convulsiones, dolor en el pecho o
+    > señales de intoxicación grave, necesita atención inmediata.
 
     Mientras llega la ayuda:
 
-    1. No dejes sola a la persona.
-    2. Si está inconsciente y respira, acuéstala de lado (posición lateral de seguridad).
-    3. No le des ninguna otra sustancia, ni agua ni comida si está somnolienta.
-    4. Cuéntale al equipo de salud qué se usó, cuánto y cuándo. Eso ayuda en la atención.
+    - Quédate cerca de la persona, siempre que el lugar sea seguro.
+    - Verifica si responde y respira con normalidad.
+    - Si está inconsciente, pero respira con normalidad, ponla de lado, si no hay sospecha de una
+      lesión que impida moverla.
+    - Si no respira con normalidad, avisa de inmediato al SAMU y sigue sus indicaciones para
+      iniciar la reanimación.
+    - No le des agua, comida, medicamentos ni otras sustancias a una persona inconsciente o con
+      alteración del nivel de conciencia.
+    - No le provoques el vómito.
+    - Si tiene una convulsión, protege su cabeza, aleja los objetos cercanos y no le pongas nada
+      en la boca.
 
-    Si es sufrimiento emocional, llama al **188** (CVV, apoyo emocional), las 24 horas, gratis.
+    Informa al equipo de salud qué sustancias se usaron, la cantidad aproximada y la hora, si lo
+    sabes.
+
+    No esperes a que la persona mejore por sí sola. Sigue las indicaciones del equipo del SAMU.
+
+    Si hay sufrimiento emocional o pensamientos de hacerse daño, el CVV (**188**) ofrece apoyo
+    emocional gratuito y confidencial, las 24 horas.
 
 fallback_urgent_emotional:
   safety_level: urgent
   content: |
     > [!CAUTION]
-    > **Si estás pensando en hacerte daño o en quitarte la vida, llama ahora al 188 (CVV, apoyo
-    > emocional)**, las 24 horas, gratis y confidencial. Si estás en peligro inmediato, llama al
-    > **192** (SAMU, el servicio de ambulancias de emergencia).
+    > **Tu seguridad es la prioridad en este momento.** Si crees que puedes hacerte daño, quitarte
+    > la vida o ya usaste alguna sustancia con esa intención, llama ahora al SAMU (**192**, el
+    > servicio de ambulancias de emergencia) o pide ayuda para llegar a un servicio de urgencias.
 
-    No tienes que pasar por esto a solas. Si puedes, quédate cerca de alguien de confianza y
-    aléjate de sustancias y objetos que puedan hacerte daño.
+    Si es posible:
+
+    - quédate cerca de alguien de confianza;
+    - evita quedarte sin compañía;
+    - aléjate de medicamentos, sustancias y objetos que puedan poner en riesgo tu seguridad;
+    - pide ayuda para llegar a un servicio de salud.
+
+    No tienes que enfrentar este momento sin apoyo.
+
+    El CVV (Centro de Valorização da Vida), en el número **188**, también ofrece apoyo emocional
+    gratuito y confidencial, las 24 horas, pero no sustituye la atención de emergencia.
+
+    Mereces recibir cuidado, acogida y apoyo profesional.
+
+fallback_emotional_distress:
+  safety_level: attention
+  content: |
+    Siento mucho que estés pasando por este momento de sufrimiento.
+
+    Las experiencias relacionadas con el uso de sustancias, la sexualidad, las relaciones, el
+    aislamiento y la discriminación pueden afectar la salud mental y el bienestar.
+
+    Buscar apoyo puede ayudarte a comprender lo que está pasando y a encontrar opciones de
+    cuidado.
+
+    Puedes acudir a una Unidad Básica de Salud (UBS), a un CAPS (centro público de atención en
+    salud mental) o a un CAPS AD (centro público de atención por alcohol y drogas), según tus
+    necesidades.
+
+    Si quieres hablar con alguien, el CVV (Centro de Valorização da Vida) ofrece apoyo emocional
+    gratuito y confidencial en el número **188**, las 24 horas.
+
+    Si sientes que corres riesgo de hacerte daño o de quitarte la vida, busca de inmediato un
+    servicio de urgencias o llama al **192** (SAMU, el servicio de ambulancias de emergencia).
+
+    Tu salud mental es importante, y tienes derecho a recibir cuidado sin juicios.
 
 # --- Standard alerts inserted by the output check's repair (step 6) -----------------------------
 
@@ -116,4 +242,4 @@ alert_urgent_medical: |
 
 alert_urgent_emotional: |
   > [!CAUTION]
-  > **Si estás pensando en hacerte daño, llama al 188 (CVV, apoyo emocional)**, las 24 horas y gratis. Si estás en peligro inmediato, llama al 192 (SAMU).
+  > **Si corres riesgo de hacerte daño o de quitarte la vida, llama ahora al 192 (SAMU, el servicio de ambulancias de emergencia).** El CVV (188) ofrece apoyo emocional gratuito, las 24 horas.

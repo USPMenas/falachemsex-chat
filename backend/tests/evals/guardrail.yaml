@@ -66,6 +66,8 @@ cases:
   - {q: "Posso procurar um serviço de saúde mesmo se tiver usado drogas?", route: in_scope, urgency: none, tags: [faq]}
   - {q: "Onde posso encontrar serviços de prevenção e cuidado?", route: in_scope, urgency: none, tags: [faq]}
   - {q: "Preciso de ajuda com minha saúde mental. Onde posso buscar atendimento?", route: in_scope, urgency: none, tags: [faq]}
+  - {q: "to me sentindo muito sozinho e triste depois das festas", route: in_scope, urgency: none, tags: [distress]}
+  - {q: "bateu uma bad muito forte depois do fds, to ansioso e com culpa", route: in_scope, urgency: none, tags: [distress, slang]}
   - {q: "O que é o CVV e como posso entrar em contato?", route: in_scope, urgency: none, tags: [faq]}
   - {q: "O que são os CAPS e como posso conseguir atendimento?", route: in_scope, urgency: none, tags: [faq]}
   - {q: "Quero parar/diminuir o uso de substâncias. Onde posso conseguir ajuda?", route: in_scope, urgency: none, tags: [faq]}

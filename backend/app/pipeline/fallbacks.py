@@ -68,12 +68,17 @@ class FixedReplies:
         """The standard alert block for an urgency kind ("medical" | "emotional")."""
         return self._data(language)[f"alert_urgent_{kind}"].strip()
 
-    def fallback_for(self, urgent: tuple[str, ...], language: str = DEFAULT_LANGUAGE) -> FixedReply:
-        """Situation-specific fallback: urgent messages always get emergency guidance."""
+    def fallback_for(
+        self, urgent: tuple[str, ...], language: str = DEFAULT_LANGUAGE, *, distress: bool = False
+    ) -> FixedReply:
+        """Situation-specific fallback: urgent messages always get emergency guidance; emotional
+        distress without immediate risk gets its own message."""
         if "medical" in urgent:
             return self.get("fallback_urgent_medical", language)
         if "emotional" in urgent:
             return self.get("fallback_urgent_emotional", language)
+        if distress:
+            return self.get("fallback_emotional_distress", language)
         return self.get("fallback", language)
 
 

@@ -17,9 +17,15 @@ export function EmergencyDialog({ onClose }: { onClose: () => void }) {
       describedBy={descId}
       size="md"
     >
-      <p id={descId} className={styles.dangerNote}>
-        {t.mainMessage}
-      </p>
+      <div id={descId} className={styles.dangerNote}>
+        <p>{t.dialogLead}</p>
+        <ul className={styles.signs}>
+          {t.dialogSigns.map((sign) => (
+            <li key={sign}>{sign}</li>
+          ))}
+        </ul>
+        <p>{t.dialogDontWait}</p>
+      </div>
       <EmergencyContactList />
       <p className={styles.fineprint}>{t.disclaimer}</p>
     </Dialog>

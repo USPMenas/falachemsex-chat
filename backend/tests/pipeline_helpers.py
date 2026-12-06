@@ -29,8 +29,10 @@ def retrieval(*sections, weak=False, similarity=0.6) -> Retrieval:
     return Retrieval(QuerySubstances([] if weak else ["ghb"], []), hits if not weak else [], list(sections))
 
 
-def classification(route="in_scope", urgency="none", attention=False, query="Riscos de álcool com GHB?"):
-    return {"route": route, "urgency": urgency, "attention": attention, "search_query": query, "reason_code": "interaction_question"}
+def classification(
+    route="in_scope", urgency="none", attention=False, query="Riscos de álcool com GHB?", reason="interaction_question"
+):
+    return {"route": route, "urgency": urgency, "attention": attention, "search_query": query, "reason_code": reason}
 
 
 def draft(content="A mistura de álcool com GHB aumenta o risco de depressão respiratória.", level="attention", ids=("S1",), coverage="full"):

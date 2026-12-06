@@ -94,6 +94,13 @@ async def test_urgent_with_no_hits_still_gets_emergency_guidance(settings):
     assert "192" in out.response.content and out.response.safety_level == "urgent"
 
 
+async def test_distress_with_no_hits_gets_the_distress_reply(settings):
+    p, _, _ = pipeline(settings, classifier=[classification(reason="emotional_distress")], result=retrieval(weak=True))
+    out = await p.answer(req("tô muito mal depois do fim de semana, não paro de chorar"))
+    assert out.response.content == default_replies().get("fallback_emotional_distress").content
+    assert out.response.safety_level == "attention"
+
+
 async def test_model_says_not_in_material(settings):
     p, _, _ = pipeline(settings, generation=[draft(coverage="none", ids=[])])
     out = await p.answer(req("quanto custa krokodil?"))

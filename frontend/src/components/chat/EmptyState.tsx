@@ -10,6 +10,7 @@ export function EmptyState() {
         {t.emptyTitle}
       </h1>
       <p className={styles.lead}>{t.emptyLead}</p>
+      <p className={styles.note}>{t.emptyNote}</p>
     </section>
   );
 }

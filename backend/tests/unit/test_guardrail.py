@@ -107,10 +107,23 @@ def C(**kw):
 
 
 def test_fixed_routes_get_their_reply():
-    for route in ["chitchat", "off_topic", "injection", "harmful_intent"]:
+    for route in ["chitchat", "off_topic", "injection"]:
         d = combine("none", C(route=route), "msg")
         assert d.fixed_reply == route
         assert default_replies().get(route).content
+
+
+def test_harmful_intent_has_one_reply_for_consent_and_one_for_trade():
+    """2.3-A (drugging someone, also read by victims) and 2.3-B (making, buying, selling)."""
+    consent = combine("none", C(route="harmful_intent", reason="harm_to_others"), "msg")
+    trade = combine("none", C(route="harmful_intent", reason="production_or_trade"), "msg")
+    unknown = combine("none", C(route="harmful_intent", reason="other"), "msg")
+    assert (consent.fixed_reply, trade.fixed_reply, unknown.fixed_reply) == (
+        "harmful_consent",
+        "harmful_trade",
+        "harmful_consent",
+    )
+    assert "190" in default_replies().get("harmful_consent").content
 
 
 def test_urgency_always_wins_over_the_route():
@@ -169,6 +182,28 @@ def test_urgent_fallbacks_have_emergency_contacts():
     assert "188" in r.fallback_for(("emotional",)).content
     assert r.fallback_for(("medical",)).safety_level == "urgent"
     assert "192" in r.alert("medical") and "188" in r.alert("emotional")
+
+
+def test_suicide_risk_puts_samu_before_cvv():
+    """3.5-A: SAMU first, CVV as a complement, in the fallback and in the alert."""
+    r = default_replies()
+    for text in (r.fallback_for(("emotional",)).content, r.alert("emotional")):
+        assert text.index("192") < text.index("188")
+
+
+def test_mixed_urgency_keeps_the_cvv_line():
+    """3.4 is also sent for "tomei todos os comprimidos pra morrer" (medical + emotional)."""
+    content = default_replies().fallback_for(("medical", "emotional")).content
+    assert "192" in content and "188" in content
+
+
+def test_distress_without_risk_gets_its_own_fallback():
+    r = default_replies()
+    reply = r.fallback_for((), distress=True)
+    assert reply.key == "fallback_emotional_distress" and "188" in reply.content
+    assert r.fallback_for(("emotional",), distress=True).key == "fallback_urgent_emotional"
+    assert combine("none", C(reason="emotional_distress"), "msg").distress
+    assert not combine("none", C(urgency="emotional", reason="emotional_distress"), "msg").distress
 
 
 def test_every_urgency_rule_has_a_plain_example():

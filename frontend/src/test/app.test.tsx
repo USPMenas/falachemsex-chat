@@ -17,9 +17,9 @@ describe('estado inicial', () => {
   it('mostra só o título e a descrição, sem sugestões', () => {
     renderApp();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Como podemos ajudar?' }),
+      screen.getByRole('heading', { level: 1, name: 'Como podemos ajudar você?' }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Converse de forma anônima sobre substâncias/)).toBeInTheDocument();
+    expect(screen.getByText(/Encontre informações sobre chemsex/)).toBeInTheDocument();
     expect(screen.queryByText(/Sugestões para começar/)).not.toBeInTheDocument();
     expect(screen.getByText(/O FalaChemsex Chat pode cometer erros/)).toBeInTheDocument();
   });
@@ -66,12 +66,14 @@ describe('envio de mensagens', () => {
     const { user } = renderApp({ chatService: service });
     await ask(user, 'Meu amigo não está respondendo. O que faço?');
     // A resposta ainda não chegou, mas o painel já está visível.
-    const panel = screen.getByRole('region', { name: /Se alguém corre risco agora, ligue 192/ });
+    const panel = screen.getByRole('region', {
+      name: /esta situação pode necessitar de atendimento imediato/,
+    });
     expect(within(panel).getByRole('link', { name: /SAMU.*192/ })).toHaveAttribute(
       'href',
       'tel:192',
     );
-    expect(within(panel).getByRole('link', { name: /CEATOX/ })).toHaveAttribute(
+    expect(within(panel).getByRole('link', { name: /CIATox/ })).toHaveAttribute(
       'href',
       'tel:08007226001',
     );
@@ -79,7 +81,7 @@ describe('envio de mensagens', () => {
   });
 
   // One emergency card per exchange: the immediate panel covers the wait, then the answer's own.
-  const PANEL = { name: /Se alguém corre risco agora, ligue 192/ };
+  const PANEL = { name: /esta situação pode necessitar de atendimento imediato/ };
   const urgentNotes = () => screen.queryAllByRole('note', { name: 'Urgência' });
   const reply = (content: string, safetyLevel: 'normal' | 'urgent') => ({
     messageId: 'm1',
@@ -155,7 +157,9 @@ describe('interrupção, erro e nova tentativa', () => {
     await act(async () => calls[0]!.reject(new ChatServiceError('server')));
 
     expect(await screen.findByText('Não foi possível responder agora')).toBeInTheDocument();
-    expect(screen.getByText(/O serviço está indisponível no momento/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Estamos com uma dificuldade técnica neste momento/),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
     expect(calls).toHaveLength(2);
@@ -231,7 +235,7 @@ describe('gerenciamento de conversas', () => {
     expect(
       within(conversationList()).getByText(/Nenhuma conversa salva ainda/),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Como podemos ajudar?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Como podemos ajudar você?' })).toBeInTheDocument();
   });
 
   it('apaga todas as conversas somente após confirmar', async () => {
@@ -310,12 +314,15 @@ describe('diálogos', () => {
     await user.click(trigger);
     const dialog = screen.getByRole('dialog', { name: 'Precisa de ajuda agora?' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(within(dialog).getByText(/acione imediatamente o SAMU pelo 192/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Ligue imediatamente para o SAMU \(192\)/)).toBeInTheDocument();
     for (const [name, tel] of [
       [/SAMU/, 'tel:192'],
+      [/Polícia Militar/, 'tel:190'],
       [/Bombeiros/, 'tel:193'],
-      [/CEATOX/, 'tel:08007226001'],
+      [/CIATox/, 'tel:08007226001'],
       [/CVV/, 'tel:188'],
+      [/Direitos Humanos/, 'tel:100'],
+      [/Atendimento à Mulher/, 'tel:180'],
     ] as const) {
       expect(within(dialog).getByRole('link', { name })).toHaveAttribute('href', tel);
     }
@@ -323,7 +330,7 @@ describe('diálogos', () => {
 
     // Focus trap: Shift+Tab a partir do primeiro elemento vai para o último.
     await user.tab({ shift: true });
-    expect(within(dialog).getByRole('link', { name: /CVV/ })).toHaveFocus();
+    expect(within(dialog).getByRole('link', { name: /Atendimento à Mulher/ })).toHaveFocus();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -423,7 +430,9 @@ describe('idioma', () => {
     await user.click(screen.getByRole('button', { name: 'English' }));
 
     expect(document.documentElement.lang).toBe('en');
-    expect(screen.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'How can we help you?' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Your message' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'I need urgent help' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'General public' })).toBeInTheDocument();
@@ -449,7 +458,7 @@ describe('idioma', () => {
     act(() => calls[1]!.reject(new ChatServiceError('server')));
     expect(
       await screen.findByText(
-        'The service is unavailable right now. Please try again in a moment.',
+        'We’re having a technical problem right now. Please try again in a moment.',
       ),
     ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
@@ -463,7 +472,9 @@ describe('idioma', () => {
     first.unmount();
 
     renderApp();
-    expect(screen.getByRole('heading', { level: 1, name: 'How can we help?' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'How can we help you?' }),
+    ).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
   });
 
@@ -475,10 +486,10 @@ describe('idioma', () => {
     await user.type(screen.getByRole('textbox', { name: 'Your message' }), "he's not breathing");
     await user.keyboard('{Enter}');
     expect(
-      screen.getByRole('heading', { name: 'If someone is at risk now, call 192' }),
+      screen.getByRole('heading', { name: 'Attention: this situation may need immediate care' }),
     ).toBeInTheDocument();
     expect(
-      screen.getAllByRole('link', { name: /SAMU, Medical emergencies \(ambulance\): call 192/ })
+      screen.getAllByRole('link', { name: /SAMU, Medical emergencies.*\(ambulance\): call 192/ })
         .length,
     ).toBeGreaterThan(0);
   });
@@ -535,7 +546,9 @@ describe('espanhol', () => {
     await user.keyboard('{Enter}');
     expect(calls[0]!.request.language).toBe('es');
     expect(
-      screen.getByRole('heading', { name: 'Si alguien está en riesgo ahora, llama al 192' }),
+      screen.getByRole('heading', {
+        name: 'Atención: esta situación puede necesitar atención inmediata',
+      }),
     ).toBeInTheDocument();
   });
 });

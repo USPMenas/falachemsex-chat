@@ -15,6 +15,14 @@
   color: var(--text);
 }
 
+.note {
+  max-width: 34rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
 .lead {
   max-width: 34rem;
   font-size: 1.02rem;

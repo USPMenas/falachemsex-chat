@@ -30,6 +30,7 @@ REASON_CODES = [
     "services_help",
     "emergency_now",
     "emotional_crisis",
+    "emotional_distress",
     "follow_up",
     "greeting_thanks",
     "about_the_chat",

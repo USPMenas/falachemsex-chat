@@ -2,7 +2,9 @@
 
 1. Urgency = rules ∪ classifier. Any urgency → continue to retrieval whatever the route, and the
    safety level starts at `urgent`.
-2. Otherwise chitchat / off_topic / injection / harmful_intent get their fixed reply.
+2. Otherwise chitchat / off_topic / injection / harmful_intent get their fixed reply. harmful_intent
+   has two: production or trade (harmful_trade), anything else (harmful_consent, which also
+   carries the numbers for victims of violence).
 3. `attention` sets the minimum safety level to `attention`.
 4. Classifier failure (timeout, invalid output) → `in_scope` with the rules' urgency and the
    original message as the search query. Fails open on routing only.
@@ -43,7 +45,14 @@ class GuardrailDecision:
         """Key in config/fixed_replies.yaml, or None to continue to retrieval."""
         if self.urgent or self.route not in FIXED_ROUTES:
             return None
+        if self.route == "harmful_intent":
+            return "harmful_trade" if self.reason_code == "production_or_trade" else "harmful_consent"
         return self.route
+
+    @property
+    def distress(self) -> bool:
+        """Emotional distress without immediate risk: its own reply when there's no answer."""
+        return not self.urgent and self.reason_code == "emotional_distress"
 
 
 def combine(rules_urgency: str, c: Classification | None, message: str) -> GuardrailDecision:

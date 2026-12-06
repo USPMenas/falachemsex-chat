@@ -84,7 +84,9 @@ export const es: Messages = {
   chat: {
     emptyTitle: '¿Cómo podemos ayudarte?',
     emptyLead:
-      'Conversa de forma anónima sobre sustancias, interacciones, reducción de daños, prevención y cuidados relacionados con el chemsex.',
+      'Encuentra información sobre chemsex, uso sexualizado de sustancias, efectos e interacciones de sustancias, reducción de daños, salud sexual, salud mental y prevención de infecciones de transmisión sexual.',
+    emptyNote:
+      'Este es un espacio de información y cuidado, sin juicios, que respeta la diversidad y tus decisiones. No necesitas dar tu nombre ni otros datos que permitan identificarte.',
     devBanner: (folder) =>
       `Modo de desarrollo: respuestas generadas por OpenAI a partir de la carpeta ${folder}. No uses datos personales reales.`,
     messagesLabel: 'Mensajes de la conversación',
@@ -95,7 +97,7 @@ export const es: Messages = {
   composer: {
     form: 'Enviar pregunta',
     input: 'Tu mensaje',
-    placeholder: 'Pregunta sobre sustancias, interacciones, prevención o reducción de daños…',
+    placeholder: 'Pregunta sobre chemsex, sustancias, salud sexual o reducción de daños…',
     clear: 'Borrar texto',
     stop: 'Detener',
     stopLabel: 'Detener la respuesta',
@@ -138,7 +140,8 @@ export const es: Messages = {
       'No esperes la respuesta completa. Llama al SAMU (el servicio de ambulancias de emergencia) y quédate con la persona.',
     errorTitle: 'No se pudo responder ahora',
     errorFallback: 'Inténtalo de nuevo en unos instantes.',
-    errorRisk: 'En situaciones de riesgo, busca atención profesional o llama al 192.',
+    errorRisk:
+      'En una urgencia, como dificultad para respirar, dolor en el pecho, convulsiones o pérdida de conciencia, llama al 192 (SAMU, el servicio de ambulancias de emergencia de Brasil).',
     retry: 'Intentar de nuevo',
     stopped: 'Respuesta detenida. Puedes volver a preguntar cuando quieras.',
     educational: 'Información educativa',
@@ -182,23 +185,63 @@ export const es: Messages = {
 
   emergency: {
     dialogTitle: '¿Necesitas ayuda ahora?',
-    calloutTitle: 'Si alguien está en riesgo ahora, llama al 192',
-    mainMessage:
-      'Si alguien está inconsciente, con dificultad para respirar, convulsiones, dolor en el pecho, piel o labios azulados u otra señal grave, llama de inmediato al SAMU (el servicio de ambulancias de emergencia) al 192.',
+    dialogLead:
+      'Llama de inmediato al SAMU (192, el servicio de ambulancias de emergencia) si tú u otra persona presentan:',
+    dialogSigns: [
+      'Pérdida de conciencia o dificultad para despertar;',
+      'Respiración lenta, irregular o dificultad para respirar;',
+      'Convulsiones;',
+      'Dolor intenso en el pecho;',
+      'Labios o piel de color azulado o grisáceo;',
+      'Temperatura corporal muy alta, confusión o agitación intensa;',
+      'Sospecha de intoxicación grave o sobredosis;',
+      'Riesgo inmediato de suicidio o autolesión.',
+    ],
+    dialogDontWait:
+      'No esperes a que los síntomas desaparezcan ni a recibir una respuesta del chat para buscar ayuda.',
     disclaimer:
-      'FalaChemsex Chat es un servicio educativo. No es un servicio de emergencias, no acompaña las conversaciones en tiempo real y no conoce el estado de salud de nadie.',
+      'FalaChemsex Chat ofrece información educativa, pero no brinda atención de emergencia, no monitorea tu estado de salud y no activa automáticamente los servicios de socorro.',
+    calloutTitle: 'Atención: esta situación puede necesitar atención inmediata',
+    calloutText:
+      'Si hay pérdida de conciencia, dificultad para respirar, convulsiones, dolor en el pecho u otra señal grave, llama ahora al SAMU (192, el servicio de ambulancias de emergencia). No esperes la respuesta del chat para buscar atención.',
     calloutFine:
-      'Este chat es educativo: no acompaña la situación en tiempo real y no reemplaza la atención del SAMU.',
+      'Informa a los profesionales de salud qué sustancias se usaron, cuándo y en qué circunstancias, si lo sabes. Tienes derecho a recibir cuidado sin juicios ni discriminación.',
     listLabel: 'Contactos de emergencia (Brasil)',
+    groups: {
+      emergency: 'Emergencias y seguridad inmediata',
+      support: 'Orientación y apoyo especializado',
+    },
     call: (name, description, number) => `${name}, ${description}: llamar al ${number}`,
     contacts: {
-      samu: { name: 'SAMU', description: 'Emergencias médicas (ambulancia)' },
-      bombeiros: { name: 'Bombeiros (Bomberos)', description: 'Accidentes y rescate' },
-      ceatox: {
-        name: 'Disque Intoxicação / CEATOX',
-        description: 'Orientación sobre intoxicaciones',
+      samu: {
+        name: 'SAMU',
+        description:
+          'Emergencias médicas, intoxicaciones graves y riesgo inmediato para la vida (ambulancia)',
       },
-      cvv: { name: 'CVV', description: 'Apoyo emocional, 24 horas' },
+      policia: {
+        name: 'Polícia Militar (Policía)',
+        description: 'Amenazas, violencia en curso y peligro inmediato',
+      },
+      bombeiros: {
+        name: 'Corpo de Bombeiros (Bomberos)',
+        description: 'Accidentes y situaciones que requieren rescate',
+      },
+      ciatox: {
+        name: 'Disque-Intoxicação — CIATox',
+        description: 'Orientación especializada sobre intoxicaciones',
+      },
+      cvv: {
+        name: 'CVV (Centro de Valorização da Vida)',
+        description: 'Apoyo emocional gratuito, 24 horas',
+      },
+      direitosHumanos: {
+        name: 'Disque Direitos Humanos',
+        description: 'Información y denuncias de violaciones de derechos humanos',
+      },
+      mulher: {
+        name: 'Central de Atendimento à Mulher',
+        description: 'Orientación y apoyo a mujeres en situación de violencia',
+      },
     },
   },
 
@@ -320,7 +363,7 @@ export const es: Messages = {
     network: 'No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.',
     client: 'No se pudo procesar esta pregunta. Intenta reformularla y enviarla de nuevo.',
     'rate-limit': 'Demasiadas preguntas en poco tiempo. Espera un momento e inténtalo de nuevo.',
-    server: 'El servicio no está disponible en este momento. Inténtalo de nuevo en unos instantes.',
+    server: 'Tenemos una dificultad técnica en este momento. Inténtalo de nuevo en unos instantes.',
     'invalid-response': 'Recibimos una respuesta inesperada. Inténtalo de nuevo en unos instantes.',
     config:
       'El servicio de respuestas no está bien configurado (revisa la clave o la dirección configurada).',

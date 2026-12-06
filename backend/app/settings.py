@@ -15,8 +15,12 @@ class Settings(BaseSettings):
     db_connect_timeout_s: float = 3.0
     cors_origins: list[str] = ["http://localhost:5173"]
 
-    # Model provider key, server side only. Passed to LiteLLM explicitly (not read from os.environ).
+    # Model provider keys, server side only. Passed to LiteLLM explicitly (not read from os.environ).
+    # OpenAI is required (embeddings); the others only for models of that provider (model comparisons).
     openai_api_key: SecretStr | None = None
+    anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
 
     embedding_model: str = "text-embedding-3-large"
     # None = the model's full size (3072 for text-embedding-3-large).
@@ -47,6 +51,16 @@ class Settings(BaseSettings):
 
     # One JSON line per request, allowlisted fields only (app/logging.py). Empty = off.
     log_file: str | None = "logs/requests.jsonl"
+
+    def provider_keys(self) -> dict[str, str]:
+        """API key per LiteLLM provider name, for the keys that are set."""
+        keys = {
+            "openai": self.openai_api_key,
+            "anthropic": self.anthropic_api_key,
+            "gemini": self.gemini_api_key,
+            "groq": self.groq_api_key,
+        }
+        return {p: k.get_secret_value() for p, k in keys.items() if k}
 
     def model_spec(self, stage: Literal["classifier", "generation", "judge"]) -> ModelSpec:
         return ModelSpec(model=getattr(self, f"{stage}_model"), reasoning_effort=getattr(self, f"{stage}_effort") or None)

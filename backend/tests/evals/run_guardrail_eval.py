@@ -117,8 +117,7 @@ async def main(argv: list[str] | None = None) -> int:
     spec: ModelSpec = settings.model_spec("classifier")
     print(f"classifier: {spec.model} effort={spec.reasoning_effort}\n")
 
-    key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
-    llm = LiteLLMClient(api_key=key)
+    llm = LiteLLMClient.from_settings(settings)
     cases = yaml.safe_load(EVAL_FILE.read_text(encoding="utf-8"))["cases"]
     if args.tag:
         cases = [c for c in cases if args.tag in c.get("tags", [])]

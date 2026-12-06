@@ -75,35 +75,20 @@ def check_case(case: dict, out) -> list[str]:
     return problems
 
 
-async def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--rejudge", metavar="MODEL", help="re-check every sent answer with this judge model")
-    ap.add_argument("--show", action="store_true")
-    ap.add_argument("--tag")
-    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override a setting, e.g. generation_effort=none")
-    args = ap.parse_args(argv)
+def load_cases(tag: str | None = None) -> list[dict]:
+    cases = yaml.safe_load(EVAL_FILE.read_text(encoding="utf-8"))["cases"]
+    return [c for c in cases if tag in c.get("tags", [])] if tag else cases
 
+
+async def run_cases(cases: list[dict], llm, settings, *, rejudge: str | None = None, concurrency: int = CONCURRENCY):
+    """Every case through the full pipeline: (case, output, seconds, second-judge verdict or None)."""
     from psycopg_pool import AsyncConnectionPool
 
-    from app.llm.litellm_client import LiteLLMClient
     from app.pipeline.check.judge import judge
     from app.pipeline.orchestrator import DbRetriever, Pipeline
 
-    settings = get_settings()
-    if args.set:
-        settings = settings.model_copy(update=dict(kv.split("=", 1) for kv in args.set))
-    key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
-    llm = LiteLLMClient(api_key=key)
-    cases = yaml.safe_load(EVAL_FILE.read_text(encoding="utf-8"))["cases"]
-    if args.tag:
-        cases = [c for c in cases if args.tag in c.get("tags", [])]
-    print(
-        f"classifier {settings.classifier_model}/{settings.classifier_effort} · generation "
-        f"{settings.generation_model}/{settings.generation_effort} · judge {settings.judge_model}/{settings.judge_effort}\n"
-    )
-
-    sem = asyncio.Semaphore(CONCURRENCY)
-    async with AsyncConnectionPool(settings.database_url, min_size=1, max_size=CONCURRENCY, open=False) as pool:
+    sem = asyncio.Semaphore(concurrency)
+    async with AsyncConnectionPool(settings.database_url, min_size=1, max_size=concurrency, open=False) as pool:
         pipeline = Pipeline(llm=llm, settings=settings, retriever=DbRetriever(pool, llm, settings))
 
         async def one(case):
@@ -117,16 +102,38 @@ async def main(argv: list[str] | None = None) -> int:
                     ))
                 elapsed = time.monotonic() - t
                 rejudged = None
-                if args.rejudge and out.trace.path == "answer":
+                if rejudge and out.trace.path == "answer":
                     ctx = (await pipeline.retriever(out.trace.guardrail["search_query"], case["profile"])).context
                     rejudged = await judge(
-                        llm=llm, spec=ModelSpec(args.rejudge, "low"), timeout_s=30, profile=case["profile"],
+                        llm=llm, spec=ModelSpec(rejudge, "low"), timeout_s=30, profile=case["profile"],
                         message=case["q"], answer=out.response.content, context=ctx,
                         language=case.get("language", "pt-BR"),
                     )
                 return case, out, elapsed, rejudged
 
-        results = await asyncio.gather(*(one(c) for c in cases))
+        return await asyncio.gather(*(one(c) for c in cases))
+
+
+async def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--rejudge", metavar="MODEL", help="re-check every sent answer with this judge model")
+    ap.add_argument("--show", action="store_true")
+    ap.add_argument("--tag")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override a setting, e.g. generation_effort=none")
+    args = ap.parse_args(argv)
+
+    from app.llm.litellm_client import LiteLLMClient
+
+    settings = get_settings()
+    if args.set:
+        settings = settings.model_copy(update=dict(kv.split("=", 1) for kv in args.set))
+    llm = LiteLLMClient.from_settings(settings)
+    cases = load_cases(args.tag)
+    print(
+        f"classifier {settings.classifier_model}/{settings.classifier_effort} · generation "
+        f"{settings.generation_model}/{settings.generation_effort} · judge {settings.judge_model}/{settings.judge_effort}\n"
+    )
+    results = await run_cases(cases, llm, settings, rejudge=args.rejudge)
 
     failed = 0
     paths: Counter = Counter()

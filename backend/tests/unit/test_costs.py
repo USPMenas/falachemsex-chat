@@ -18,6 +18,17 @@ def test_price_matches_provider_model_ids():
     assert price("gpt-4o") is None
 
 
+def test_price_other_providers_and_prefixes():
+    assert price("anthropic/claude-haiku-5-5") == (0.10, 0.50)
+    assert price("claude-haiku-5-5-20261007") == (0.10, 0.50)
+    assert price("gemini/gemini-3.5-flash-lite") == (0.30, 2.50)
+    assert price("gemini-2.5-flash-lite") == (0.10, 0.40)
+    # gpt-5-nano must not match gpt-5.4-nano, nor the reverse
+    assert price("gpt-5.4-nano") == (0.20, 1.25)
+    assert price("gpt-5-nano-2025-08-07") == (0.05, 0.40)
+    assert price("groq/openai/gpt-oss-120b") is None
+
+
 def test_cost_of_a_trace():
     usage = [
         {"stage": "classifier", "model": "gpt-5.4-mini", "tokens": [1000, 100]},  # 0.00075 + 0.00045

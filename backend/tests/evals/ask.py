@@ -29,8 +29,7 @@ async def ask(message: str, profile: str, history: list[dict], language: str = "
     from app.pipeline.orchestrator import DbRetriever, Pipeline
 
     settings = get_settings()
-    key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
-    llm = LiteLLMClient(api_key=key)
+    llm = LiteLLMClient.from_settings(settings)
     async with AsyncConnectionPool(settings.database_url, min_size=1, max_size=2, open=False) as pool:
         p = Pipeline(llm=llm, settings=settings, retriever=DbRetriever(pool, llm, settings))
         return await p.answer(ChatRequest(message=message, profile=profile, language=language, history=history))

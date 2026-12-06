@@ -58,8 +58,7 @@ def create_app(
 def _default_llm(settings: Settings) -> LLMClient:
     from app.llm.litellm_client import LiteLLMClient
 
-    key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
-    return LiteLLMClient(api_key=key)
+    return LiteLLMClient.from_settings(settings)
 
 
 app = create_app()

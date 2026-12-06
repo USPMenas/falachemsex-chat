@@ -254,6 +254,21 @@ uv run python tests/evals/run_answers_eval.py --tag en           # only the Engl
 uv run python tests/evals/run_answers_eval.py --rejudge gpt-5.5  # + an independent second judge
 ```
 
+### Model comparison (cost vs. quality)
+
+`tests/evals/compare_models.py` runs one stage's eval once per candidate model (candidates at the
+top of the file), with the other stages and the judge fixed, and prints a table of quality,
+latency and cost; per-case results and answers go to `tests/evals/results/`. Prices are in
+`app/pipeline/costs.py`. Other providers need their key in `backend/.env` (`ANTHROPIC_API_KEY`,
+`GEMINI_API_KEY`, `GROQ_API_KEY`); candidates without a key are skipped.
+
+```bash
+uv run python tests/evals/compare_models.py --check                 # does every model id + key work?
+uv run python tests/evals/compare_models.py classifier --repeat 3   # guardrail eval per classifier
+uv run python tests/evals/compare_models.py generation              # answer eval per generation model
+uv run python tests/evals/compare_models.py generation --reference  # + Sonnet 5.5 / GPT-6.1 Sol as a ceiling
+```
+
 ## Tests
 
 ```bash
